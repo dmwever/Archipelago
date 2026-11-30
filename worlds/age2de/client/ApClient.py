@@ -166,7 +166,8 @@ class Age2JSONtoTextParser(JSONtoTextParser):
         return self._handle_text(node)
 
 def main(connect: Optional[str] = None, password: Optional[str] = None, name: Optional[str] = None):
-    Utils.init_logging("Age of Empires II: DE Client")
+    # No colon: Windows reads "name:rest" as an NTFS alternate data stream, not a filename.
+    Utils.init_logging("Age of Empires II DE Client")
 
     async def _main(connect: Optional[str], password: Optional[str], name: Optional[str]):
         parser = get_base_parser()
