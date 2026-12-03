@@ -37,6 +37,7 @@ CHANGE_VARIABLE = EffectId.CHANGE_VARIABLE
 WRAPPER = re.compile(r"\bvoid\s+(\w+)\s*\(\s*\)\s*\{(.*?)\n\}", re.S)
 PREDICATE = re.compile(r"\bbool\s+(\w+)\s*\(\s*\)\s*\{(.*?)\n\}", re.S)
 CHECK = re.compile(r"AP_Check_Location\((\d+)\)")
+CHECK_OR_CALL = re.compile(r"AP_Check_Location\((\d+)\)|\b([A-Za-z_]\w*)\s*\(\s*\)")
 ASKS = re.compile(r"IsCheckedOnServer\((\d+)\)")
 CALL = re.compile(r"([A-Za-z_]\w*)\s*\(\s*\)")
 
@@ -51,6 +52,7 @@ FEEDS_VICTORY = {
     ("AP_Attila_6", "AP Defeat the Italians"),
     ("AP_Attila_6", "AP Meet the Pope"),
 }
+VICTORY_LOCATION = "AP Victory Checked"
 WONDERS = {"AP Destroy Purple Wonder", "AP Destroy Green Wonder", "AP Destroy Red Wonder",
            "AP Destroy Orange Wonder", "AP Destroy Purple Wonder 2"}
 
@@ -78,7 +80,12 @@ def wrappers(stem: str) -> dict[str, tuple[list[int], bool]]:
     also wins the scenario."""
     found = {}
     for name, body in WRAPPER.findall(xs(stem)):
-        ids = [int(each) for each in CHECK.findall(body)]
+        ids = []
+        for checked, called in CHECK_OR_CALL.findall(body):
+            if checked:
+                ids.append(int(checked))
+            elif called in found:
+                ids.extend(found[called][0])
         if ids:
             found[name] = (ids, "GiveVictory" in body)
     return found
@@ -105,6 +112,8 @@ def location_triggers():
     """(stem, trigger, location wrappers it calls) for every trigger that checks a location."""
     for stem in stems():
         for trigger in scenario(stem).trigger_manager.triggers:
+            if trigger.name == VICTORY_LOCATION:
+                continue
             calls = location_calls(stem, trigger)
             if calls:
                 yield stem, trigger, calls
@@ -255,6 +264,16 @@ class TestExcludedTriggersAreUntouched(unittest.TestCase):
         for stem, trigger in victories:
             with self.subTest(scenario=stem, trigger=trigger.name):
                 self.assert_untouched(trigger)
+
+    def test_the_victory_location_trigger_fires_on_its_predicate_alone(self):
+        for stem in stems():
+            triggers = [trigger for trigger in scenario(stem).trigger_manager.triggers
+                        if trigger.name == VICTORY_LOCATION]
+            with self.subTest(scenario=stem):
+                self.assertEqual(1, len(triggers))
+                conditions = displayed(triggers[0])
+                self.assertEqual(["VictoryChecked();"], [each.xs_function for each in conditions])
+                self.assertEqual(["CheckVictoryLocation"], location_calls(stem, triggers[0]))
 
     def test_triggers_feeding_the_victory_variable_are_untouched(self):
         feeding = {(stem, trigger.name) for stem, trigger, calls in self.excluded()
