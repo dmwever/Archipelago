@@ -151,6 +151,8 @@ DECORATED_MEMBERS: dict[type, tuple] = {
 
 
 def extended_tooltip_id(place: DecoratedPlace) -> int:
+    if place in EXTENDED_TOOLTIP_EXCEPTIONS:
+        return EXTENDED_TOOLTIP_EXCEPTIONS[place]
     return NAME_STRINGS_BY_KIND[type(place)][place] + EXTENDED_TOOLTIP_OFFSET
 
 
@@ -231,6 +233,10 @@ def render(techs: dict[int, int], objects: dict[int, int]) -> str:
         "",
         "NO_TOOLTIP = -1",
         "",
+        "EXTENDED_TOOLTIP_EXCEPTIONS: dict[DecoratedPlace, int] = {",
+        "    Age2TechData.SPIES_TREASON: 41113,",
+        "}",
+        "",
     ]
     dumps = {"techs": techs, "objects": objects}
     for kind in KINDS:
@@ -271,8 +277,8 @@ def names_match(name: str, tooltip: str) -> bool:
     return any(bare in target or target in bare for target in bolded or [tooltip.casefold()])
 
 
-def verdict_for(name_id: int, strings: dict[int, str]) -> str:
-    tooltip = strings.get(name_id + EXTENDED_TOOLTIP_OFFSET)
+def verdict_for(name_id: int, tooltip_id: int, strings: dict[int, str]) -> str:
+    tooltip = strings.get(tooltip_id)
     if tooltip is None:
         return VERDICT_ABSENT
     name = strings.get(name_id)
@@ -282,20 +288,23 @@ def verdict_for(name_id: int, strings: dict[int, str]) -> str:
 
 
 def verify(strings: dict[int, str]) -> int:
-    from worlds.age2de.locations.connections.GameStrings import NAME_STRINGS_BY_KIND
+    from worlds.age2de.locations.connections.GameStrings import (
+        NAME_STRINGS_BY_KIND,
+        extended_tooltip_id,
+    )
 
-    mismatched: list[tuple[str, int, str]] = []
+    mismatched: list[tuple[str, int, int, str]] = []
     print(f"{'kind':28} {'ok':>5} {'absent':>7} {'mismatch':>9}")
     for kind in KINDS:
         baked = NAME_STRINGS_BY_KIND[type(kind.places[0])]
         tally = {VERDICT_OK: 0, VERDICT_ABSENT: 0, VERDICT_MISMATCH: 0}
         for place in kind.places:
             name_id = baked[place]
-            verdict = verdict_for(name_id, strings)
+            tooltip_id = extended_tooltip_id(place)
+            verdict = verdict_for(name_id, tooltip_id, strings)
             tally[verdict] += 1
             if verdict == VERDICT_MISMATCH:
-                mismatched.append((place.name, name_id,
-                                   strings[name_id + EXTENDED_TOOLTIP_OFFSET]))
+                mismatched.append((place.name, name_id, tooltip_id, strings[tooltip_id]))
         print(f"{kind.variable:28} {tally[VERDICT_OK]:>5} {tally[VERDICT_ABSENT]:>7} "
               f"{tally[VERDICT_MISMATCH]:>9}")
 
@@ -303,8 +312,8 @@ def verify(strings: dict[int, str]) -> int:
         print("\nno mismatched tooltips")
         return 0
     print(f"\n{len(mismatched)} tooltip ids resolve to another object's text:")
-    for name, name_id, tooltip in mismatched:
-        print(f"  {name:30} {name_id:>6} -> {name_id + EXTENDED_TOOLTIP_OFFSET:<6} "
+    for name, name_id, tooltip_id, tooltip in mismatched:
+        print(f"  {name:30} {name_id:>6} -> {tooltip_id:<6} "
               f"{tooltip[:48]!r}")
     return 1
 

@@ -8,9 +8,8 @@ from ..locations.Civilizations import Age2CivData
 from ..locations.Techs import Age2TechData, TechOption
 from ..locations.connections.CivilizationTechs import CIV_TO_TECHS
 from ..locations.connections.GameStrings import (
-    EXTENDED_TOOLTIP_OFFSET,
     NO_TOOLTIP,
-    TECH_NAME_STRINGS,
+    extended_tooltip_id,
 )
 
 # Genie civilization ids, the space Tech.civ is in.
@@ -109,13 +108,15 @@ class TestTheTooltipId(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual({row.tooltip_id for row in rows}, {NO_TOOLTIP})
 
+    def test_spies_row_carries_the_spies_only_tooltip(self):
+        rows = TechData([Age2TechData.SPIES_TREASON], civs=SEED_CIVS).rows()
+        self.assertEqual([row.tooltip_id for row in rows], [41113])
+
     def test_every_location_row_agrees_with_the_source_module(self):
         rows = TechData(RESEARCHABLE, civs=SEED_CIVS).rows()
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(row.tooltip_id,
-                             TECH_NAME_STRINGS[row.tech] + EXTENDED_TOOLTIP_OFFSET,
-                             row.tech.name)
+            self.assertEqual(row.tooltip_id, extended_tooltip_id(row.tech), row.tech.name)
 
 
 class TestRender(unittest.TestCase):

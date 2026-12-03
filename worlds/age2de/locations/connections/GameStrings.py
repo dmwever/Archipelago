@@ -13,6 +13,10 @@ EXTENDED_TOOLTIP_OFFSET = 21000
 
 NO_TOOLTIP = -1
 
+EXTENDED_TOOLTIP_EXCEPTIONS: dict[DecoratedPlace, int] = {
+    Age2TechData.SPIES_TREASON: 41113,
+}
+
 TECH_NAME_STRINGS: dict[Age2TechData, int] = {
     Age2TechData.ELITE_TARKAN_HUNS: 7418,
     Age2TechData.YEOMEN_BRITONS: 7419,
@@ -696,6 +700,8 @@ DECORATED_MEMBERS: dict[type, tuple] = {
 
 
 def extended_tooltip_id(place: DecoratedPlace) -> int:
+    if place in EXTENDED_TOOLTIP_EXCEPTIONS:
+        return EXTENDED_TOOLTIP_EXCEPTIONS[place]
     return NAME_STRINGS_BY_KIND[type(place)][place] + EXTENDED_TOOLTIP_OFFSET
 
 

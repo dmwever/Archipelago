@@ -11,6 +11,7 @@ from ..locations.connections.GameStrings import (
     AGE_NAME_STRINGS,
     BUILDING_NAME_STRINGS,
     ESCORT_NAME_STRINGS,
+    EXTENDED_TOOLTIP_EXCEPTIONS,
     EXTENDED_TOOLTIP_OFFSET,
     HERO_NAME_STRINGS,
     NAME_STRINGS_BY_KIND,
@@ -79,9 +80,14 @@ class TestTheExtendedTooltipId(unittest.TestCase):
     def test_a_late_unit_outside_the_vanilla_band_reads_its_measured_tooltip(self):
         self.assertEqual(extended_tooltip_id(Age2UnitData.HOPLITE), 426007)
 
+    def test_spies_reads_the_spies_only_tooltip_that_carries_the_live_cost(self):
+        self.assertEqual(extended_tooltip_id(Age2TechData.SPIES_TREASON), 41113)
+
     def test_the_offset_is_what_separates_a_name_from_its_tooltip(self):
         for kind, names in CATALOGUES:
             for place, name_string in names.items():
+                if place in EXTENDED_TOOLTIP_EXCEPTIONS:
+                    continue
                 with self.subTest(f"{kind.__name__}.{place.name}"):
                     self.assertEqual(extended_tooltip_id(place),
                                      name_string + EXTENDED_TOOLTIP_OFFSET)
