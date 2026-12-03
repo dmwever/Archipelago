@@ -35,6 +35,12 @@ class StorageHandler(FolderHandler):
         self._warned: bool = False
         super().__init__()
 
+    def set_user_folder(self, user_folder: str) -> None:
+        if user_folder != self._user_folder:
+            self._loaded = False
+            self._up_to_date = False
+        super().set_user_folder(user_folder)
+
     def set_tag(self, tag: str) -> None:
         if tag != self._tag:
             self._tag = tag
@@ -107,7 +113,7 @@ class StorageHandler(FolderHandler):
             self._flush()
 
     def _ensure_loaded(self) -> None:
-        if self._loaded:
+        if self._loaded or not self._user_folder:
             return
         self._loaded = True
         try:
@@ -125,6 +131,9 @@ class StorageHandler(FolderHandler):
         return None if spent is None else int(spent)
 
     def _flush(self) -> bool:
+        if not self._user_folder:
+            self._dirty = True
+            return False
         try:
             self.apdata_dir().mkdir(parents=True, exist_ok=True)
             self.state_path().write_text(

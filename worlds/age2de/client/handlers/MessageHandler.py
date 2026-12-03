@@ -7,7 +7,7 @@ from .FolderHandler import FolderHandler
 
 from ...campaign import XsdatFile
 
-type Age2Message = tuple[int, str]
+Age2Message = tuple[int, str]
 
 class MessageHandler(FolderHandler):
     _new_message_id: int
@@ -43,7 +43,7 @@ class MessageHandler(FolderHandler):
                         XsdatFile.write_int(fp, msg[0])
                         XsdatFile.write_string(fp, safe_string)
             except Exception as ex:
-                print(ex)
+                self.report_write_failure("messages.xsdat", ex)
     
     def try_flush_from_folder(self):
         try:

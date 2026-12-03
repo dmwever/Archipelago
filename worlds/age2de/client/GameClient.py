@@ -7,13 +7,13 @@ import struct
 import time
 from typing import List, Protocol
 
-from ... import user_folder
 from worlds.age2de.client.handlers.BuildingHandler import BuildingHandler
 from worlds.age2de.locations.Buildings import Age2BuildingData
 from ..locations.Scenarios import Age2ScenarioData
 
 
 from .handlers.CampaignHandler import CampaignHandler
+from .handlers.FolderHandler import FolderHandler
 from .handlers.InstallHandler import InstallHandler
 from .handlers.ItemHandler import ItemHandler
 from .handlers.LocationHandler import LocationHandler
@@ -29,7 +29,7 @@ from .. import Age2World
 from ..generation import Identity, SlotData, WorldVersion
 from ..campaign import XsdatFile
 from ..items import Items
-from ..items.Items import Age2ItemData, ScenarioItem
+from ..items.Items import Age2ItemData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Techs import Age2TechData
 
@@ -199,6 +199,7 @@ class Age2GameContext:
         self.storage_handler = StorageHandler()
         self.item_handler = ItemHandler()
         self.location_handler = LocationHandler()
+        self.packet_folder = FolderHandler()
 
     def connect(self, checked_locations, slot_data, user_folder, slot: int, tag: str,
                 player_name: str):
@@ -206,12 +207,13 @@ class Age2GameContext:
         self.client_status.tag = tag
         self.client_status.slot_data = slot_data
         self.client_status.player_name = player_name
-        self.update_game_user_folder(user_folder)
         self.client_status.checked_locations = checked_locations
         self.location_handler.send_locations()
         self.client_interface.scout_locations()
         self.campaign_handler.setup_victory_requirements(slot_data)
-        self.try_startup_game_connection()
+        if user_folder:
+            self.update_game_user_folder(user_folder)
+            self.try_startup_game_connection()
         self.message_handler.add_message("<GREEN>Client Connected!")
 
     async def disconnect(self):
@@ -228,12 +230,7 @@ class Age2GameContext:
                 self.game_loop.cancel()
             except Exception:
                 logger.exception("Game loop did not end gracefully, continuing disconnect.")
-        self.paused = False
-        self.packet_repeat_count = 0
-        self.missing_since = 0.0
-        self.reported_install_mismatch = False
-        self.reported_packet_mismatch = ''
-        self.current_packet = Age2Packet()
+        self.reset_packet_state()
         self.client_status = ClientStatus(unlocked_items=[])
         self.campaign_handler = CampaignHandler([campaign for campaign in Age2CampaignData])
         self.building_handler = BuildingHandler([building for building in Age2BuildingData])
@@ -246,6 +243,26 @@ class Age2GameContext:
         self.item_handler = ItemHandler()
         self.location_handler = LocationHandler()
 
+    def reset_packet_state(self) -> None:
+        self.paused = False
+        self.packet_repeat_count = 0
+        self.missing_since = 0.0
+        self.reported_install_mismatch = False
+        self.reported_packet_mismatch = ''
+        self.current_packet = Age2Packet()
+
+    def change_user_folder(self, user_folder: str) -> None:
+        if self.client_status.slot_id < 0:
+            return
+        if self.client_status.user_folder != '':
+            self.flush_files()
+            self.location_handler.try_clear_classification()
+        self.campaign_handler.forget_active_scenario()
+        self.reset_packet_state()
+        self.update_game_user_folder(user_folder)
+        self.client_interface.fetch_spent()
+        self.try_startup_game_connection()
+
     def try_startup_game_connection(self) -> bool:
         if self.game_loop is None or self.game_loop.done():
             self.running = True
@@ -255,6 +272,7 @@ class Age2GameContext:
 
     def update_game_user_folder(self, user_folder: str):
         self.client_status.user_folder = user_folder
+        self.packet_folder.set_user_folder(self.profile_folder())
         self.message_handler.set_user_folder(self.profile_folder())
         self.building_handler.set_user_folder(self.profile_folder())
         self.mercenary_handler.set_user_folder(self.profile_folder())
@@ -445,7 +463,7 @@ class Age2GameContext:
                 XsdatFile.write_int(fp, self.mercenary_handler.ack()) # Ack mercenary
             self.location_handler.mark_locations_sent()
         except Exception as ex:
-            print(ex)
+            self.packet_folder.report_write_failure("AP.xsdat", ex)
 
 async def short_sleep() -> None:
     await asyncio.sleep(0.5)

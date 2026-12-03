@@ -270,14 +270,18 @@ class CampaignHandler(FolderHandler):
     def complete_active_scenario(self) -> None:
         self.active_file.current_scenario.completed = True
     
-    def deactivate_scenario(self) -> bool:
+    def forget_active_scenario(self) -> None:
         self._last_pings.clear()
+        self.refused = None
+        self.active_file = None
+
+    def deactivate_scenario(self) -> bool:
         try:
             with open(self._user_folder + self.active_file.read_file_name, "wb") as fp:
                 XsdatFile.write_bool(fp, False)
         except Exception as ex:
-            print(ex)
-        self.active_file = None
+            self.report_write_failure(self.active_file.read_file_name, ex)
+        self.forget_active_scenario()
     
     def _sync_scenario_items(self, unlocked_items: list[Age2ItemData]) -> None:
         items = [*CATEGORY_TO_ITEMS[ScenarioItem], *CATEGORY_TO_ITEMS[Mercenary]]
@@ -296,8 +300,8 @@ class CampaignHandler(FolderHandler):
                         managed_item = self._scenario_items.get(item)
                         if managed_item is not None and managed_item.unlocked == True:
                             XsdatFile.write_int(fp, item.id)
-            except Exception:
-                logger.exception("Could not write scenario items for %s.", scenario.data.scenario_name)
+            except Exception as ex:
+                self.report_write_failure(scenario.data.xsdat_write_name, ex)
 
     def try_flush_from_folder(self):
         for scn in self.scenarios:

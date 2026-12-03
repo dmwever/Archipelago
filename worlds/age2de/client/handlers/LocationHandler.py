@@ -45,7 +45,7 @@ class LocationHandler(FolderHandler):
                     written += 1
             self._written_location_count = written
         except Exception as ex:
-            print(ex)
+            self.report_write_failure(CHECKED_FILE, ex)
 
     def confirm_checked_locations(self, read_count: int) -> None:
         if read_count != self._written_location_count:
@@ -75,7 +75,7 @@ class LocationHandler(FolderHandler):
                     XsdatFile.write_int(
                         fp, self._class_of(location_id, scouted[location_id].flags))
         except Exception as ex:
-            print(ex)
+            self.report_write_failure(CLASSIFICATION_FILE, ex)
 
     def try_clear_classification(self) -> None:
         try:
