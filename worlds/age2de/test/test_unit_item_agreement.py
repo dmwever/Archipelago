@@ -17,7 +17,9 @@ from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.connections.CivilizationUnits import CIV_TO_UNITS
 from ..locations.connections.LocationMapping import location_name_to_id
+from ..locations.Techs import Age2TechData
 from .test_installer import fake_user_folder
+from .test_tech_rules import CHEMISTRY_UNITS
 from .test_unit_pool import UnitPoolTestBase
 
 MODES = [Unitsanity.option_none, Unitsanity.option_unit_line, Unitsanity.option_all]
@@ -163,6 +165,8 @@ class TestUniqueUnitsInstall(UnitTableAgreementBase):
                           "a unit only a grant can supply is placed but never reaches the game")
 
 class TestTheInstalledUpgradeItemIsInTheSeed(UnitTableAgreementBase):
+    CHEMISTRY_UNITS = {unit.game_id for unit in CHEMISTRY_UNITS}
+
     def build_three_campaigns(self, techsanity: int) -> Age2World:
         world = setup_solo_multiworld(Age2World, ()).worlds[1]
         world.options.enabled_campaigns.value = {
@@ -227,7 +231,15 @@ class TestTheInstalledUpgradeItemIsInTheSeed(UnitTableAgreementBase):
                 ]
                 self.assertEqual(wrong, [])
                 gated = [item_id for _, item_id in rows if item_id != UnitData.NO_UPGRADE_ITEM]
+                chemistry = sorted((game_id, item_id) for game_id, item_id in rows
+                                   if game_id in self.CHEMISTRY_UNITS)
+                if techsanity == Techsanity.option_units:
+                    expected = UnitData.NO_UPGRADE_ITEM
+                else:
+                    expected = Age2TechData.CHEMISTRY.item.id
+                self.assertEqual(chemistry,
+                                 [(game_id, expected) for game_id in sorted(self.CHEMISTRY_UNITS)])
                 if techsanity == Techsanity.option_generic:
-                    self.assertEqual(gated, [])
+                    self.assertEqual(sorted(gated), [expected] * len(self.CHEMISTRY_UNITS))
                 else:
                     self.assertNotEqual(gated, [])

@@ -228,6 +228,7 @@ UNIT_COSTS: dict[Age2UnitData, dict[Resource, int]] = {
     Age2UnitData.IBIRAPEMA_WARRIOR: {Resource.FOOD: 30, Resource.GOLD: 60},
     Age2UnitData.ELITE_IBIRAPEMA_WARRIOR: {Resource.FOOD: 30, Resource.GOLD: 60},
     Age2UnitData.TEMPLE_GUARD: {Resource.FOOD: 70, Resource.GOLD: 45},
+    Age2UnitData.ELITE_TEMPLE_GUARD: {Resource.FOOD: 70, Resource.GOLD: 45},
     Age2UnitData.CHAMPI_RUNNER: {Resource.FOOD: 50, Resource.GOLD: 25},
     Age2UnitData.CATAPULT_GALLEON: {Resource.GOLD: 100, Resource.WOOD: 225},
     Age2UnitData.MOUNTED_CROSSBOWMAN: {Resource.GOLD: 65, Resource.WOOD: 40},

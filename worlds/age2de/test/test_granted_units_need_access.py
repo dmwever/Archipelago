@@ -5,6 +5,7 @@ from ..locations.Buildings import Age2BuildingData as B
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Heroes import Age2HeroData as H
 from ..locations.Scenarios import Age2ScenarioData as S
+from ..locations.Techs import Age2TechData as T
 from ..locations.Units import Age2UnitData as U
 from ..logic.ScenarioLogic import ScenarioStartingState
 from .bases import Age2RuleTestBase
@@ -131,6 +132,9 @@ class TestGenghis3Siege(GrantTestBase):
         self.assert_needs(S.AP_GENGHIS_3, U.BOMBARD_CANNON,
                           I.AP_GENGHIS_3_BOMBARDS.item_name,
                           I.AP_GENGHIS_3_TRANSPORT.item_name)
+        obtained = self.hand_over(S.AP_GENGHIS_3, U.BOMBARD_CANNON)
+        self.assertTrue(obtained(self.state_without(T.CHEMISTRY.item.item_name)),
+                        "the handed-over bombards wait for Chemistry")
 
     def test_the_siege_workshop_comes_with_either_and_waits_for_the_transport(self):
         self.build()
