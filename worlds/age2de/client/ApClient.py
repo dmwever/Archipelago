@@ -53,31 +53,9 @@ class Age2CommandProcessor(ClientCommandProcessor):
         """
         path = path.strip().strip('"')
         if not path:
-            Utils.async_start(self._browse_user_folder(), name="Age2UserFolder")
+            self.ctx.open_folder_picker()
             return
-        self._try_set_user_folder(path)
-
-    async def _browse_user_folder(self) -> None:
-        saved = UserFolder.saved_user_folder(self.ctx.settings)
-        try:
-            picked = await asyncio.get_running_loop().run_in_executor(None, saved.browse)
-        except Exception:
-            logger.exception("The folder picker failed. Your user folder was not changed; "
-                             "type the path after /set_user_folder instead.")
-            return
-        if picked is None:
-            self.output("No folder picked. Your user folder was not changed.")
-            return
-        self._try_set_user_folder(picked.resolve())
-
-    def _try_set_user_folder(self, path: str) -> None:
-        problem = UserFolder.folder_problem(path)
-        if problem is not None:
-            self.output(f"{path} {problem}. Your user folder was not changed.")
-            return
-        folder = os.path.normpath(path)
-        self.ctx.change_user_folder(folder)
-        self.output(f"User folder now assigned to {folder}")
+        self.ctx.try_set_user_folder(path)
 
     def _cmd_install(self, mode: str = "") -> None:
         """
@@ -236,6 +214,7 @@ class Age2Context(CommonContext):
     installed_seed_name: str = ''
     seed_world_version = WorldVersion.UNKNOWN
     reported_unknown_items: frozenset[int] = frozenset()
+    picking_user_folder: bool = False
     
     def __init__(self, server_address: Optional[str], password: Optional[str]):
         super().__init__(server_address, password)
@@ -289,7 +268,7 @@ class Age2Context(CommonContext):
             self.checked_locations, slot_data, UserFolder.valid_user_folder(self.settings),
             self.slot, tag, player_name)
         missing = UserFolder.missing_folder_message(self.settings)
-        if missing:
+        if missing is not None:
             logger.warning(missing)
         self.data_storage = DataStorage(self.game_ctx.campaign_handler.included_campaigns())
         Utils.async_start(self.send_msgs([
@@ -332,10 +311,42 @@ class Age2Context(CommonContext):
             }
         ]))
 
-    def change_user_folder(self, path: str) -> None:
-        UserFolder.save_user_folder(self.settings, path)
-        self.game_ctx.change_user_folder(path)
+    def open_folder_picker_if_never_set(self) -> None:
+        if UserFolder.never_set(self.settings):
+            self.open_folder_picker()
+
+    def open_folder_picker(self) -> None:
+        if self.picking_user_folder:
+            logger.info("The folder picker is already open.")
+            return
+        self.picking_user_folder = True
+        Utils.async_start(self._pick_user_folder(), name="Age2UserFolder")
+
+    async def _pick_user_folder(self) -> None:
+        try:
+            picked = await asyncio.get_running_loop().run_in_executor(
+                None, self.settings.user_folder.browse)
+        except Exception:
+            logger.exception("The folder picker failed. Your user folder was not changed; "
+                             "type the path after /set_user_folder instead.")
+            return
+        finally:
+            self.picking_user_folder = False
+        if picked is None:
+            logger.info("No folder picked. Your user folder was not changed.")
+            return
+        self.try_set_user_folder(picked.resolve())
+
+    def try_set_user_folder(self, path: str) -> None:
+        problem = UserFolder.folder_problem(path)
+        if problem is not None:
+            logger.info(f"{path} {problem}. Your user folder was not changed.")
+            return
+        folder = os.path.normpath(path)
+        UserFolder.save_user_folder(self.settings, folder)
+        self.game_ctx.change_user_folder(folder)
         self.sync_classification()
+        logger.info(f"User folder now assigned to {folder}")
 
     def sync_classification(self) -> None:
         if not self.locations_info:
@@ -476,6 +487,7 @@ def main(connect: Optional[str] = None, password: Optional[str] = None, name: Op
             server_loop(ctx), name="ServerLoop")
         Age2Manager.start_ap_ui(ctx)
         await asyncio.sleep(1)
+        ctx.open_folder_picker_if_never_set()
         
         await ctx.exit_event.wait()
         await ctx.game_ctx.disconnect()

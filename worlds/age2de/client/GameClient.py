@@ -201,7 +201,7 @@ class Age2GameContext:
         self.location_handler = LocationHandler()
         self.packet_folder = FolderHandler()
 
-    def connect(self, checked_locations, slot_data, user_folder, slot: int, tag: str,
+    def connect(self, checked_locations, slot_data, user_folder: str | None, slot: int, tag: str,
                 player_name: str):
         self.client_status.slot_id = slot
         self.client_status.tag = tag
@@ -211,7 +211,7 @@ class Age2GameContext:
         self.location_handler.send_locations()
         self.client_interface.scout_locations()
         self.campaign_handler.setup_victory_requirements(slot_data)
-        if user_folder:
+        if user_folder is not None:
             self.update_game_user_folder(user_folder)
             self.try_startup_game_connection()
         self.message_handler.add_message("<GREEN>Client Connected!")

@@ -76,6 +76,7 @@ class Age2Settings(settings.Group):
             "C:/Users/<USER>/Games/Age of Empires 2 DE/<STRING_OF_NUMBERS>/"
         Select the <STRING_OF_NUMBERS> folder as the user folder."""
         description = "Age of Empires II: Definitive Edition User Directory"
+        required = False
     
     user_folder: UserDirectory = UserDirectory(AGE2_DE)
         

@@ -1,6 +1,7 @@
 import asyncio
 import builtins
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -10,12 +11,13 @@ import settings
 from NetUtils import NetworkItem
 
 from .. import Age2Settings
-from ..client import UserFolder
 from ..client.ApClient import Age2CommandProcessor, Age2Context
 from ..client.GameClient import AGE2_USER_PROFILE
 from ..client.handlers.BuildingHandler import BuildingHandler
+from ..client.handlers.TechHandler import TechHandler
 from ..items.Items import ID_TO_ITEM
 from ..locations.Buildings import Age2BuildingData
+from ..locations.Techs import Age2TechData
 
 TAG_SEED = "12345678901234567890"
 
@@ -31,6 +33,28 @@ class WriteRecorder:
         return self._open(file, mode, *args, **kwargs)
 
 
+class BlockingDialog:
+    def __init__(self) -> None:
+        self.opened = threading.Event()
+        self.release = threading.Event()
+
+    def __call__(self, *_args, **_kwargs) -> None:
+        self.opened.set()
+        self.release.wait(5)
+        return None
+
+
+class Ticker:
+    def __init__(self, until: threading.Event) -> None:
+        self.ticks = 0
+        self._until = until
+
+    async def run(self) -> None:
+        while not self._until.is_set():
+            self.ticks += 1
+            await asyncio.sleep(0.01)
+
+
 class UserFolderTestBase(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self._cwd = tempfile.TemporaryDirectory()
@@ -39,6 +63,8 @@ class UserFolderTestBase(unittest.IsolatedAsyncioTestCase):
         os.chdir(self._cwd.name)
         self.addCleanup(os.chdir, previous)
         self.dialog = mock.patch("Utils.open_directory", return_value=None).start()
+        self.host = mock.Mock()
+        self.get_settings = mock.patch("settings.get_settings", return_value=self.host).start()
         self.addCleanup(mock.patch.stopall)
 
     def make_folder(self, with_profile: bool = True) -> str:
@@ -153,32 +179,32 @@ class TestTypedUserFolder(UserFolderTestBase):
         ctx = self.context()
         await self.run_command(ctx, f"/set_user_folder {folder}")
         self.dialog.assert_not_called()
-        self.assertEqual(folder, UserFolder.saved_user_folder(ctx.settings))
+        self.assertEqual(folder, ctx.settings.user_folder)
 
     async def test_a_quoted_path_is_set(self) -> None:
         folder = self.make_spaced_folder()
         ctx = self.context()
         await self.run_command(ctx, f'/set_user_folder "{folder}"')
-        self.assertEqual(folder, UserFolder.saved_user_folder(ctx.settings))
+        self.assertEqual(folder, ctx.settings.user_folder)
 
     async def test_a_quoted_path_ending_in_a_separator_is_set(self) -> None:
         folder = self.make_spaced_folder()
         ctx = self.context()
         await self.run_command(ctx, f'/set_user_folder "{folder}{os.sep}"')
-        self.assertEqual(folder, UserFolder.saved_user_folder(ctx.settings))
+        self.assertEqual(folder, ctx.settings.user_folder)
 
-    async def test_a_valid_path_marks_the_settings_changed(self) -> None:
+    async def test_a_valid_path_saves_host_yaml(self) -> None:
         ctx = self.context()
         await self.run_command(ctx, f"/set_user_folder {self.make_folder()}")
-        self.assertTrue(ctx.settings.changed)
+        self.host.save.assert_called_once()
 
     async def assert_refused(self, typed: str, reason: str) -> None:
         previous = self.make_folder()
         ctx = self.context(previous)
         lines = await self.run_command(ctx, f"/set_user_folder {typed}")
         self.dialog.assert_not_called()
-        self.assertEqual(previous, UserFolder.saved_user_folder(ctx.settings))
-        self.assertFalse(ctx.settings.changed)
+        self.assertEqual(previous, ctx.settings.user_folder)
+        self.host.save.assert_not_called()
         self.assertTrue(any(reason in line for line in lines), lines)
 
     async def test_a_missing_path_is_refused(self) -> None:
@@ -251,14 +277,13 @@ class TestTheFolderSurvivesARestart(UserFolderTestBase):
         mock.patch.object(settings, "skip_autosave", True).start()
         path = self.host_yaml(host_text)
         root = settings.Settings(path)
+        self.get_settings.return_value = root
         ctx = self.context()
         ctx.settings = root["age2de_options"]
         folder = self.make_folder()
         await self.run_command(ctx, f"/set_user_folder {folder}")
-        self.assertTrue(root.changed)
-        root.save()
         reloaded = settings.Settings(path)["age2de_options"]
-        self.assertEqual(folder, UserFolder.saved_user_folder(reloaded))
+        self.assertEqual(folder, reloaded.user_folder)
 
     async def test_a_host_yaml_with_an_age2de_section(self) -> None:
         previous = self.make_folder()
@@ -285,8 +310,8 @@ class TestTheFolderPicker(UserFolderTestBase):
         previous = self.make_folder()
         ctx = self.context(previous)
         lines = await self.pick(ctx, None)
-        self.assertEqual(previous, UserFolder.saved_user_folder(ctx.settings))
-        self.assertFalse(ctx.settings.changed)
+        self.assertEqual(previous, ctx.settings.user_folder)
+        self.host.save.assert_not_called()
         self.assertTrue(any("not changed" in line for line in lines), lines)
 
     async def test_a_failing_picker_keeps_the_previous_folder(self) -> None:
@@ -294,52 +319,72 @@ class TestTheFolderPicker(UserFolderTestBase):
         ctx = self.context(previous)
         self.dialog.side_effect = RuntimeError("no display")
         lines = await self.pick(ctx, None)
-        self.assertEqual(previous, UserFolder.saved_user_folder(ctx.settings))
+        self.assertEqual(previous, ctx.settings.user_folder)
         self.assertTrue(any("picker failed" in line for line in lines), lines)
 
     async def test_a_pick_without_profile_is_refused(self) -> None:
         previous = self.make_folder()
         ctx = self.context(previous)
         lines = await self.pick(ctx, self.make_folder(with_profile=False))
-        self.assertEqual(previous, UserFolder.saved_user_folder(ctx.settings))
+        self.assertEqual(previous, ctx.settings.user_folder)
         self.assertTrue(any("contains profile" in line for line in lines), lines)
 
     async def test_a_valid_pick_is_saved(self) -> None:
         folder = self.make_folder()
         ctx = self.context()
         await self.pick(ctx, folder)
-        self.assertEqual(folder, UserFolder.saved_user_folder(ctx.settings).resolve())
-        self.assertTrue(ctx.settings.changed)
+        self.assertEqual(folder, ctx.settings.user_folder)
+        self.host.save.assert_called_once()
 
     async def test_the_event_loop_keeps_running_while_the_dialog_is_open(self) -> None:
-        release = threading.Event()
-        opened = threading.Event()
-
-        def blocking_dialog(*_args, **_kwargs) -> None:
-            opened.set()
-            release.wait(5)
-            return None
-
-        self.dialog.side_effect = blocking_dialog
-        ticks = 0
-
-        async def ticker() -> None:
-            nonlocal ticks
-            while not release.is_set():
-                ticks += 1
-                await asyncio.sleep(0.01)
-
+        dialog = BlockingDialog()
+        self.dialog.side_effect = dialog
+        ticker = Ticker(dialog.release)
         ctx = self.context()
         with self.assertLogs("Client", "INFO") as logs:
             Age2CommandProcessor(ctx)("/set_user_folder")
-            task = asyncio.create_task(ticker())
-            await self.until(opened.is_set)
+            task = asyncio.create_task(ticker.run())
+            await self.until(dialog.opened.is_set)
             await asyncio.sleep(0.2)
-            release.set()
+            dialog.release.set()
             await task
             await self.until(lambda: any("not changed" in record.getMessage()
                                          for record in logs.records))
-        self.assertGreater(ticks, 5)
+        self.assertGreater(ticker.ticks, 5)
+
+    async def test_a_second_run_while_the_picker_is_open_opens_no_second_dialog(self) -> None:
+        dialog = BlockingDialog()
+        self.dialog.side_effect = dialog
+        ctx = self.context()
+        with self.assertLogs("Client", "INFO") as logs:
+            Age2CommandProcessor(ctx)("/set_user_folder")
+            await self.until(dialog.opened.is_set)
+            Age2CommandProcessor(ctx)("/set_user_folder")
+            dialog.release.set()
+            await self.until(lambda: any("not changed" in record.getMessage()
+                                         for record in logs.records))
+        self.assertEqual(1, self.dialog.call_count)
+        self.assertTrue(any("already open" in record.getMessage() for record in logs.records))
+
+
+class TestTheFolderPickerAtStartUp(UserFolderTestBase):
+    async def start_up(self, ctx: Age2Context) -> None:
+        ctx.open_folder_picker_if_never_set()
+        await asyncio.sleep(0.05)
+        await self.until(lambda: not ctx.picking_user_folder)
+
+    async def test_a_folder_never_set_opens_the_picker_once(self) -> None:
+        with self.assertLogs("Client", "INFO"):
+            await self.start_up(self.context())
+        self.assertEqual(1, self.dialog.call_count)
+
+    async def test_a_valid_saved_folder_opens_no_picker(self) -> None:
+        await self.start_up(self.context(self.make_folder()))
+        self.dialog.assert_not_called()
+
+    async def test_a_broken_saved_folder_opens_no_picker(self) -> None:
+        await self.start_up(self.context(self.make_folder(with_profile=False)))
+        self.dialog.assert_not_called()
 
 
 class TestInstallWithoutAFolder(UserFolderTestBase):
@@ -351,16 +396,51 @@ class TestInstallWithoutAFolder(UserFolderTestBase):
         self.assertIn("Set your Age2 user folder first with /set_user_folder.", lines)
 
 
-class TestWriteFailuresAreLogged(unittest.TestCase):
-    def test_a_failing_profile_write_is_logged_once(self) -> None:
-        with tempfile.TemporaryDirectory() as folder:
-            handler = BuildingHandler(list(Age2BuildingData))
-            handler.set_user_folder(os.path.join(folder, "missing") + "/")
-            with self.assertLogs("Client", "WARNING") as logs:
-                handler.try_sync_buildings([])
-                handler.try_sync_buildings([])
+class TestWriteFailures(unittest.TestCase):
+    def setUp(self) -> None:
+        self._folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self._folder.cleanup)
+        self.profile = os.path.join(self._folder.name, "profile") + "/"
+        os.makedirs(self.profile)
+
+    def handlers(self) -> list:
+        buildings = BuildingHandler(list(Age2BuildingData))
+        techs = TechHandler(list(Age2TechData))
+        for handler in (buildings, techs):
+            handler.set_user_folder(self.profile)
+        return [buildings, techs]
+
+    def sync(self, handlers: list) -> None:
+        buildings, techs = handlers
+        buildings.try_sync_buildings([])
+        techs.try_sync_techs([])
+
+    def hold_open(self) -> None:
+        os.makedirs(self.profile + "buildings.xsdat")
+
+    def test_a_clash_with_the_game_stays_out_of_the_window(self) -> None:
+        handlers = self.handlers()
+        self.hold_open()
+        with self.assertNoLogs("Client"), self.assertLogs("Age2Files", "INFO") as files:
+            self.sync(handlers)
+        self.assertIn("buildings.xsdat", files.records[0].getMessage())
+
+    def test_a_missing_profile_folder_is_shown_once(self) -> None:
+        handlers = self.handlers()
+        shutil.rmtree(self.profile)
+        with self.assertLogs("Client", "WARNING") as logs:
+            self.sync(handlers)
+            self.sync(handlers)
         self.assertEqual(1, len(logs.records))
-        self.assertIn("buildings.xsdat", logs.records[0].getMessage())
+        self.assertIn("/set_user_folder", logs.records[0].getMessage())
+
+    def test_a_clash_does_not_hide_a_folder_that_goes_missing_later(self) -> None:
+        handlers = self.handlers()
+        self.hold_open()
+        self.sync(handlers)
+        shutil.rmtree(self.profile)
+        with self.assertLogs("Client", "WARNING"):
+            self.sync(handlers)
 
 
 if __name__ == "__main__":
