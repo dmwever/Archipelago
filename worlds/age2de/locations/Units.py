@@ -304,6 +304,7 @@ class Age2UnitData(enum.IntEnum):
     HULK                        = 596, "Own Hulk", "Hulk", 2626, Age2AgeData.FEUDAL, UnitType.unit, 0
     WAR_HULK                    = 597, "Own War Hulk", "War Hulk", 2627, Age2AgeData.CASTLE, UnitType.unit_upgrade, 1
     CARRACK                     = 598, "Own Carrack", "Carrack", 2628, Age2AgeData.IMPERIAL, UnitType.unit_upgrade, 2
+    ELITE_TEMPLE_GUARD          = 599, "Own Elite Temple Guard", "Elite Temple Guard", 2587, Age2AgeData.IMPERIAL, UnitType.unique_unit, 1
 
 
 NAME_TO_UNIT: dict[str, Age2UnitData] = {unit.unit_name: unit for unit in Age2UnitData}

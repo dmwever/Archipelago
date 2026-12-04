@@ -58,7 +58,8 @@ class Tech:
 
     @property
     def in_logic(self) -> bool:
-        return self.is_upgrade
+        return any(unit.upgrade_tech is not None and unit.upgrade_tech.item.type is self
+                   for unit in Age2UnitData)
 
 @dataclass
 class UnitLine:

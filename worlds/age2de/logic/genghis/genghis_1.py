@@ -27,11 +27,12 @@ class Genghis1StartingState(ScenarioStartingState):
 
         self.has_monk = self.kereyid & logic.units.survives_caveman(Age2UnitData.MONK)
         self.can_slay_ornlu = NOT_CAVEMAN | self.kereyid
+        self.uighurs_join = self.uighur & self.can_slay_ornlu
 
         self.obtains_unit[Age2UnitData.CAVALRY_ARCHER] = True_()
         self.obtains_unit[Age2UnitData.LIGHT_CAVALRY] = True_()
         self.obtains_unit[Age2UnitData.MONK] = self.kereyid
         self.obtains_unit[Age2UnitData.MANGUDAI] = self.ungirrad & self.has_monk
-        self.obtains_unit[Age2UnitData.CAMEL_RIDER] = self.uighur & self.can_slay_ornlu
+        self.obtains_unit[Age2UnitData.CAMEL_RIDER] = self.uighurs_join
 
-        self.obtains_tech[Age2TechData.CHEMISTRY] = True_()
+        self.obtains_tech[Age2TechData.CHEMISTRY] = self.uighurs_join
