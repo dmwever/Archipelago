@@ -27,9 +27,11 @@ class GrantTestBase(Age2RuleTestBase):
         options.setdefault("unitsanity", self.unitsanity)
         return super().build(**options)
 
-    def hand_over(self, scenario, unit):
+    def hand_over(self, scenario, grant):
         logic = self.world.rules.logic.for_scenario(scenario)
-        return logic.obtains_unit(unit).resolve(self.world)
+        if isinstance(grant, T):
+            return logic.obtains_tech(grant).resolve(self.world)
+        return logic.obtains_unit(grant).resolve(self.world)
 
     def standing(self, scenario, building):
         logic = self.world.rules.logic.for_scenario(scenario)
@@ -109,6 +111,15 @@ class TestGenghis1Tribes(GrantTestBase):
         self.assert_needs(S.AP_GENGHIS_1, U.CAMEL_RIDER,
                           I.AP_GENGHIS_1_UIGHUR_TRIBE.item_name,
                           I.AP_GENGHIS_1_KEREYID_TRIBE.item_name)
+
+    def test_cyan_chemistry_waits_for_the_uighurs_and_ornlu(self):
+        self.build()
+        self.assert_needs(S.AP_GENGHIS_1, T.CHEMISTRY,
+                          I.AP_GENGHIS_1_UIGHUR_TRIBE.item_name,
+                          I.AP_GENGHIS_1_KEREYID_TRIBE.item_name)
+        obtained = self.hand_over(S.AP_GENGHIS_1, T.CHEMISTRY)
+        self.assertTrue(obtained(self.state_with(I.AP_GENGHIS_1_UIGHUR_TRIBE.item_name,
+                                                 I.AP_GENGHIS_1_KEREYID_TRIBE.item_name)))
 
     def test_the_riders_the_scenario_opens_with_need_no_tribe(self):
         self.build()
