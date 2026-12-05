@@ -341,6 +341,13 @@ class Age2TechData(enum.IntEnum):
     ELITE_HEARTH_TROOP_SAXONS          = 3895, "Research Elite Hearth Troop (Saxons)",           Age2ItemData.TECH_ELITE_HEARTH_TROOP_SAXONS, Age2AgeData.IMPERIAL, [TechOption.units, TechOption.unique], [Age2BuildingData.CASTLE], ""
     ELITE_JARL_VARANGIANS              = 3896, "Research Elite Jarl (Varangians)",               Age2ItemData.TECH_ELITE_JARL_VARANGIANS, Age2AgeData.IMPERIAL, [TechOption.units, TechOption.unique], [Age2BuildingData.CASTLE], ""
     ELITE_JOMSVIKING_DANES             = 3897, "Research Elite Jomsviking (Danes)",              Age2ItemData.TECH_ELITE_JOMSVIKING_DANES, Age2AgeData.IMPERIAL, [TechOption.units, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    CRANEQUINS                         = 3898, "Research Cranequins",                            Age2ItemData.TECH_CRANEQUINS, Age2AgeData.IMPERIAL, [TechOption.generic, TechOption.regional], [Age2BuildingData.ARCHERY_RANGE], ""
+    CLERICAL_RECRUITMENT_SAXONS        = 3899, "Research Clerical Recruitment (Saxons)",         Age2ItemData.TECH_CLERICAL_RECRUITMENT_SAXONS, Age2AgeData.CASTLE, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    SHIELD_WALL_SAXONS                 = 3900, "Research Shield Wall (Saxons)",                  Age2ItemData.TECH_SHIELD_WALL_SAXONS, Age2AgeData.IMPERIAL, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    VENDEL_LEGACY_VARANGIANS           = 3901, "Research Vendel Legacy (Varangians)",            Age2ItemData.TECH_VENDEL_LEGACY_VARANGIANS, Age2AgeData.CASTLE, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    GOTHIKON_VARANGIANS                = 3902, "Research Gothikon (Varangians)",                 Age2ItemData.TECH_GOTHIKON_VARANGIANS, Age2AgeData.IMPERIAL, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    HAMASK_DANES                       = 3903, "Research Hamask (Danes)",                        Age2ItemData.TECH_HAMASK_DANES, Age2AgeData.CASTLE, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
+    NORTHMENS_FURY_DANES               = 3904, "Research Northmen's Fury (Danes)",               Age2ItemData.TECH_NORTHMENS_FURY_DANES, Age2AgeData.IMPERIAL, [TechOption.generic, TechOption.unique], [Age2BuildingData.CASTLE], ""
 
 NAME_TO_TECH: dict[str, Age2TechData] = {tech.location_name: tech for tech in Age2TechData}
 ID_TO_TECH: dict[int, Age2TechData] = {tech.id: tech for tech in Age2TechData}

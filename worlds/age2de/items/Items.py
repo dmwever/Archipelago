@@ -807,6 +807,13 @@ class Age2ItemData(enum.IntEnum):
     TECH_ELITE_HEARTH_TROOP_SAXONS          = 3895, "Elite Hearth Troop (Saxons)",          Tech(1462, 1462, 60, Age2AgeData.IMPERIAL, True, True)
     TECH_ELITE_JARL_VARANGIANS              = 3896, "Elite Jarl (Varangians)",              Tech(1472, 1472, 61, Age2AgeData.IMPERIAL, True, True)
     TECH_ELITE_JOMSVIKING_DANES             = 3897, "Elite Jomsviking (Danes)",             Tech(1482, 1482, 62, Age2AgeData.IMPERIAL, True, True)
+    TECH_CRANEQUINS                         = 3898, "Cranequins",                           Tech(1452, 1452, -1, Age2AgeData.IMPERIAL, False, False)
+    TECH_CLERICAL_RECRUITMENT_SAXONS        = 3899, "Clerical Recruitment (Saxons)",        Tech(1491, 1491, 60, Age2AgeData.CASTLE, False, True)
+    TECH_SHIELD_WALL_SAXONS                 = 3900, "Shield Wall (Saxons)",                 Tech(1464, 1464, 60, Age2AgeData.IMPERIAL, False, True)
+    TECH_VENDEL_LEGACY_VARANGIANS           = 3901, "Vendel Legacy (Varangians)",           Tech(1473, 1473, 61, Age2AgeData.CASTLE, False, True)
+    TECH_GOTHIKON_VARANGIANS                = 3902, "Gothikon (Varangians)",                Tech(1474, 1474, 61, Age2AgeData.IMPERIAL, False, True)
+    TECH_HAMASK_DANES                       = 3903, "Hamask (Danes)",                       Tech(1484, 1484, 62, Age2AgeData.CASTLE, False, True)
+    TECH_NORTHMENS_FURY_DANES               = 3904, "Northmen's Fury (Danes)",              Tech(1483, 1483, 62, Age2AgeData.IMPERIAL, False, True)
 
     #4000 - 4999 = Mercenaries
     
