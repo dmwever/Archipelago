@@ -230,7 +230,7 @@ class ScenarioUnitLogic:
     def survives_caveman(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
         if not isinstance(target, Age2UnitData):
             return True_()
-        if target in self.scenario.scenario.caveman_exempt_units:
+        if target in self.scenario.scenario.caveman_exempt_units or target.line in VILLAGER_LINES:
             return True_()
         return self.logic.units.survives_caveman(target)
 
@@ -240,15 +240,18 @@ class ScenarioUnitLogic:
         return self.scenario.job_available(job) & self.job_requirement(job)
 
     def job_requirement(self, job: Age2VillagerJobData) -> Rule:
+        villagers = (self.scenario.has_female_vils()
+                     if job.line is Age2UnitLineData.VILLAGER_FEMALE_LINE
+                     else self.scenario.has_male_vils())
         if job.job_name == "Builder":
-            return self.scenario.buildings.can_build_anything()
+            return self.scenario.buildings.can_build_anything() & villagers
         if job.building is not None:
-            return self.scenario.buildings.can_build_structurally(job.building)
+            return self.scenario.buildings.can_build_structurally(job.building) & villagers
         if not scenario_has_job_resource(self.scenario.scenario, job):
             return False_()   # nothing on this map for the job to work
         if job.job_name == "Repairer":
-            return self.scenario.has_vils() & self.has_something_to_mend()
-        return self.scenario.has_vils()
+            return villagers & self.has_something_to_mend()
+        return villagers
 
     def has_something_to_mend(self) -> Rule:
         return (self.scenario.starts_with_any_building()

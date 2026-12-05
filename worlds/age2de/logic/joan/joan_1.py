@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from rule_builder.rules import False_, Has, HasAny, Rule, True_
+from rule_builder.rules import Has, HasAny, Rule, True_
 from ...locations.Buildings import Age2BuildingData
 from ...locations.Ages import Age2AgeData
 from ...items.Items import Age2ItemData
@@ -23,7 +23,6 @@ class Joan1StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ItemData.JOAN_OF_ARC.item_name)
-        self.has_vils = False_()
 
         self.can_cross_water = self.transport & logic.units.survives_caveman(U.TRANSPORT_SHIP)
         recruited = self.recruits & self.can_cross_water

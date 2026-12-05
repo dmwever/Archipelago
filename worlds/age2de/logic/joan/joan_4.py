@@ -23,7 +23,6 @@ class Joan4StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ScenarioLocationData.JOAN3_VICTORY.scenario.scenario_name + ": Unlock Next Scenario") & Has("Progressive Joan of Arc Scenario", 3)
-        self.has_vils = Has(Age2ItemData.AP_JOAN_4_FRENCH_CAMP.item_name)
 
         camp = Has(Age2ItemData.AP_JOAN_4_FRENCH_CAMP.item_name)
         # The French Camp comes over from Gaia whole: a Town Center, a Mill, a Lumber Camp and a

@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from rule_builder.rules import False_, Has, Rule, True_
+from rule_builder.rules import Has, Rule, True_
 from ...locations.Locations import Age2ScenarioLocationData
 from ...locations.Techs import Age2TechData
 from ...locations.Units import Age2UnitData
@@ -22,8 +22,6 @@ class Genghis1StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ItemData.GENGHIS_KHAN.item_name)
-        # No villagers: the map holds no gold or stone either, so there is nothing to gather.
-        self.has_vils = False_()
 
         self.has_monk = self.kereyid & logic.units.survives_caveman(Age2UnitData.MONK)
         self.can_slay_ornlu = NOT_CAVEMAN | self.kereyid

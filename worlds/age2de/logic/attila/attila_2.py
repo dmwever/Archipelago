@@ -23,7 +23,6 @@ class Attila2StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ScenarioLocationData.ATT1_VICTORY.scenario.scenario_name + ": Unlock Next Scenario") & Has("Progressive Attila Scenario")
-        self.has_vils = self.purple_vils
 
         self.scythian_troop = (Has(Age2ItemData.AP_ATTILA_2_SCYTHIAN_TROOP.item_name)
                                & self.purple_vils)

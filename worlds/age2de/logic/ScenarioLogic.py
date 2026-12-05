@@ -23,7 +23,6 @@ if TYPE_CHECKING:
 @dataclass
 class ScenarioStartingState:
     is_unlocked: Rule = field(default_factory=lambda: False_())
-    has_vils: Rule = field(default_factory=lambda: True_())
     # A base is no use where you cannot stand: some scenarios must first reach the ground
     # they are meant to settle. Kept free of the economy, since has_base feeds it.
     meets_additional_base_requirements: Rule = field(default_factory=lambda: True_())
@@ -79,7 +78,17 @@ class ScenarioLogic:
         self.player_logic = ScenarioPlayerLogic(self)
 
     def has_vils(self) -> Rule:
-        return self.named("has villagers", self.starting_state.has_vils)
+        return self.named("has villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_MALE)
+                          | self.units.is_granted(Age2UnitData.VILLAGER_FEMALE))
+
+    def has_male_vils(self) -> Rule:
+        return self.named("has male villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_MALE))
+
+    def has_female_vils(self) -> Rule:
+        return self.named("has female villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_FEMALE) | self.has_base())
 
     def has_builders(self) -> Rule:
         """Villagers who can put a building up. With professions shuffled, only once the Builder

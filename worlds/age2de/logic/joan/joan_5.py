@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from rule_builder.rules import False_, Has, HasAny, Rule, True_
+from rule_builder.rules import Has, HasAny, Rule, True_
 from ...locations.Locations import Age2ScenarioLocationData
 from ...locations.Buildings import Age2BuildingData
 from ...locations.Ages import Age2AgeData
@@ -19,7 +19,6 @@ class Joan5StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ScenarioLocationData.JOAN4_VICTORY.scenario.scenario_name + ": Unlock Next Scenario") & Has("Progressive Joan of Arc Scenario", 4)
-        self.has_vils = False_()
 
         loyalists = Has(Age2ItemData.AP_JOAN_5_LOYALISTS.item_name)
         kings_troop = Has(Age2ItemData.AP_JOAN_5_KINGS_REINFORCEMENTS.item_name)

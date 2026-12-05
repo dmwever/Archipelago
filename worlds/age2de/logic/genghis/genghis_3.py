@@ -32,7 +32,6 @@ class Genghis3StartingState(ScenarioStartingState):
         self.restorable_bombards = self.bombards_reached & logic.units.survives_caveman(
             Age2UnitData.BOMBARD_CANNON)
 
-        self.has_vils = self.engineers
         self.obtains_unit[Age2UnitData.TRANSPORT_SHIP] = self.transport
         self.obtains_unit[Age2UnitData.VILLAGER_MALE] = self.engineers
         self.obtains_unit[Age2UnitData.VILLAGER_FEMALE] = self.engineers
