@@ -258,11 +258,10 @@ starts with it.
 _Avoid_: locked at start, held back
 
 **Bonus tech**:
-A tech a civ bonus researches for free, for example Horse Collar for Franks on reaching the Feudal
-Age. When the bonus fires on an age-up, P1 gets the tech in a run only by aging into that age
-during the run, or when the start state grants it with that age; a scenario that opens in or past
-that age never offers it. Civ bonuses that hand out buildings or units free raise the same
-question and are not named yet.
+A tech a civ bonus researches for free when P1 completes its age, on a real advance or one XS sets.
+The civ cannot research it at a building. A scenario offers it only if the run advances into that
+age; one that opens in it under Vanilla never obtains it, and one whose start state advances
+through it starts with it researched. Only the Franks farm techs are bonus techs so far.
 _Avoid_: free tech, age-up bonus tech
 
 **Checked**:
