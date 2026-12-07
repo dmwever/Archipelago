@@ -541,6 +541,13 @@ TECH_COSTS: dict[Age2TechData, dict[Resource, int]] = {
     Age2TechData.ELITE_TEMPLE_GUARD_MUISCA: {Resource.FOOD: 500, Resource.GOLD: 650},
     Age2TechData.CHAMPI_RUNNER: {Resource.FOOD: 90, Resource.GOLD: 60},
     Age2TechData.CIRCUMNAVIGATION_PORTUGUESE: {Resource.FOOD: 250, Resource.WOOD: 150},
+    Age2TechData.CRANEQUINS: {Resource.FOOD: 300, Resource.GOLD: 200},
+    Age2TechData.CLERICAL_RECRUITMENT_SAXONS: {Resource.FOOD: 350, Resource.GOLD: 200},
+    Age2TechData.SHIELD_WALL_SAXONS: {Resource.FOOD: 525, Resource.GOLD: 475},
+    Age2TechData.VENDEL_LEGACY_VARANGIANS: {Resource.FOOD: 500, Resource.GOLD: 300},
+    Age2TechData.GOTHIKON_VARANGIANS: {Resource.FOOD: 475, Resource.GOLD: 400},
+    Age2TechData.HAMASK_DANES: {Resource.FOOD: 250, Resource.GOLD: 450},
+    Age2TechData.NORTHMENS_FURY_DANES: {Resource.WOOD: 950, Resource.GOLD: 900},
 }
 
 UNITS_WITHOUT_COST: frozenset[Age2UnitData] = frozenset({
