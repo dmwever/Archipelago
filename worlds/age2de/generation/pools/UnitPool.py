@@ -113,11 +113,11 @@ class UnitPool:
         return [Age2UnitData.VILLAGER_MALE, Age2UnitData.VILLAGER_FEMALE] + [job for job in Age2VillagerJobData if self.job_possible(job)]
 
     def job_possible(self, job: Age2VillagerJobData) -> bool:
-        if job.building is not None and not self._civs.builds(job.building):
-            return False
+        if job.building is not None and self._civs.builds(job.building):
+            return True
         scenarios = JOB_TO_SCENARIOS.get(job.job_name)
         if scenarios is None:
-            return True
+            return job.building is None
         return any(scenario in scenarios for scenario in self._scenarios)
 
     @property

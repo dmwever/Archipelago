@@ -31,6 +31,8 @@ class ScenarioStartingState:
     obtains_tech: dict[Age2TechData, Rule] = field(default_factory=dict)
     job_available: dict[Age2VillagerJobData, Rule] = field(
         default_factory=lambda: {job: True_() for job in Age2VillagerJobData})
+    job_site_provided: dict[Age2VillagerJobData, Rule] = field(
+        default_factory=lambda: {job: False_() for job in Age2VillagerJobData})
     must_steal_base: Rule = field(default_factory=lambda: False_())
     easy_resource_sources: dict[Resource, Rule] = field(
         default_factory=lambda: {resource: False_() for resource in Resource})

@@ -246,7 +246,10 @@ class ScenarioUnitLogic:
         if job.job_name == "Builder":
             return self.scenario.buildings.can_build_anything() & villagers
         if job.building is not None:
-            return self.scenario.buildings.can_build_structurally(job.building) & villagers
+            return (
+                self.scenario.starting_state.job_site_provided[job]
+                | self.scenario.buildings.can_build_structurally(job.building)
+            ) & villagers
         if not scenario_has_job_resource(self.scenario.scenario, job):
             return False_()   # nothing on this map for the job to work
         if job.job_name == "Repairer":

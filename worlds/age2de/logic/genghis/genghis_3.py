@@ -7,6 +7,7 @@ from ...locations.Units import Age2UnitData
 from ...items.Items import Age2ItemData
 from ...locations.Ages import Age2AgeData
 from ...locations.UnitLines import Age2UnitLineData
+from ...locations.VillagerJobs import Age2VillagerJobData
 
 from ..ScenarioLogic import ScenarioStartingState
 from ...locations.Players import Age2PlayerData
@@ -41,6 +42,9 @@ class Genghis3StartingState(ScenarioStartingState):
 
         self.starts_with_building[Age2BuildingData.SIEGE_WORKSHOP] = (
             self.bombards_reached | self.engineers)
+
+        self.job_site_provided[Age2VillagerJobData.HERDER_MALE] = self.engineers
+        self.job_site_provided[Age2VillagerJobData.HERDER_FEMALE] = self.engineers
 
     def defeat_rules(self, scenario_logic: 'ScenarioLogic') -> dict[Age2PlayerData, Rule]:
         military = scenario_logic.military

@@ -49,6 +49,7 @@ JOB_TO_SCENARIOS: dict[str, frozenset] = {
     "Gold Miner": EVERY_SCENARIO,
     "Stone Miner": EVERY_SCENARIO,
     "Fisherman": EVERY_SCENARIO,
+    "Herder": frozenset({S.AP_GENGHIS_3}),
 }
 
 
