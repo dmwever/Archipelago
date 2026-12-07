@@ -7,13 +7,16 @@ import re
 from BaseClasses import CollectionState
 
 from .bases import Age2RuleTestBase
+from .test_completed_gate import CompletedGateTestBase
 from ..Options import ShuffleVillager, Techsanity, Unitsanity
 from ..explain.Explainer import Explainer, Status
 from ..explain.Layout import _ranges
 from ..explain.Layout import LOG_WIDTH, SAYS, WIDTH, Lines, text, truth
 from ..explain.Lookup import find
 from ..explain.Routes import routes_for
+from ..locations.Campaigns import Age2CampaignData
 from ..locations.Locations import Age2ScenarioLocationData
+from ..locations.Scenarios import Age2ScenarioData
 
 EVERYTHING = dict(techsanity=Techsanity.option_all, unitsanity=Unitsanity.option_all,
                   shuffle_villager=ShuffleVillager.option_include_professions, shuffle_ages=1)
@@ -38,10 +41,6 @@ class ExplainTestBase(Age2RuleTestBase):
     def explained(self) -> list[str]:
         return [location.name for location in self.multiworld.get_locations(self.world.player)
                 if location.address is not None and find(self.world, location.name) is not None]
-
-    def plain(self, typed: str, state: CollectionState) -> str:
-        parts = self.world.explain_rule(typed, state)
-        return "".join(part["text"] for part in parts)
 
 
 class TestFindingTheLocation(ExplainTestBase):
@@ -207,8 +206,7 @@ class TestDirectCommands(ExplainTestBase):
     """/explain [campaign or scenario] <location> goes straight to that branch."""
 
     def plain_of(self, typed: str) -> str | None:
-        parts = self.world.explain_rule(typed, CollectionState(self.multiworld))
-        return None if parts is None else "".join(part["text"] for part in parts)
+        return self.plain(typed, CollectionState(self.multiworld))
 
     def a_location(self) -> str:
         from ..explain.Lookup import _BY_NAME
@@ -279,7 +277,7 @@ class TestEasySourceCommands(ExplainTestBase):
                 with self.subTest(typed):
                     parts = self.world.explain_rule(typed, state)
                     self.assertIsNotNone(parts)
-                    self.assertTrue("".join(part["text"] for part in parts).startswith(opens))
+                    self.assertTrue(self.checked_text(parts).startswith(opens))
 
     def test_a_scenario_view_agrees_with_the_question(self):
         from ..items.Items import Resource
@@ -318,3 +316,58 @@ class TestNoMarkerOpensToOneLine(ExplainTestBase):
                         self.assertGreaterEqual(len(shown), 3, "\n".join(shown))
                     checked += 1
         self.assertGreater(checked, 0)
+
+
+class TestMetRequirementsAreShown(CompletedGateTestBase):
+    campaigns = ["Genghis Khan", "Joan of Arc"]
+    starting_campaigns = ["Genghis Khan", "Joan of Arc"]
+
+    def setUp(self) -> None:
+        self.build(shuffle_villager=ShuffleVillager.option_include_professions)
+        self.genghis = self.world.pool.scenarios.in_campaign(Age2CampaignData.GENGHIS)
+        self.joan = self.world.pool.scenarios.in_campaign(Age2CampaignData.JOAN)
+
+    def chapter(self, scenarios: list[Age2ScenarioData], number: int) -> Age2ScenarioData:
+        return next(scenario for scenario in scenarios if scenario.chapter == number)
+
+    def chapter_view(self, location: str, scenario: Age2ScenarioData, state: CollectionState) -> list[str]:
+        line = next(line for line in self.plain(location, state).splitlines()
+                    if line.strip().startswith(f"{scenario.chapter}. {scenario.scenario_name} -> "))
+        return [line.strip() for line in self.more(self.marker(line), state).splitlines()]
+
+    def test_an_unlocked_chapter_shows_its_unlock_held(self):
+        into_china = self.chapter(self.genghis, 3)
+        self.complete(self.chapter(self.genghis, 1), self.chapter(self.genghis, 2))
+        view = self.chapter_view("Build Barracks", into_china, self.state_without())
+        self.assertIn("A Life of Revenge completed -> True", view)
+        progressive = next(line for line in view if line.startswith("Has Progressive Genghis Khan Scenario x2 "))
+        self.assertTrue(progressive.endswith(" -> True"), progressive)
+
+    def test_a_locked_chapter_shows_its_unlock_not_held(self):
+        into_china = self.chapter(self.genghis, 3)
+        view = self.chapter_view("Build Barracks", into_china,
+                                 self.state_without("Progressive Genghis Khan Scenario"))
+        door = next(line for line in view if line.startswith("A Life of Revenge completed"))
+        self.assertTrue(door.startswith("A Life of Revenge completed -> False"), door)
+        progressive = next(line for line in view if line.startswith("Has Progressive Genghis Khan Scenario x2 "))
+        self.assertTrue(progressive.endswith(" -> False"), progressive)
+
+    def test_every_chapter_offering_a_route_opens_its_view(self):
+        self.complete(*self.world.pool.scenarios.included)
+        state = self.state_without()
+        checked = 0
+        for location in sorted(self.location_names()):
+            answer = self.plain(location, state)
+            if answer is None:
+                continue
+            for line in answer.splitlines():
+                if re.match(r"^ {12}\d+\. .+ -> (True|False)", line):
+                    with self.subTest(location):
+                        self.assertIn("[/explain_more ", line)
+                    checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_a_named_rule_that_always_holds_is_shown_held_without_a_marker(self):
+        cleansing = self.chapter(self.joan, 3)
+        view = self.chapter_view("Own Hunter (Male)", cleansing, self.state_without())
+        self.assertIn("Has villagers -> True", view)

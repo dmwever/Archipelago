@@ -58,6 +58,10 @@ class TestMercenaryStrings(unittest.TestCase):
         lines = render_strings_file().decode("utf-8").split("\r\n")
         self.assertIn('990011 "A Single Champion\\nChampion ×1"', lines)
 
+    def test_subotais_army_lists_vanilla_army(self) -> None:
+        lines = render_strings_file().decode("utf-8").split("\r\n")
+        self.assertIn('990020 "Subotai\'s Army\\nSubotai ×1, Hunting Wolf ×2, Khan ×5, Saboteur ×5"', lines)
+
     def test_roman_villagers_list_male_and_female_apart(self) -> None:
         lines = render_strings_file().decode("utf-8").split("\r\n")
         self.assertIn(

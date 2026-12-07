@@ -213,7 +213,7 @@ class TestCampsAndArmiesAreBare(GrantTestBase):
 
     def test_genghis_6_subotais_army(self):
         self.build()
-        for unit in (H.SUBOTAI, H.KHAN, H.SABOTEUR):
+        for unit in (H.SUBOTAI, H.HUNTING_WOLF, H.KHAN, H.SABOTEUR):
             with self.subTest(unit.name):
                 self.assert_bare(S.AP_GENGHIS_6, unit, I.AP_GENGHIS_6_SUBOTAIS_ARMY.item_name)
 

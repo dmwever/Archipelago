@@ -350,19 +350,10 @@ class Explainer:
         for chapter, status in chapters:
             sl = self.world.rules.logic.for_scenario(self._scenario(campaign, chapter))
             available = status is Status.AVAILABLE
-            marker = ([self._entry(f"{name}: {route.label} in {sl.scenario.scenario_name}",
-                                   lambda st, route=route, sl=sl: self._scenario_route(name, route, sl, st))]
-                      if status is Status.LOCKED or self._asks_something(route, sl) else [])
+            marker = self._entry(f"{name}: {route.label} in {sl.scenario.scenario_name}",
+                                 lambda st, route=route, sl=sl: self._scenario_route(name, route, sl, st))
             lines.add(depth + 1, colored(f"{chapter}. {sl.scenario.scenario_name}", available), *_says(available),
-                      *marker)
-
-    def _asks_something(self, route: Route, sl: ScenarioLogic) -> bool:
-        """Whether the chapter's view of the route has anything beneath its title: a rule, or a
-        payment, that does not always hold. Handed over no matter what, it has nothing to open."""
-        if route.gates:
-            return True
-        return any(rule is not None and not self._resolved(rule).always_true
-                   for way in route.ways(sl) for rule in (way.structural, way.payment))
+                      marker)
 
     # -- one campaign on one route -----------------------------------------------------------------
 
@@ -415,15 +406,14 @@ class Explainer:
     def _chapter(self, lines: Lines, name: str, route: Route, scenario, head: list[JSONMessagePart],
                  state: CollectionState) -> None:
         """One scenario on one route: its status, then everything it asks, green where held - the
-        unlock while locked, the route's items, and what pays each resource. Nothing where the
-        scenario doesn't offer the route."""
+        unlock, the route's items, and what pays each resource. Nothing where the scenario doesn't
+        offer the route."""
         status = self._status(route, scenario, state)
         if status is None:
             return
         sl = self.world.rules.logic.for_scenario(scenario)
         lines.add(1, *head, *_says(status is Status.AVAILABLE))
-        if status is Status.LOCKED:
-            self._breakdown(lines, sl.is_unlocked(), 2, sl, state, OPENED)
+        self._breakdown(lines, sl.is_unlocked(), 2, sl, state, OPENED)
         lines.extend(self._body(route, sl, state))
 
     def _breakdown(self, lines: Lines, rule: Rule | Rule.Resolved, depth: int, sl: ScenarioLogic | None,
@@ -435,7 +425,7 @@ class Explainer:
         player sees why it holds as well as why it doesn't; deeper ones, and one already opened in
         this block, get a marker instead."""
         resolved = rule if isinstance(rule, Rule.Resolved) else self._resolved(rule)
-        if resolved.always_true:
+        if resolved.always_true and not isinstance(resolved, _NAMED):
             return
         held = resolved(state)
         own = f"{sl.scenario.scenario_name}: " if sl is not None else ""   # None: no scenario's items

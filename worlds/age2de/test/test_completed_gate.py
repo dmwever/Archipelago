@@ -49,12 +49,6 @@ class CompletedGateTestBase(Age2RuleTestBase):
     def has(self, item: str, state: CollectionState) -> bool:
         return state.has(item, self.world.player)
 
-    def plain(self, typed: str, state: CollectionState) -> str | None:
-        parts = self.world.explain_rule(typed, state)
-        return None if parts is None else "".join(part["text"] for part in parts)
-
-    def more(self, number: int, state: CollectionState) -> str:
-        return "".join(part["text"] for part in self.world.explain_more(str(number), state))
 
 
 class TestTheDoorWaitsForCompletion(CompletedGateTestBase):
@@ -135,8 +129,7 @@ class TestExplainShowsTheDoorAsCompleted(CompletedGateTestBase):
         line = next(line for line in answer.split("\n") if f"{self.first.scenario_name} completed" in line)
         self.assertNotIn(self.door(self.first), answer)
         self.assertIn("-> False", line)
-        number = int(line.split("[/explain_more ")[1].rstrip("]"))
-        more = self.more(number, state).split("\n")
+        more = self.more(self.marker(line), state).split("\n")
         self.assertEqual(f"{self.first.scenario_name} completed -> False", more[0])
         self.assertEqual("The server has no win recorded; winning it in game opens the next.",
                          more[1].strip())

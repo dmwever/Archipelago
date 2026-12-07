@@ -9,6 +9,7 @@ from .test_checked_triggers_clear import AGEIPELAGO, SEPARATORS, displayed, scen
 
 STEM = "AP_Genghis_1"
 VANILLA_JOIN = "[Obj] [D1] Player 6 joins"
+CHEMISTRY_MESSAGE = "[D1] Chemnistry"
 CYAN_TASK_DONE_VARIABLE = 7
 PLAYER_1 = 1
 AI_PLAYERS = {3, 4, 6, 8}
@@ -84,6 +85,15 @@ class TestCyanGiftWaitsForTheUighurs(unittest.TestCase):
         self.assertEqual(sorted([CAVALRY_ARCHER, MANGUDAI]), sorted(player_1_attack_bonuses(gift)))
         self.assertTrue(gift.enabled, gift.name)
         self.assertTrue(waits_for_the_uighurs_and_the_task(gift), gift.name)
+
+    def test_the_chemistry_message_waits_for_the_uighurs_too(self):
+        [message] = [index for index, trigger in enumerate(triggers())
+                     if trigger.name == CHEMISTRY_MESSAGE]
+        activators = [trigger.name for trigger in triggers()
+                      if any(effect.effect_type == EffectId.ACTIVATE_TRIGGER
+                             and effect.trigger_id == message
+                             for effect in trigger.effects)]
+        self.assertEqual(["AP Give Cyan Tribe"], activators)
 
     def test_the_attack_bonus_lands_before_the_uighurs_change_hands(self):
         kinds = ["handover" if effect.effect_type == EffectId.CHANGE_OWNERSHIP
