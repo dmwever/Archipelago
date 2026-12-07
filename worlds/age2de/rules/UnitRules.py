@@ -64,7 +64,8 @@ class UnitRules:
         return units.can_own_anywhere(location)
 
     def entrance_rule(self, region: UnitRegion, entrance: UnitEntrance) -> Rule:
-        if entrance.kind in (UnitEntranceKind.train, UnitEntranceKind.startup):
+        if entrance.kind in (UnitEntranceKind.train, UnitEntranceKind.startup,
+                             UnitEntranceKind.town_center):
             return True_()
         if entrance.kind == UnitEntranceKind.trigger:
             return self.trigger_rule(entrance.via, region.target)

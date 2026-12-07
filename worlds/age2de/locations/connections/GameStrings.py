@@ -639,6 +639,7 @@ HERO_NAME_STRINGS: dict[Age2HeroData, int] = {
 ESCORT_NAME_STRINGS: dict[Age2EscortUnitData, int] = {
     Age2EscortUnitData.CART: 5466,
     Age2EscortUnitData.HORSE: 21052,
+    Age2EscortUnitData.HUNNIC_HORSE: 21135,
 }
 
 BUILDING_NAME_STRINGS: dict[Age2BuildingData, int] = {

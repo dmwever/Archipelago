@@ -8,6 +8,7 @@ Imported for its side effect: populates Age2CivData.included_units and .excluded
 """
 
 from ..Civilizations import Age2CivData
+from ..EscortUnits import Age2EscortUnitData
 from ..Units import Age2UnitData, UnitType
 
 
@@ -69,6 +70,10 @@ Age2CivData.HUNS.included_units = [
     Age2UnitData.ELITE_TARKAN,
     Age2UnitData.DROMON,
 ]
+Age2CivData.HUNS.town_center_units = [
+    Age2EscortUnitData.HUNNIC_HORSE,
+]
+
 Age2CivData.FRANKS.included_units = [
     Age2UnitData.THROWING_AXEMAN,
     Age2UnitData.ELITE_THROWING_AXEMAN,

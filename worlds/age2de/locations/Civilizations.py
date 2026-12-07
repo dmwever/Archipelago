@@ -20,6 +20,7 @@ class Age2CivData(enum.IntEnum):
         self.bonus_techs = []
         self.excluded_units = []
         self.included_units = []
+        self.town_center_units = []
     HUNS = 0, "Huns", 17
     FRANKS = 1, "Franks", 2
     MONGOLS = 2, "Mongols", 12
