@@ -579,7 +579,6 @@ UNIT_NAME_STRINGS: dict[Age2UnitData, int] = {
     Age2UnitData.IBIRAPEMA_WARRIOR: 5522,
     Age2UnitData.ELITE_IBIRAPEMA_WARRIOR: 5519,
     Age2UnitData.TEMPLE_GUARD: 5520,
-    Age2UnitData.ELITE_TEMPLE_GUARD: 5521,
     Age2UnitData.CHAMPI_RUNNER: 5506,
     Age2UnitData.CATAPULT_GALLEON: 5572,
     Age2UnitData.MOUNTED_CROSSBOWMAN: 5527,
@@ -595,6 +594,7 @@ UNIT_NAME_STRINGS: dict[Age2UnitData, int] = {
     Age2UnitData.HULK: 5523,
     Age2UnitData.WAR_HULK: 5524,
     Age2UnitData.CARRACK: 5525,
+    Age2UnitData.ELITE_TEMPLE_GUARD: 5521,
 }
 
 VILLAGER_JOB_NAME_STRINGS: dict[Age2VillagerJobData, int] = {
