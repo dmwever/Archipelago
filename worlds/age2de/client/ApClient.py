@@ -14,7 +14,6 @@ from .handlers.StorageHandler import SpentPush
 from ..items import Items
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Campaigns import Age2CampaignData
-from .ApGui import Age2Manager
 from .DataStorage import DataStorage
 from . import UserFolder
 import worlds.age2de.client.GameClient as GameClient
@@ -478,6 +477,7 @@ def main(connect: Optional[str] = None, password: Optional[str] = None, name: Op
     Utils.init_logging("Age of Empires II DE Client")
 
     async def _main(connect: Optional[str], password: Optional[str], name: Optional[str]):
+        from .ApGui import Age2Manager
         parser = get_base_parser()
         parser.parse_args()
         ctx = Age2Context(connect, password)

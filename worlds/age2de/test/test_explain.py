@@ -370,4 +370,4 @@ class TestMetRequirementsAreShown(CompletedGateTestBase):
     def test_a_named_rule_that_always_holds_is_shown_held_without_a_marker(self):
         cleansing = self.chapter(self.joan, 3)
         view = self.chapter_view("Own Hunter (Male)", cleansing, self.state_without())
-        self.assertIn("Has villagers -> True", view)
+        self.assertIn("Has male villagers -> True", view)
