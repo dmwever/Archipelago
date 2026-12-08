@@ -243,21 +243,21 @@ class ScenarioUnitLogic:
         return self.scenario.job_available(job) & self.job_requirement(job)
 
     def job_requirement(self, job: Age2VillagerJobData) -> Rule:
-        villagers = (self.scenario.has_female_vils()
+        gender = (self.scenario.has_female_vils()
                      if job.line is Age2UnitLineData.VILLAGER_FEMALE_LINE
                      else self.scenario.has_male_vils())
         if job.job_name == "Builder":
-            return self.scenario.buildings.can_build_anything() & villagers
+            return self.scenario.buildings.can_build_anything() & gender
         if job.building is not None:
             return (
                 self.scenario.starting_state.job_site_provided[job]
                 | self.scenario.buildings.can_build_structurally(job.building)
-            ) & villagers
+            ) & gender
         if not scenario_has_job_resource(self.scenario.scenario, job):
             return False_()   # nothing on this map for the job to work
         if job.job_name == "Repairer":
-            return villagers & self.has_something_to_mend()
-        return villagers
+            return gender & self.has_something_to_mend()
+        return gender
 
     def has_something_to_mend(self) -> Rule:
         return (self.scenario.starts_with_any_building()
