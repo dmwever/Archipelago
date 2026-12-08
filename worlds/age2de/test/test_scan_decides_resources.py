@@ -98,6 +98,8 @@ class TestEveryGuardedQuestionKeepsItsScanGuard(ScanDecidesResourcesTestBase):
                     asked = getattr(scenario.economy, question)
                     if question in ASKED_AT_A_DROPSITE:
                         answer = asked(True_())
+                    elif question == "_collect_relics":
+                        answer = asked(None, None)
                     else:
                         answer = asked()
                     self.assertIsInstance(answer, False_)

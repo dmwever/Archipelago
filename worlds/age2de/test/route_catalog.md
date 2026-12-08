@@ -31,10 +31,6 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 - **Oyster Gatherers at a built Mill** is reachable in no scenario.
 - **Oyster Gatherers at a standing Folwark** is reachable in no scenario.
 - **Oyster Gatherers at a standing Mill** is reachable in no scenario.
-- **Relics at a standing Monastery, advanced to Castle** is reachable in no scenario.
-- **Relics at a standing Monastery, started in Castle** is reachable in no scenario.
-- **Relics with a standing Monk at a standing Monastery, advanced to Castle** is reachable in no scenario.
-- **Relics with a standing Monk at a standing Monastery, started in Castle** is reachable in no scenario.
 - **Shepherds at a built Folwark** is reachable in no scenario.
 - **Shepherds at a standing Folwark** is reachable in no scenario.
 - **Stone Miners at a Mule Cart** is reachable in no scenario.
@@ -76,13 +72,13 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Stone Miners at a built Mining Camp | stone some | wood some | 15/18 |
 | Stone Miners at a Mule Cart | stone some | - | 0/18 |
 | Hunters at a Town Center | food some | - | 12/18 |
-| Hunters at a standing Mill | food some | - | 4/18 |
+| Hunters at a standing Mill | food some | - | 5/18 |
 | Hunters at a built Mill | food some | wood some | 12/18 |
 | Hunters at a standing Folwark | food some | - | 0/18 |
 | Hunters at a built Folwark | food some | wood some | 0/18 |
 | Hunters at a Mule Cart | food some | - | 0/18 |
 | Shepherds at a Town Center | food some | - | 10/18 |
-| Shepherds at a standing Mill | food some | - | 3/18 |
+| Shepherds at a standing Mill | food some | - | 4/18 |
 | Shepherds at a built Mill | food some | wood some | 10/18 |
 | Shepherds at a standing Folwark | food some | - | 0/18 |
 | Shepherds at a built Folwark | food some | wood some | 0/18 |
@@ -108,12 +104,12 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Lumberjacks with a Base | wood at scale | food some, housing at scale | 15/18 |
 | Lumberjacks with a Base at a second Town Center, started in Castle | wood at scale | wood some, food some, stone some, housing at scale | 10/18 |
 | Lumberjacks with a Base at a second Town Center, advanced to Castle | wood at scale | wood some, food at scale, gold some, stone some, housing at scale | 15/18 |
-| Relics at a standing Monastery, started in Castle | gold some | housing some | 0/18 |
-| Relics at a standing Monastery, advanced to Castle | gold some | wood some, food at scale, gold some, housing some | 0/18 |
+| Relics at a standing Monastery, started in Castle | gold some | housing some | 1/18 |
+| Relics at a standing Monastery, advanced to Castle | gold some | wood some, food at scale, gold some, housing some | 1/18 |
 | Relics at a built Monastery, started in Castle | gold some | wood some, housing some | 2/18 |
 | Relics at a built Monastery, advanced to Castle | gold some | wood some, food at scale, gold some, housing some | 2/18 |
-| Relics with a standing Monk at a standing Monastery, started in Castle | gold some | - | 0/18 |
-| Relics with a standing Monk at a standing Monastery, advanced to Castle | gold some | wood some, food at scale, gold some | 0/18 |
+| Relics with a standing Monk at a standing Monastery, started in Castle | gold some | - | 1/18 |
+| Relics with a standing Monk at a standing Monastery, advanced to Castle | gold some | wood some, food at scale, gold some | 1/18 |
 | Relics with a standing Monk at a built Monastery, started in Castle | gold some | wood some | 1/18 |
 | Relics with a standing Monk at a built Monastery, advanced to Castle | gold some | wood some, food at scale, gold some | 1/18 |
 | Farmers | food at scale | wood at scale, food some, housing at scale | 15/18 |
@@ -198,10 +194,10 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | AP_ATTILA_5 | 122 | 42 |
 | AP_ATTILA_6 | 122 | 54 |
 | AP_GENGHIS_1 | 122 | 0 |
-| AP_GENGHIS_2 | 122 | 27 |
+| AP_GENGHIS_2 | 122 | 29 |
 | AP_GENGHIS_3 | 122 | 50 |
 | AP_GENGHIS_4 | 122 | 51 |
-| AP_GENGHIS_5 | 122 | 43 |
+| AP_GENGHIS_5 | 122 | 47 |
 | AP_GENGHIS_6 | 122 | 28 |
 | AP_JOAN_1 | 122 | 0 |
 | AP_JOAN_2 | 122 | 37 |

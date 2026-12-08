@@ -321,31 +321,7 @@ class TestJoan5Siege(Age2RuleTestBase):
                 self.assertNotIn(TREBUCHETS, asked)
 
 
-class TestJoan6Artillery(Age2RuleTestBase):
-    """The French Artillery branch of besieging the Burgundian town counts siege the scenario
-    hands over."""
-
-    campaigns = ["Joan of Arc"]
-    starting_campaigns = ["Joan of Arc"]
-
-    def test_caveman_asks_the_army_for_a_siege_line_it_can_restore(self):
-        self.build(**CAVEMAN_ON)
-        siege_town = self.access_rule(L.JOAN6_BURGUNDIAN_TOWN.global_name())
-        self.assertFalse(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY)))
-        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY, BOMBARDS)))
-        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY, TREBUCHETS)))
-
-    def test_without_caveman_the_army_and_the_artillery_are_enough(self):
-        self.build(**CAVEMAN_OFF)
-        siege_town = self.access_rule(L.JOAN6_BURGUNDIAN_TOWN.global_name())
-        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY)))
-
-
-class TestAttila2ScythianTroops(Age2RuleTestBase):
-    """The Scythian Troops are rams, and a Militia does not knock the Roman walls down."""
-
-    campaigns = ["Attila the Hun"]
-    starting_campaigns = ["Attila the Hun"]
+class CavemanRestoreTestBase(Age2RuleTestBase):
 
     def restore_items(self, unit) -> list[str]:
         """What it takes to raise a cavemanified unit back to this tier: its line's items, and
@@ -355,6 +331,38 @@ class TestAttila2ScythianTroops(Age2RuleTestBase):
         if tech is not None and self.world.pool.techs.includes(tech):
             items.append(tech.item.item_name)
         return items
+
+
+class TestJoan6Artillery(CavemanRestoreTestBase):
+    """The French Artillery branch of besieging the Burgundian town counts siege the scenario
+    hands over."""
+
+    campaigns = ["Joan of Arc"]
+    starting_campaigns = ["Joan of Arc"]
+
+    def test_caveman_asks_the_army_for_a_siege_line_it_can_restore(self):
+        self.build(**CAVEMAN_ON)
+        siege_town = self.access_rule(L.JOAN6_BURGUNDIAN_TOWN.global_name())
+        bombards = self.restore_items(Age2UnitData.BOMBARD_CANNON)
+        self.assertIn(BOMBARDS, bombards)
+        self.assertFalse(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY)))
+        if len(bombards) > 1:
+            with self.subTest(short_of="the upgrade technology"):
+                self.assertFalse(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY, BOMBARDS)))
+        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY, *bombards)))
+        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY, TREBUCHETS)))
+
+    def test_without_caveman_the_army_and_the_artillery_are_enough(self):
+        self.build(**CAVEMAN_OFF)
+        siege_town = self.access_rule(L.JOAN6_BURGUNDIAN_TOWN.global_name())
+        self.assertTrue(siege_town(self.state_with(JOAN_6_ARMY, JOAN_6_ARTILLERY)))
+
+
+class TestAttila2ScythianTroops(CavemanRestoreTestBase):
+    """The Scythian Troops are rams, and a Militia does not knock the Roman walls down."""
+
+    campaigns = ["Attila the Hun"]
+    starting_campaigns = ["Attila the Hun"]
 
     def test_caveman_asks_the_scythian_troops_for_a_restorable_ram(self):
         self.build(**CAVEMAN_ON)
