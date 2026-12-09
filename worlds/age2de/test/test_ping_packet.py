@@ -6,6 +6,7 @@ seed halves close that, but only while GameClient.ping_game writes them in the o
 them, and nothing but these tests holds the two files in step.
 """
 
+import os
 import re
 import unittest
 from pathlib import Path
@@ -13,6 +14,9 @@ from pathlib import Path
 from ..generation import SlotData
 
 CLIENT = Path(__file__).resolve().parent.parent / "client/GameClient.py"
+AGEIPELAGO = os.environ.get("AGEIPELAGO_PATH")
+AP_CONSTANTS = Path(AGEIPELAGO or ".", "age 2 files", "resources", "_common", "xs", "AP_Constants.xs")
+XSDAT_FIELD_BYTES = 4
 
 PING_FIELDS = ["scenario_id", "current_ping_id", "major", "minor", "slot_id", "high", "low"]
 
@@ -42,6 +46,16 @@ class TestTheClientWritesTheSeed(unittest.TestCase):
         self.assertEqual(written.index("high"), written.index("self.client_status.slot_id") + 1,
                          "the seed must follow the slot id, as AP_Read expects")
         self.assertEqual(written.index("low"), written.index("high") + 1)
+
+    @unittest.skipUnless(AGEIPELAGO, "AGEIPELAGO_PATH is not set")
+    def test_the_game_expects_the_whole_packet(self):
+        # AP_Read skips any AP.xsdat shorter than CLIENT_PACKET_BYTES as a half-written file, so a
+        # packet that grows without the constant would be skipped forever.
+        fields = len(re.findall(r"XsdatFile\.write_(?:int|bool)\(fp,", self.body()))
+        declared = re.search(r"CLIENT_PACKET_BYTES\s*=\s*(\d+);",
+                             AP_CONSTANTS.read_text(encoding="utf-8"))
+        self.assertIsNotNone(declared, "AP_Constants.xs no longer declares CLIENT_PACKET_BYTES")
+        self.assertEqual(int(declared.group(1)), fields * XSDAT_FIELD_BYTES)
 
     def test_an_unconnected_client_sends_unset(self):
         self.assertIn("SlotData.UNSET", CLIENT.read_text(encoding="utf-8"),
