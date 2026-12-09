@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .support.info_dataset_base import InfoDatasetBase
+from AoE2ScenarioParser.datasets.support.info_dataset_base import InfoDatasetBase
 
 
 class UnitInfo(InfoDatasetBase):
@@ -65,7 +65,6 @@ class UnitInfo(InfoDatasetBase):
             "base": {
                 "male": [
                     UnitInfo.VILLAGER_MALE,
-                    UnitInfo.VILLAGER_MALE_MONASTERY,
                     UnitInfo.VILLAGER_MALE_BUILDER,
                     UnitInfo.VILLAGER_MALE_FARMER,
                     UnitInfo.VILLAGER_MALE_FISHERMAN,
@@ -78,6 +77,7 @@ class UnitInfo(InfoDatasetBase):
                     UnitInfo.VILLAGER_MALE_STONE_MINER,
                     UnitInfo.VILLAGER_MALE_OYSTER_GATHERER,
                     UnitInfo.VILLAGER_MALE_HERDER,
+                    UnitInfo.VILLAGER_MALE_MONASTERY,
                 ],
                 "female": [
                     UnitInfo.VILLAGER_FEMALE,
@@ -134,7 +134,6 @@ class UnitInfo(InfoDatasetBase):
                         UnitInfo.BERSERK,
                         UnitInfo.BOYAR,
                         UnitInfo.CAMEL_ARCHER,
-                        UnitInfo.CAMEL_SCOUT,
                         UnitInfo.CATAPHRACT,
                         UnitInfo.CENTURION,
                         UnitInfo.CHAKRAM_THROWER,
@@ -182,6 +181,12 @@ class UnitInfo(InfoDatasetBase):
                         UnitInfo.TIGER_CAVALRY,
                         UnitInfo.IRON_PAGODA,
                         UnitInfo.LIAO_DAO,
+                        UnitInfo.KONA,
+                        UnitInfo.GUECHA_WARRIOR,
+                        UnitInfo.BLACKWOOD_ARCHER,
+                        UnitInfo.HEARTH_TROOP,
+                        UnitInfo.JARL,
+                        UnitInfo.JOMSVIKING,
                     ],
                     "elite": [
                         UnitInfo.ELITE_ARAMBAI,
@@ -235,6 +240,12 @@ class UnitInfo(InfoDatasetBase):
                         UnitInfo.ELITE_TIGER_CAVALRY,
                         UnitInfo.ELITE_IRON_PAGODA,
                         UnitInfo.ELITE_LIAO_DAO,
+                        UnitInfo.ELITE_KONA,
+                        UnitInfo.ELITE_GUECHA_WARRIOR,
+                        UnitInfo.ELITE_BLACKWOOD_ARCHER,
+                        UnitInfo.ELITE_HEARTH_TROOP,
+                        UnitInfo.ELITE_JARL,
+                        UnitInfo.ELITE_JOMSVIKING,
                     ]
                 },
                 "non_elite": [
@@ -253,12 +264,10 @@ class UnitInfo(InfoDatasetBase):
                     UnitInfo.KONNIK_DISMOUNTED,
                     UnitInfo.KONNIK_KREPOST,
                     UnitInfo.LEGIONARY,
-                    UnitInfo.LONGBOAT,
                     UnitInfo.MISSIONARY,
                     UnitInfo.SAVAR,
                     UnitInfo.SERJEANT_DONJON,
                     UnitInfo.SHRIVAMSHA_RIDER,
-                    UnitInfo.SLINGER,
                     UnitInfo.TARKAN_STABLE,
                     UnitInfo.THIRISADAI,
                     UnitInfo.TURTLE_SHIP,
@@ -272,6 +281,9 @@ class UnitInfo(InfoDatasetBase):
                     UnitInfo.WAR_CHARIOT_BARRAGE,
                     UnitInfo.WAR_CHARIOT_FOCUS_FIRE,
                     UnitInfo.GRENADIER,
+                    UnitInfo.BOLAS_RIDER,
+                    UnitInfo.TEMPLE_GUARD,
+                    UnitInfo.IBIRAPEMA_WARRIOR,
                 ],
                 "elite": [
                     UnitInfo.ELITE_CARAVEL,
@@ -280,11 +292,13 @@ class UnitInfo(InfoDatasetBase):
                     UnitInfo.ELITE_KIPCHAK_CUMAN_MERCENARIES,
                     UnitInfo.ELITE_KONNIK_DISMOUNTED,
                     UnitInfo.ELITE_KONNIK_KREPOST,
-                    UnitInfo.ELITE_LONGBOAT,
                     UnitInfo.ELITE_SERJEANT_DONJON,
                     UnitInfo.ELITE_SHRIVAMSHA_RIDER,
                     UnitInfo.ELITE_TARKAN_STABLE,
                     UnitInfo.ELITE_TURTLE_SHIP,
+                    UnitInfo.ELITE_BOLAS_RIDER,
+                    UnitInfo.ELITE_TEMPLE_GUARD,
+                    UnitInfo.ELITE_IBIRAPEMA_WARRIOR,
                 ],
             },
             "chronicles": {
@@ -343,6 +357,97 @@ class UnitInfo(InfoDatasetBase):
 
         return units_to_return
 
+    @staticmethod
+    def regional_units(
+            exclude_scouts: bool = False,
+            exclude_elite_units: bool = False,
+            exclude_non_elite_units: bool = False,
+            include_chronicles: bool = False,
+    ) -> List[UnitInfo]:
+        """
+        Args:
+            exclude_scouts: if set to `False`, exclude the scout regional units
+            exclude_elite_units: if set to `False`, exclude the elite regional units
+            exclude_non_elite_units: if set to `False`, exclude the non elite regional units
+            include_chronicles: if set to `True`, will include all regional units added in the chronicles dlc
+        Returns:
+            A list of regional unit UniInfo objects
+        """
+        regional_units = {
+            "base": {
+                "scout": [
+                    UnitInfo.CAMEL_SCOUT,
+                    UnitInfo.EAGLE_SCOUT,
+                    UnitInfo.CHAMPI_SCOUT,
+                ],
+                "non_elite": [
+                    UnitInfo.CAMEL_RIDER,
+                    UnitInfo.EAGLE_WARRIOR,
+                    UnitInfo.BATTLE_ELEPHANT,
+                    UnitInfo.STEPPE_LANCER,
+                    UnitInfo.XOLOTL_WARRIOR,
+                    UnitInfo.ARMORED_ELEPHANT,
+                    UnitInfo.ELEPHANT_ARCHER,
+                    UnitInfo.DROMON,
+                    UnitInfo.FIRE_LANCER,
+                    UnitInfo.ROCKET_CART,
+                    UnitInfo.LOU_CHUAN,
+                    UnitInfo.HEI_GUANG_CAVALRY,
+                    UnitInfo.TRACTION_TREBUCHET,
+                    UnitInfo.CHAMPI_WARRIOR,
+                    UnitInfo.SLINGER,
+                    UnitInfo.CATAPULT_GALLEON,
+                    UnitInfo.LONGSHIP,
+                    UnitInfo.VARANGIAN_GUARD,
+                    UnitInfo.MOUNTED_CROSSBOWMAN,
+                ],
+                "elite": [
+                    UnitInfo.HEAVY_CAMEL_RIDER,
+                    UnitInfo.ELITE_EAGLE_WARRIOR,
+                    UnitInfo.ELITE_BATTLE_ELEPHANT,
+                    UnitInfo.ELITE_STEPPE_LANCER,
+                    UnitInfo.SIEGE_ELEPHANT,
+                    UnitInfo.ELITE_ELEPHANT_ARCHER,
+                    UnitInfo.ELITE_FIRE_LANCER,
+                    UnitInfo.HEAVY_ROCKET_CART,
+                    UnitInfo.HEAVY_HEI_GUANG_CAVALRY,
+                    UnitInfo.ELITE_CHAMPI_WARRIOR,
+                    UnitInfo.ELITE_LONGSHIP,
+                    UnitInfo.ELITE_VARANGIAN_GUARD,
+                    UnitInfo.HEAVY_MOUNTED_CROSSBOWMAN,
+                ],
+            },
+            "chronicles": {
+                "scout": [],
+                "non_elite": [
+                    UnitInfo.HOPLITE,
+                    UnitInfo.WAR_CHARIOT_ANTIQUITY,
+                    UnitInfo.ARMORED_ELEPHANT,
+                ],
+                "elite": [
+                    UnitInfo.ELITE_HOPLITE,
+                    UnitInfo.ELITE_WAR_CHARIOT_ANTIQUITY,
+                    UnitInfo.SIEGE_ELEPHANT,
+                ],
+            },
+        }
+
+        units_to_return = []
+
+        addons = ["base"]
+        if include_chronicles:
+            addons.append("chronicles")
+
+        for addon in addons:
+            if not exclude_scouts:
+                units_to_return.extend(regional_units[addon]["scouts"])
+            if not exclude_non_elite_units:
+                units_to_return.extend(regional_units[addon]["non_elite"])
+            if not exclude_elite_units:
+                units_to_return.extend(regional_units[addon]["elite"])
+
+        return units_to_return
+
     BROWN_BEAR = 486, 151, 489, 16712, True
     BUTTERFLY1 = 1608, -1, -1, 16716, True
     BUTTERFLY2 = 1609, -1, -1, 16716, True
@@ -356,7 +461,7 @@ class UnitInfo(InfoDatasetBase):
     IBEX = 1239, 267, 1240, 16071, True
     IRON_BOAR = 810, 98, 356, 16710, True
     JAGUAR = 812, 111, 813, 16712, True
-    JAVELINA = 822, 98, 356, 16722, True
+    JAVELINA = 822, 588, 356, 16722, True
     KOMODO_DRAGON = 1135, 226, 1136, 16163, True
     LION = 1029, 194, 1030, 16059, True
     MACAW = 816, 284, -1, 16716, True
@@ -375,7 +480,7 @@ class UnitInfo(InfoDatasetBase):
     WILD_HORSE_A = 835, 112, 815, 16735, True
     GREY_WOLF = 126, 7, 237, 16075, True
     ZEBRA = 1019, 192, 1020, 16071, True
-    MOVEABLE_MAP_REVEALER = 0, -1, -1, 16000, False
+    MOVEABLE_MAP_REVEALER_A = 0, -1, -1, 16000, False
     ALFRED_THE_ALPACA = 1300, 177, 1331, 16469, False
     AMAZON_ARCHER = 850, 165, 1325, 16683, False
     AMAZON_WARRIOR = 825, 166, 1324, 16667, False
@@ -436,7 +541,7 @@ class UnitInfo(InfoDatasetBase):
     ELITE_GBETO = 1015, 500, 1014, 16101, False
     ELITE_GENITOUR = 1012, 499, 1011, 16417, False
     ELITE_GENOESE_CROSSBOWMAN = 868, 492, 867, 16101, False
-    ELITE_HUSKARL = 555, 478, 62, 16101, False
+    ELITE_HUSKARL = 555, 478, 62, 16104, False
     ELITE_JAGUAR_WARRIOR = 726, 486, 750, 16101, False
     ELITE_JANISSARY = 557, 480, 107, 16101, False
     ELITE_KAMAYUK = 881, 495, 880, 16101, False
@@ -446,7 +551,7 @@ class UnitInfo(InfoDatasetBase):
     ELITE_KONNIK = 1227, 506, 1226, 16101, False
     ELITE_KONNIK_DISMOUNTED = 1253, 510, 1257, 16411, False
     ELITE_LEITIS = 1236, 509, 1235, 16101, False
-    ELITE_LONGBOAT = 533, 474, -1, 16457, False
+    ELITE_LONGSHIP = 533, 474, -1, 16106, False
     ELITE_LONGBOWMAN = 530, 472, 115, 16101, False
     ELITE_MAGYAR_HUSZAR = 871, 493, 870, 16101, False
     ELITE_MAMELUKE = 556, 479, 44, 16101, False
@@ -458,7 +563,7 @@ class UnitInfo(InfoDatasetBase):
     ELITE_SHOTEL_WARRIOR = 1018, 501, 1017, 16101, False
     ELITE_SKIRMISHER = 6, 21, 100, 16087, False
     ELITE_STEPPE_LANCER = 1372, 274, 1373, 16746, False
-    ELITE_TARKAN = 757, 487, 756, 16101, False
+    ELITE_TARKAN = 757, 487, 756, 16675, False
     ELITE_TEUTONIC_KNIGHT = 554, 477, 181, 16101, False
     ELITE_THROWING_AXEMAN = 531, 473, 157, 16101, False
     ELITE_TURTLE_SHIP = 832, 491, -1, 16106, False
@@ -497,7 +602,7 @@ class UnitInfo(InfoDatasetBase):
     HUSSAR = 441, 103, 480, 16661, False
     IMPERIAL_CAMEL_RIDER = 207, 185, 300, 16416, False
     IMPERIAL_SKIRMISHER = 1155, 229, 1156, 16087, False
-    INVISIBLE_OBJECT = 1291, -1, -1, 16000, False
+    INVISIBLE_OBJECT_A = 1291, -1, -1, 16000, False
     IROQUOIS_WARRIOR = 1374, 297, 1375, 16113, False
     JAGUAR_WARRIOR = 725, 110, 750, 16667, False
     JANISSARY = 46, 39, 107, 16105, False
@@ -516,7 +621,7 @@ class UnitInfo(InfoDatasetBase):
     LIGHT_CAVALRY = 546, 91, 547, 16444, False
     LLAMA_A = 305, 156, 780, 16498, False
     LONG_SWORDSMAN = 77, 13, 180, 16081, False
-    LONGBOAT = 250, 40, -1, 16106, False
+    LONGSHIP = 250, 40, -1, 16106, False
     LONGBOWMAN = 8, 41, 115, 16107, False
     MAGYAR_HUSZAR = 869, 99, 870, 16101, False
     MAMELUKE = 282, 37, 44, 16103, False
@@ -648,7 +753,7 @@ class UnitInfo(InfoDatasetBase):
     ELITE_CHAKRAM_THROWER = 1743, 517, 1742, 16101, False
     GHULAM = 1747, 385, 1748, 16101, False
     ELITE_GHULAM = 1749, 518, 1748, 16101, False
-    THIRISADAI = 1750, 387, -1, 16106, False
+    THIRISADAI = 1750, 387, -1, 16457, False
     SHRIVAMSHA_RIDER = 1751, 391, 1752, 16737, False
     ELITE_SHRIVAMSHA_RIDER = 1753, 519, 1752, 16737, False
     CAMEL_SCOUT = 1755, 392, 1668, 16416, False
@@ -799,3 +904,65 @@ class UnitInfo(InfoDatasetBase):
     SACRED_BAND = 2487, 719, 2503, 416013, False
     OWL = 2490, 283, -1, 16073, True
     PEACOCK = 2537, 756, 2538, 16733, True
+    MOVEABLE_MAP_REVEALER_B = 127, -1, -1, 16000, False
+    NESSIE = 1973, -1, -1, 16716, True
+    CHAMPI_SCOUT = 2550, 540, 2, 16079, False
+    INVISIBLE_OBJECT_B = 2551, -1, -1, 16000, False
+    CHAMPI_WARRIOR = 2552, 541, 2, 16079, False
+    INVISIBLE_OBJECT_C = 2553, -1, -1, 16000, False
+    ELITE_CHAMPI_WARRIOR = 2554, 542, 2, 16079, False
+    INVISIBLE_OBJECT_D = 2555, -1, -1, 16000, False
+    MISSIONARY_WITH_RELIC = 2557, 107, 776, 16380, False
+    GUECHA_WARRIOR = 2562, 543, 2, 16101, False
+    INVISIBLE_OBJECT_E = 2563, -1, -1, 16000, False
+    ELITE_GUECHA_WARRIOR = 2564, 544, 2, 16101, False
+    KONA = 2566, 545, 2, 16101, False
+    ELITE_KONA = 2568, 546, 2, 16101, False
+    BOLAS_RIDER = 2569, 547, 2, 16085, False
+    ELITE_BOLAS_RIDER = 2571, 548, 2, 16085, False
+    BLACKWOOD_ARCHER = 2579, 549, 2, 16107, False
+    ELITE_BLACKWOOD_ARCHER = 2581, 550, 2, 16107, False
+    IBIRAPEMA_WARRIOR = 2582, 551, 2, 16671, False
+    ELITE_IBIRAPEMA_WARRIOR = 2584, 552, 2, 16671, False
+    TEMPLE_GUARD = 2586, 553, 2, 16671, False
+    ELITE_TEMPLE_GUARD = 2587, 554, 2, 16671, False
+    CHAMPI_RUNNER = 2588, 555, 2, 16079, False
+    TAPIR = 2589, 557, 356, 16406, True
+    CAPYBARA = 2590, 558, 595, 16498, False
+    GUANACO = 2591, 559, 43, 16071, True
+    SNAKE = 2592, 560, 237, 16060, True
+    CONDOR = 2593, 568, -1, 16716, True
+    CAIMAN = 2594, 561, 237, 16060, True
+    BLACK_PANTHER = 2595, 562, 237, 16712, True
+    FLAMINGO = 2596, 563, -1, 16058, True
+    RHEA = 2597, 564, 43, 16071, True
+    WAR_DOG = 2612, 586, 237, 16671, False
+    ELITE_WAR_DOG = 2613, 587, 237, 16671, False
+    ALPACA = 2614, 589, 815, 16714, False
+    WILD_ALPACA = 2615, 589, 815, 16735, True
+    HULK = 2626, 566, -1, 16739, False
+    WAR_HULK = 2627, 565, -1, 16739, False
+    CARRACK = 2628, 567, -1, 16739, False
+    WHALING_SHIP = 2630, 24, -1, 16090, False
+    CATAPULT_GALLEON = 2633, 591, -1, 16287, False
+    TREASURE_CHEST = 2635, 295, 285, 16082, False
+    WALRUS = 1924, 936, 356, 16406, True
+    RAVEN = 2578, 934, -1, 16716, True
+    MOUNTED_CROSSBOWMAN = 2700, 900, 34, 16085, False
+    HEAVY_MOUNTED_CROSSBOWMAN = 2701, 901, 34, 16412, False
+    VARANGIAN_GUARD = 2703, 902, 1116, 16671, False
+    ELITE_VARANGIAN_GUARD = 2704, 903, 1116, 16671, False
+    HEARTH_TROOP = 2705, 904, 2, 16101, False
+    ELITE_HEARTH_TROOP = 2706, 905, 2, 16101, False
+    JARL = 2708, 906, 1628, 16101, False
+    ELITE_JARL = 2709, 907, 1628, 16101, False
+    JOMSVIKING = 2711, 908, 2, 16101, False
+    ELITE_JOMSVIKING = 2712, 909, 2, 16101, False
+    REPAIRER_MALE = 2714, 330, 225, 16127, False
+    REPAIRER_FEMALE = 2715, 329, 225, 16127, False
+    WHEELED_SHIP = 2730, 40, 435, 16301, False
+    SEAL = 2735, 935, 43, 16071, True
+    LYNX = 2736, 932, 237, 16075, True
+    ELK = 2737, 931, 356, 16406, True
+    PHEASANT = 2739, 933, 43, 16071, True
+    FLAMING_BIRD = 2742, 283, -1, 16058, True

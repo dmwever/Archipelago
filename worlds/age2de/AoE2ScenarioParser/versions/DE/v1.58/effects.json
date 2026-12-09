@@ -81,6 +81,8 @@
             "wall_y1": "",
             "wall_x2": "",
             "wall_y2": "",
+            "object_filter": "ObjectModifyAttributeState",
+            "use_tag_color_for_icon": "bool",
             "message": "str",
             "sound_name": "str",
             "selected_object_ids": "Unit[]",
@@ -173,6 +175,8 @@
             "wall_y1": -1,
             "wall_x2": -1,
             "wall_y2": -1,
+            "object_filter": -1,
+            "use_tag_color_for_icon": -1,
             "message": "",
             "sound_name": "",
             "selected_object_ids": [],
@@ -1420,7 +1424,8 @@
             "instruction_panel_position",
             "play_sound",
             "message",
-            "sound_name"
+            "sound_name",
+            "use_tag_color_for_icon"
         ],
         "default_attributes": {
             "effect_type": 20,
@@ -5677,7 +5682,8 @@
             "quantity",
             "quantity_float",
             "armour_attack_quantity",
-            "armour_attack_class"
+            "armour_attack_class",
+            "object_filter"
         ],
         "default_attributes": {
             "effect_type": 105,
@@ -5760,6 +5766,20 @@
             "source_player": 1,
             "issue_group_command": 0,
             "queue_action": 0
+        }
+    },
+    "109": {
+        "name": "mirror_diplomacy",
+        "attributes": [
+            "source_player",
+            "target_player",
+            "enabled"
+        ],
+        "default_attributes": {
+            "effect_type": 109,
+            "source_player": 1,
+            "target_player": 2,
+            "enabled": 1
         }
     }
 }

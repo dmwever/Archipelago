@@ -55,8 +55,9 @@ class PlayerColorId(IntEnum):
 class ColorId(IntEnum):
     """
     This enum represents the actual colors in the dropdown menu for players.
-    Do not confuse with the PlayerColorId which is used to reference a player number by it's color.
+    Do not confuse with the PlayerColorId which is used to reference a player number by its color.
     """
+    INVALID_NEGATIVE_1 = -1
     BLUE = 0
     RED = 1
     GREEN = 2
@@ -81,3 +82,12 @@ class ColorId(IntEnum):
         if player_id == 0:
             return ColorId.GRAY
         return ColorId(player_id - 1)
+
+class AiType(IntEnum):
+    """
+    This enum represents the AI personality dropdown options
+    """
+    CUSTOM = 0
+    STANDARD = 1
+    NONE = 2
+    AI_CD_VERSION = 3

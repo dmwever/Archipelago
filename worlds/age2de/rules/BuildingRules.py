@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from rule_builder.rules import Has, HasAll, Rule, True_
-from ..items.Items import Age2ItemData
 
-from ..locations.Buildings import Age2BuildingData
+from ..locations.Buildings import NAME_TO_BUILDING
 
 
 if TYPE_CHECKING:
@@ -18,5 +16,12 @@ class BuildingRules:
         self.logic = rules.logic
     
     def set_rules(self):
-        for building in self.world.shuffled_buildings:
-            self.world.set_rule(self.world.get_location(building.location_name), self.logic.can_build_building(building))
+        for building in self.world.pool.buildings.locations:
+            self.world.set_rule(self.world.get_location(building.location_name),
+                                self.logic.can_build_anywhere(building))
+        for door in self.world.get_region("Can Build").exits:
+            building = NAME_TO_BUILDING[door.connected_region.name]
+            self.world.set_rule(door, self.logic.can_build_anywhere(building))
+        for door in self.world.get_region("Starts With Building").exits:
+            building = NAME_TO_BUILDING[door.connected_region.name]
+            self.world.set_rule(door, self.logic.starts_with_building_anywhere(building))

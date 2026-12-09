@@ -1,9 +1,6 @@
 from typing import TYPE_CHECKING
-from rule_builder.rules import Has, HasAll, Rule, True_
-from ..locations.Scenarios import CAMPAIGN_TO_SCENARIOS
-from ..items.Items import Age2ItemData
+from rule_builder.rules import Has, Rule, True_
 
-from ..locations.Buildings import Age2BuildingData
 
 
 if TYPE_CHECKING:
@@ -18,7 +15,7 @@ class GoalLogic:
     
     def completed_all_campaigns(self) -> Rule:
         completed: Rule = True_()
-        for campaign in self.world.included_campaigns:
-            for scenario in CAMPAIGN_TO_SCENARIOS[campaign]:
+        for campaign in self.world.pool.campaigns.enabled:
+            for scenario in self.world.pool.scenarios.in_campaign(campaign):
                 completed = completed & Has(scenario.scenario_name + ": Unlock Next Scenario")
         return completed

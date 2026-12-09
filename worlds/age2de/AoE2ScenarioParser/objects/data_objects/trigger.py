@@ -2,25 +2,25 @@ from __future__ import annotations
 
 from typing import List, Any
 
-from ...datasets import conditions as condition_dataset
-from ...datasets import effects as effect_dataset
-from ...datasets.conditions import ConditionId
-from ...datasets.effects import EffectId
-from ...exceptions.asp_exceptions import UnsupportedAttributeError
-from ...helper.helper import mutually_exclusive
-from ...helper.list_functions import list_changed, update_order_array, hash_list
-from ...helper.string_manipulations import add_tabs
-from ..aoe2_object import AoE2Object
-from ..data_objects.condition import Condition
-from ..data_objects.effect import Effect
-from ..support.new_condition import NewConditionSupport
-from ..support.new_effect import NewEffectSupport
-from ..support.trigger_object import TriggerComponent
-from ..support.uuid_list import UuidList
-from ...scenarios.scenario_store import getters
-from ...sections.retrievers.retriever_object_link import RetrieverObjectLink
-from ...sections.retrievers.retriever_object_link_group import RetrieverObjectLinkGroup
-from ...sections.retrievers.support import Support
+import AoE2ScenarioParser.datasets.conditions as condition_dataset
+import AoE2ScenarioParser.datasets.effects as effect_dataset
+from AoE2ScenarioParser.datasets.conditions import ConditionId
+from AoE2ScenarioParser.datasets.effects import EffectId
+from AoE2ScenarioParser.exceptions.asp_exceptions import UnsupportedAttributeError
+from AoE2ScenarioParser.helper.helper import mutually_exclusive
+from AoE2ScenarioParser.helper.list_functions import list_changed, update_order_array, hash_list, remove_from_order_array
+from AoE2ScenarioParser.helper.string_manipulations import add_tabs
+from AoE2ScenarioParser.objects.aoe2_object import AoE2Object
+from AoE2ScenarioParser.objects.data_objects.condition import Condition
+from AoE2ScenarioParser.objects.data_objects.effect import Effect
+from AoE2ScenarioParser.objects.support.new_condition import NewConditionSupport
+from AoE2ScenarioParser.objects.support.new_effect import NewEffectSupport
+from AoE2ScenarioParser.objects.support.trigger_object import TriggerComponent
+from AoE2ScenarioParser.objects.support.uuid_list import UuidList
+from AoE2ScenarioParser.scenarios.scenario_store import getters
+from AoE2ScenarioParser.sections.retrievers.retriever_object_link import RetrieverObjectLink
+from AoE2ScenarioParser.sections.retrievers.retriever_object_link_group import RetrieverObjectLinkGroup
+from AoE2ScenarioParser.sections.retrievers.support import Support
 
 
 class Trigger(AoE2Object, TriggerComponent):
@@ -287,8 +287,8 @@ class Trigger(AoE2Object, TriggerComponent):
 
         del self.effects[effect_index]
 
-        # Forces lazy-loading of effect order to update
-        _ = self.effect_order
+        remove_from_order_array(self._effect_order, effect_index)
+        self._effect_hash = hash_list(self.effects)
 
     def remove_condition(self, condition_index: int = None, display_index: int = None, condition: Condition = None) \
             -> None:
@@ -317,8 +317,8 @@ class Trigger(AoE2Object, TriggerComponent):
 
         del self.conditions[condition_index]
 
-        # Forces lazy-loading of effect order to update
-        _ = self.condition_order
+        remove_from_order_array(self._condition_order, condition_index)
+        self._condition_hash = hash_list(self.conditions)
 
     def get_content_as_string(self, include_trigger_definition: bool = False) -> str:
         """
