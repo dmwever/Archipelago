@@ -222,7 +222,7 @@ def _granted(world: Age2World, target, grants: list) -> list[Route]:
     def town_center_built(sl: ScenarioLogic) -> list[Way]:
         if not units.town_center_grants(sl.scenario, target):
             return []
-        return town_center.ways(sl)
+        return [Way(structural=sl.builds_first_town_center())]
 
     return [
         Route("Starts with it", "needs restoring", started, requires=requires),

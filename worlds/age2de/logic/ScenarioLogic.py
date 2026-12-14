@@ -27,6 +27,7 @@ class ScenarioStartingState:
     # they are meant to settle. Kept free of the economy, since has_base feeds it.
     meets_additional_base_requirements: Rule = field(default_factory=lambda: True_())
     starts_with_building: dict[Age2BuildingData, Rule] = field(default_factory=lambda: { building: False_() for building in Age2BuildingData })
+    first_town_center_builders: Rule | None = None
     obtains_unit: dict[Age2UnitData | Age2HeroData | Age2EscortUnitData, Rule] = field(default_factory=dict)
     obtains_tech: dict[Age2TechData, Rule] = field(default_factory=dict)
     job_available: dict[Age2VillagerJobData, Rule] = field(
@@ -122,6 +123,14 @@ class ScenarioLogic:
         authored = self.starting_state.obtains_unit.get(unit)
         if authored is not None:
             return authored
+        return False_()
+
+    def builds_first_tc(self) -> Rule:
+        state = self.starting_state
+        can_build_tc = self.buildings.can_build(Age2BuildingData.TOWN_CENTER)
+        if state.first_town_center_builders is not None:
+            return state.first_town_center_builders & can_build_tc
+        if isinstance(state.starts_with_building[Age2BuildingData.TOWN_CENTER], False_):
         return False_()
 
     def named(self, asks: str, rule: Rule) -> Rule:
