@@ -36,6 +36,7 @@ from .Options import (
 from .items import Items
 from .locations import (
     Campaigns,
+    Groups,
     Locations,
     Scenarios,
 )
@@ -102,7 +103,8 @@ class Age2World(CachedRuleBuilderWorld):
     location_name_to_id = LocationMapping.location_name_to_id
     location_id_to_name = LocationMapping.location_id_to_name
     item_mapping = Items.item_mapping
-    item_name_groups = {"Traps": set(Items.TRAP_NAMES)}
+    item_name_groups = Groups.ITEM_NAME_GROUPS
+    location_name_groups = Groups.LOCATION_NAME_GROUPS
     
     pool: Age2Pool
     unit_regions: UnitRegions

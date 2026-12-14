@@ -36,7 +36,7 @@ def display_name(unit: Age2UnitData | Age2HeroData) -> str:
     return unit.unit_name
 
 def mercenary_name(mercenary: Age2ItemData) -> str:
-    return mercenary.item_name.partition(": ")[2]
+    return mercenary.item_name
 
 def mercenary_description(mercenary: Age2ItemData) -> str:
     units = ", ".join(

@@ -37,10 +37,12 @@ def find(world: Age2World, typed: str) -> tuple[str, Explained] | None:
 
 
 def find_objective(world: Age2World, scenario, typed: str) -> tuple[str, Age2ScenarioLocationData] | None:
-    """One of the scenario's own locations, typed without the scenario: "Victory". Exact, so a
-    unit or building typed after a scenario is never taken for one."""
-    wanted = f"{scenario.scenario_name}: {typed.strip()}".lower()
+    wanted = (typed.strip().lower(), f"{scenario.scenario_name}: {typed.strip()}".lower())
     for location in world.multiworld.get_locations(world.player):
-        if location.address is not None and location.name.lower() == wanted:
-            return location.name, _BY_NAME[location.name]
+        if location.address is None or location.name not in _BY_NAME:
+            continue
+        objective = _BY_NAME[location.name]
+        if (isinstance(objective, Age2ScenarioLocationData) and objective.scenario is scenario
+                and objective.location_name.lower() in wanted):
+            return location.name, objective
     return None
