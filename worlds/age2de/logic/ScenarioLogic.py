@@ -23,8 +23,6 @@ if TYPE_CHECKING:
 @dataclass
 class ScenarioStartingState:
     is_unlocked: Rule = field(default_factory=lambda: False_())
-    # A base is no use where you cannot stand: some scenarios must first reach the ground
-    # they are meant to settle. Kept free of the economy, since has_base feeds it.
     meets_additional_base_requirements: Rule = field(default_factory=lambda: True_())
     starts_with_building: dict[Age2BuildingData, Rule] = field(default_factory=lambda: { building: False_() for building in Age2BuildingData })
     first_town_center_builders: Rule | None = None
@@ -131,6 +129,7 @@ class ScenarioLogic:
         if state.first_town_center_builders is not None:
             return state.first_town_center_builders & can_build_tc
         if isinstance(state.starts_with_building[Age2BuildingData.TOWN_CENTER], False_):
+            return can_build_tc
         return False_()
 
     def named(self, asks: str, rule: Rule) -> Rule:

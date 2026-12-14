@@ -224,6 +224,7 @@ class ScenarioUnitLogic:
         if self.world.pool.units.trigger_grants(data, target):
             rules.append(self.scenario.obtains_unit(target))
         if self.world.pool.units.town_center_grants(data, target):
+            rules.append(self.scenario.builds_first_tc())
         if not rules:
             return False_()
         return Or(*rules) & self.survives_caveman(target)
