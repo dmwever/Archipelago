@@ -128,8 +128,10 @@ class ScenarioLogic:
         can_build_tc = self.buildings.can_build(Age2BuildingData.TOWN_CENTER)
         if state.first_town_center_builders is not None:
             return self.named("builds the first Town Center",
+                              state.first_town_center_builders & can_build_tc)
         if isinstance(state.starts_with_building[Age2BuildingData.TOWN_CENTER], False_):
-            return can_build_tc
+            return self.named("builds the first Town Center", can_build_tc)
+        # Left unnamed, so /explain drops a scenario that can never build the first one.
         return False_()
 
     def named(self, asks: str, rule: Rule) -> Rule:
