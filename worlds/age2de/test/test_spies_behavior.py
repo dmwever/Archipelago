@@ -8,6 +8,7 @@ from test.general import setup_multiworld
 
 from .. import Age2World
 from ..Options import Age2Options, SpiesBehavior, Techsanity
+from ..generation import SlotData
 from ..items.Items import Age2ItemData
 
 AGEIPELAGO = os.environ.get("AGEIPELAGO_PATH")
@@ -64,7 +65,13 @@ class TestTheGameReadsIt(unittest.TestCase):
                          r'return \(structGetInt\(tech, "id"\) == SPIES_TREASON_TECH\);')
         body = self.try_apply_effect()
         self.assertRegex(body, r'int behavior = AP_TS_BEHAVIOR;\s*'
-                               r'if \(isSpies\(tech\)\) \{\s*behavior = AP_TS_SPIES;')
+                               r'if \(isSpies\(tech\)[^)]*\) \{\s*behavior = AP_TS_SPIES;')
+
+    def test_a_seed_without_spies_behavior_follows_tech_behavior(self):
+        self.assertEqual(SlotData.DEFAULTS[SlotData.TS_SPIES], -1)
+        self.assertRegex(self.try_apply_effect(),
+                         r'if \(isSpies\(tech\) && AP_TS_SPIES != -1\) \{\s*'
+                         r'behavior = AP_TS_SPIES;')
 
     def test_the_upgrade_rule_and_startup_carve_out_hold(self):
         body = self.try_apply_effect()
