@@ -58,8 +58,8 @@ class HunnicHorseTestBase(Age2RuleTestBase):
     def expected_first_town_center(scenario):
         build = scenario.buildings.can_build(Age2BuildingData.TOWN_CENTER)
         if scenario.scenario is Age2ScenarioData.AP_ATTILA_1:
-            return HasAny(*ATTILA_1_BUILDERS) & build
-        return build
+            build = HasAny(*ATTILA_1_BUILDERS) & build
+        return scenario.named("builds the first Town Center", build)
 
     def scenario_logic(self, scenario):
         return next(sl for sl in self.world.rules.logic.scenarios if sl.scenario is scenario)
@@ -126,7 +126,7 @@ class TestAttila1BuildsItsFirstTownCenter(HunnicHorseTestBase):
     def test_explain_offers_it_behind_those_villagers(self):
         self.build()
         route = next(route for route in routes_for(self.world, Age2EscortUnitData.HUNNIC_HORSE)
-                     if route.action == "Builds a Town Center")
+                     if route.action == "Builds First Town Center")
         ways = route.ways(self.scenario_logic(Age2ScenarioData.AP_ATTILA_1))
         self.assertTrue(ways)
         for way in ways:
@@ -169,4 +169,4 @@ class TestExplainNamesTheTownCenter(HunnicHorseTestBase):
 
     def test_explain_offers_building_a_town_center(self):
         self.build()
-        self.assertIn("Builds a Town Center", self.plain(HUNNIC_HORSE, self.state_without()))
+        self.assertIn("Builds First Town Center", self.plain(HUNNIC_HORSE, self.state_without()))
