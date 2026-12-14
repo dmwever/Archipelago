@@ -167,6 +167,20 @@ class TechBehavior(Choice):
     option_instant = 1
     default = option_must_research
 
+class SpiesBehavior(Choice):
+    """
+    When Spies/Treason's effect is applied, independently of Tech Behavior. Requires Techsanity
+    Generic or All.
+    Must Research: You research Spies/Treason as usual, and its effect lands once the item has
+    arrived.
+    Instant: The item applies the effect immediately, for free.
+    """
+    internal_name = "spies_behavior"
+    display_name = "Spies Behavior"
+    option_must_research = 0
+    option_instant = 1
+    default = option_must_research
+
 class ShuffleUniqueTechs(Choice):
     """
     Whether civilization unique technologies join the pool. Requires Techsanity.
@@ -375,6 +389,7 @@ class Age2Options(PerGameCommonOptions):
     shuffle_ages: ShuffleAges
     techsanity: Techsanity
     tech_behavior: TechBehavior
+    spies_behavior: SpiesBehavior
     shuffle_unique_techs: ShuffleUniqueTechs
     existing_techs: ExistingTechs
     unitsanity: Unitsanity

@@ -82,6 +82,14 @@ class TestInstall(InstallerTestBase):
             self.slot_data().read_text(encoding="utf-8").replace("\r\n", "\n"),
             SlotData.render(SlotData.slot_fields(3, self.tag)))
 
+    def test_spies_behavior_is_written_to_the_installed_slot_data(self):
+        for slot_data, written in (({"spies_behavior": 1}, 1), ({"spies_behavior": 0}, 0),
+                                   (None, SlotData.UNSET)):
+            with self.subTest(slot_data=slot_data):
+                self.install([Age2CampaignData.ATTILA], slot_data=slot_data)
+                self.assertIn(f"extern const int AP_TS_SPIES = {written};",
+                              self.slot_data().read_text(encoding="utf-8"))
+
     def test_only_the_enabled_campaigns_are_installed(self):
         self.install([Age2CampaignData.JOAN])
         present = self.bundles_present()
