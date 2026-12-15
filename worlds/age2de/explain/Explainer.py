@@ -238,6 +238,8 @@ class Explainer:
         return explained
 
     def _branch(self, name: str, data, campaign, scenario, state: CollectionState) -> Lines:
+        if isinstance(data, Age2ScenarioLocationData):
+            name = name.removeprefix(f"{data.scenario.scenario_name}: ")
         routes = routes_for(self.world, data)
         lines = Lines()
         if scenario is None:
