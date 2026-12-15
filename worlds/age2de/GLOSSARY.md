@@ -283,6 +283,12 @@ as `scenarioComplete` (checked in the run now playing) or `serverComplete` (the 
 acknowledged it), and learns it from `locations.xsdat`.
 _Avoid_: completed, done, collected
 
+**Scouted**:
+The client knows what item sits at a location and its classification (progression, useful, filler).
+The client scouts every one of the slot's locations when it connects, so scouted says nothing about
+hints.
+_Avoid_: hinted, known
+
 **Unlocked**:
 The AP item for a thing has been received. Global and permanent like **checked**, and independent
 of it: the item that unlocks a tech and the item sitting at that tech's location are two different
