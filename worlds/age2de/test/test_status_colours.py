@@ -74,7 +74,8 @@ class StatusCommandHarness(unittest.TestCase):
 
     def plain_mercenary_lines(self) -> list[str]:
         return [
-            f"{self.mercenary_statuses[mercenary]:<12}{mercenary.item_name}"
+            f"{self.mercenary_statuses[mercenary]:<12}"
+            f"{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name}"
             for mercenary in self.mercenaries_in_display_order()
         ]
 
