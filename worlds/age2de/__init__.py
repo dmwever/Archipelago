@@ -21,6 +21,7 @@ from worlds.age2de.locations.connections import LocationMapping
 from worlds.age2de.locations.Buildings import Age2BuildingData
 from worlds.age2de.locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from .generation import Identity, LocalStart, SlotData, WorldVersion
+from .generation.Hotkeys import PavilionButton
 from .generation.Age2Pool import Age2Pool
 from .client.DataStorage import DataStorage
 from .regions.UnitRegions import UnitRegions
@@ -79,7 +80,16 @@ class Age2Settings(settings.Group):
         description = "Age of Empires II: Definitive Edition User Directory"
         required = False
     
+    class PavilionHotkey(str):
+        """A hotkey for one of the AP pavilion's buttons: one key, A-Z or 0-9.
+        Change it with /hotkeys in the client, then run /install to apply it."""
+
     user_folder: UserDirectory = UserDirectory(AGE2_DE)
+    mercenary_1_hotkey: PavilionHotkey = PavilionHotkey(PavilionButton.MERCENARY_1.default_letter)
+    mercenary_2_hotkey: PavilionHotkey = PavilionHotkey(PavilionButton.MERCENARY_2.default_letter)
+    mercenary_3_hotkey: PavilionHotkey = PavilionHotkey(PavilionButton.MERCENARY_3.default_letter)
+    mercenary_4_hotkey: PavilionHotkey = PavilionHotkey(PavilionButton.MERCENARY_4.default_letter)
+    victory_hotkey: PavilionHotkey = PavilionHotkey(PavilionButton.VICTORY.default_letter)
         
 UT_SEED = "ut_seed"
 """Slot data key: the world's own seed, for Universal Tracker to rebuild the same world."""

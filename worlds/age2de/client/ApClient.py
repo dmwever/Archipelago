@@ -16,6 +16,8 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Campaigns import Age2CampaignData
 from .DataStorage import DataStorage
 from . import UserFolder
+from .HotkeySettings import HotkeyCommand, HotkeySettings
+from ..generation.Hotkeys import HotkeyError, PavilionHotkeys
 import worlds.age2de.client.GameClient as GameClient
 from .. import Age2Settings, Age2World
 
@@ -95,11 +97,14 @@ class Age2CommandProcessor(ClientCommandProcessor):
             self.output(f'Your name "{raw_name}" contains characters that cannot be used in a '
                         f'file name. Your campaigns are installed as "{status.player_name}".')
 
+        hotkeys = ctx.hotkeys_with_warnings()
+
         ctx.game_ctx.install_handler.installing = True
         self.output("Installing. Rebuilding a scenario takes a few seconds each.")
-        Utils.async_start(self._install(campaigns, full), name="Age2Install")
+        Utils.async_start(self._install(campaigns, full, hotkeys), name="Age2Install")
 
-    async def _install(self, campaigns: list[Age2CampaignData], full: bool = False) -> None:
+    async def _install(self, campaigns: list[Age2CampaignData], full: bool = False,
+                       hotkeys: PavilionHotkeys | None = None) -> None:
         """Install off the event loop, so the client keeps drawing while it runs."""
         ctx = self.ctx
         status = ctx.game_ctx.client_status
@@ -110,7 +115,7 @@ class Age2CommandProcessor(ClientCommandProcessor):
         handler.report = lambda text: loop.call_soon_threadsafe(logger.info, text)
         try:
             handler.setup(campaigns, status.slot_id, status.tag, status.player_name,
-                          status.slot_data, ctx.server_locations)
+                          status.slot_data, ctx.server_locations, hotkeys)
             written = await loop.run_in_executor(None, handler.install, full)
         except InstallError as ex:
             self.output(str(ex))
@@ -125,6 +130,23 @@ class Age2CommandProcessor(ClientCommandProcessor):
         finally:
             handler.report = logger.info
             handler.installing = False
+
+    def _cmd_hotkeys(self, button: str = "", keys: str = "") -> None:
+        """
+        Hotkeys: Lists or changes the AP pavilion's button hotkeys.
+
+        /hotkeys lists them. /hotkeys mercenary_1 Z sets one Seat's key,
+        /hotkeys victory Q sets Victory's, and /hotkeys mercenaries ZXCV sets
+        all four Seats in order. Keys are A-Z or 0-9. Run /install to apply a change.
+        """
+        hotkey_settings = HotkeySettings(self.ctx.settings)
+        if not button:
+            self.output(hotkey_settings.hotkeys().listing())
+            return
+        try:
+            self.output(hotkey_settings.apply(HotkeyCommand.parse(button, keys)))
+        except HotkeyError as problem:
+            self.output(str(problem))
 
     def _cmd_mercenaries(self) -> None:
         """
@@ -310,6 +332,12 @@ class Age2Context(CommonContext):
             }
         ]))
 
+    def hotkeys_with_warnings(self) -> PavilionHotkeys:
+        hotkeys = HotkeySettings(self.settings).hotkeys()
+        for fallback in hotkeys.fallbacks:
+            logger.warning(fallback)
+        return hotkeys
+
     def open_folder_picker_if_never_set(self) -> None:
         if UserFolder.never_set(self.settings):
             self.open_folder_picker()
@@ -487,6 +515,7 @@ def main(connect: Optional[str] = None, password: Optional[str] = None, name: Op
             server_loop(ctx), name="ServerLoop")
         Age2Manager.start_ap_ui(ctx)
         await asyncio.sleep(1)
+        ctx.hotkeys_with_warnings()
         ctx.open_folder_picker_if_never_set()
         
         await ctx.exit_event.wait()

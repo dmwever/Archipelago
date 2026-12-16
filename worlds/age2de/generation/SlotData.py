@@ -1,5 +1,6 @@
 from typing import Mapping
 
+from .Hotkeys import PavilionHotkeys
 from ..Options import (Caveman, ExistingTechs, IncludeUniqueUnits, ShuffleAges,
                        ShuffleUniqueTechs, ShuffleVillager, SpiesBehavior, TechBehavior,
                        Techsanity, Unitsanity, UnitsanityItems, TrapDifficulty)
@@ -38,6 +39,7 @@ DEFAULTS: dict[str, int] = {
     US_UNIQUES: UNSET,
     US_CAVEMAN: 0,  # like SHUFFLE_AGES: off, not unset, so a seedless install is quiet
     TRAP_DIFFICULTY: TrapDifficulty.option_no_traps,  # likewise: off, not a valid level
+    **PavilionHotkeys.defaults().slot_fields(),
 }
 
 OPTIONS: dict[str, str] = {
@@ -74,10 +76,14 @@ def options(slot_data: Mapping[str, object] = None) -> dict[str, int]:
     return values
 
 
-def slot_fields(slot: int, tag: str, slot_data: Mapping[str, object] = None) -> dict[str, int]:
+def slot_fields(slot: int, tag: str, slot_data: Mapping[str, object] = None,
+                hotkeys: PavilionHotkeys | None = None) -> dict[str, int]:
     high, low = seed_halves(tag)
     values = {SLOT_ID: slot, SEED_HIGH: high, SEED_LOW: low}
     values.update(options(slot_data))
+    if hotkeys is None:
+        hotkeys = PavilionHotkeys.defaults()
+    values.update(hotkeys.slot_fields())
     return values
 
 

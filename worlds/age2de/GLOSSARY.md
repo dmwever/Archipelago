@@ -41,6 +41,11 @@ A scenario fought only with what it hands P1: no base, no villagers, no economy 
 advance to. A villager job never counts one.
 _Avoid_: no-economy scenario, army scenario
 
+**Age cap**:
+The last age a scenario lets P1 reach. Some scenarios cap at Castle; Uncapped Ages lifts their
+cap to Imperial. A **fixed-force scenario** has none, since it has no age to advance to.
+_Avoid_: max age (alone: easily read as the age a scenario starts in), age limit
+
 **Completed**:
 A scenario P1 has beaten in game. Only winning the scenario completes it: a checked **Victory
 location** does not, whoever checked it. Completed is set once and never undone. It opens the

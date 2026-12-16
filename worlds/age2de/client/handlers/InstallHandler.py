@@ -6,6 +6,7 @@ from typing import Callable, Iterable
 from .FolderHandler import FolderHandler
 
 from ...generation import Identity, SlotData
+from ...generation.Hotkeys import PavilionHotkeys
 from ...items.Items import Age2ItemData
 from ...Options import ExistingTechs, ScenarioBranching, Techsanity, Unitsanity
 from ...campaign import CampaignWriter, ScenarioParser
@@ -52,6 +53,7 @@ class InstallHandler(FolderHandler):
     def __init__(self):
         self._included_campaigns: list[IncludedCampaign] = []
         self._slot_data: dict = {}
+        self.hotkeys: PavilionHotkeys | None = None
         self._scenarios: list[Age2ScenarioData] = []
         self._civs: list[Age2CivData] = []
         self._techs: list[Age2TechData] = []
@@ -64,7 +66,9 @@ class InstallHandler(FolderHandler):
         super().__init__()
 
     def setup(self, campaigns: list[Age2CampaignData], slot: int, tag: str, player_name: str,
-              slot_data: dict = None, location_ids: Iterable[int] = ()):
+              slot_data: dict = None, location_ids: Iterable[int] = (),
+              hotkeys: PavilionHotkeys | None = None):
+        self.hotkeys = hotkeys
         self._included_campaigns = [
             IncludedCampaign(
                 data=cpn,
@@ -214,7 +218,8 @@ class InstallHandler(FolderHandler):
     def _write_slot_data(self) -> Path:
         target = self.slot_data_path()
         target.write_text(
-            SlotData.render(SlotData.slot_fields(self._player_slot, self._tag, self._slot_data)),
+            SlotData.render(SlotData.slot_fields(self._player_slot, self._tag, self._slot_data,
+                                                 self.hotkeys)),
             encoding="utf-8")
         return target
 

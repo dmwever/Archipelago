@@ -193,6 +193,11 @@ class TestSlotDataFile(unittest.TestCase):
             "extern const int AP_US_UNIQUES = -1;\n"
             "extern const int AP_US_CAVEMAN = 0;\n"
             "extern const int AP_TRAP_DIFFICULTY = 0;\n"
+            "extern const int AP_SEAT_1_HOTKEY = 4174;\n"
+            "extern const int AP_SEAT_2_HOTKEY = 1002;\n"
+            "extern const int AP_SEAT_3_HOTKEY = 1201;\n"
+            "extern const int AP_SEAT_4_HOTKEY = 1150;\n"
+            "extern const int AP_VICTORY_HOTKEY = 4169;\n"
         )
 
     def test_an_unset_mode_reads_as_techsanity_off(self):
