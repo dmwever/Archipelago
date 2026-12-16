@@ -209,6 +209,7 @@ class TestWhereTheOptionsLive(unittest.TestCase):
         "goal",            # which victory rule, not which scenarios exist
         "local_start",     # a placement policy, applied in pre_fill
         "tech_behavior",   # the game mod's business; slot data only
+        "spies_behavior",
         "monks_can_counter",   # which counters count, read where counters resolve
         "siege_can_counter",   # which counters count, read where counters resolve
     }

@@ -22,11 +22,17 @@ class TestVerdictReadsSubtestFailures(unittest.TestCase):
         self.assertEqual("red", verdict(TEST, f"FAILED {CASE} - AssertionError\n"))
 
     def test_another_tests_subtest_failure_is_not_this_ones(self):
-        output = "SUBFAILED(x=1, y=2) worlds/age2de/test/test_other.py::TestOther::test_it\n"
+        output = ("SUBFAILED(x=1, y=2) worlds/age2de/test/test_other.py::TestOther::test_it\n"
+                  f"PASSED {CASE}\n")
         self.assertEqual("GREEN", verdict(TEST, output))
 
     def test_a_pass_is_green(self):
         self.assertEqual("GREEN", verdict(TEST, f"PASSED {CASE}\n"))
+
+    def test_a_test_that_never_ran_is_not_green(self):
+        output = ("ERROR worlds/age2de/test/test_other.py\n"
+                  "!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n")
+        self.assertEqual("NOT RUN", verdict(TEST, output))
 
 if __name__ == "__main__":
     unittest.main()

@@ -187,15 +187,18 @@ def fingerprint(table: dict[str, int], leave_out: set[str]) -> tuple[int, str]:
 
 
 class TestNoExistingIdMoved(unittest.TestCase):
+    # The fingerprints hash (name, id) pairs, so a rename moves them too. Re-pinned for 0.3.1:
+    # #242 added Own Hunnic Horse (948 -> 949 locations) and #239 renamed items and locations
+    # with every id unchanged (test_name_scheme.TestIdsUnchanged checks the ids themselves).
     def test_every_item_id_from_before_is_unchanged(self):
         self.assertEqual(
             fingerprint(Age2World.item_name_to_id, NEW_ITEM_NAMES),
-            (611, "b87794635aa1a0684de91615da3955612bf7c876dbff52dd15b61598b38222d5"))
+            (611, "b633b370ccfce5841931056fbe64d77cd7fc6b05c70dd22108276a36722c7aaf"))
 
     def test_every_location_id_from_before_is_unchanged(self):
         self.assertEqual(
             fingerprint(Age2World.location_name_to_id, NEW_LOCATION_NAMES),
-            (948, "a428ab36b5ed5bbaa7c15070d4fd71f011886c33f8ea0e79196c94e6db8c4036"))
+            (949, "cfd4c5b60e0bdfc7fb34d6032c95eb131bf126d8b9812f0fb579c8715e97591f"))
 
     def test_the_new_ids_continue_the_tech_sequence(self):
         self.assertEqual([tech.id for tech in new_techs()], list(range(3898, 3905)))

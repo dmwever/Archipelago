@@ -1,9 +1,10 @@
 import dataclasses
 
-from rule_builder.rules import Or
+from rule_builder.rules import False_, HasAny, Or
 
 from ..Options import Unitsanity
 from ..client.handlers.install.UnitData import UnitData
+from ..explain.Routes import routes_for
 from ..items.Items import Age2ItemData
 from ..locations.Buildings import Age2BuildingData, BuildingOption
 from ..locations.Civilizations import Age2CivData
@@ -16,6 +17,13 @@ from .bases import Age2RuleTestBase
 HUNNIC_HORSE = "Own Hunnic Horse"
 TOWN_CENTER = Age2ItemData.TOWN_CENTER.item_name
 HUNS_SCENARIOS = {scenario for scenario in Age2ScenarioData if scenario.civ is Age2CivData.HUNS}
+# The horse comes with the player's first Town Center, so a scenario that opens with one standing
+# never pays it.
+STANDING_TOWN_CENTER = {Age2ScenarioData.AP_ATTILA_3, Age2ScenarioData.AP_ATTILA_6}
+# Attila 1's Town Center arrives with Bleda's Camp, and only once Bleda is dealt with, so the
+# villagers from these raise the first one before it.
+ATTILA_1_BUILDERS = (Age2ItemData.AP_ATTILA_1_ATTILAS_CAMP.item_name,
+                     Age2ItemData.AP_ATTILA_1_ROMAN_VILLAGERS.item_name)
 
 
 def canonical(value):
@@ -41,10 +49,20 @@ class HunnicHorseTestBase(Age2RuleTestBase):
 
     def expected_town_center_rule(self):
         logic = self.world.rules.logic
-        town_center = Age2BuildingData.TOWN_CENTER
-        return Or(*[scenario.is_unlocked() & scenario.buildings.can_build(town_center)
+        return Or(*[scenario.is_unlocked() & self.expected_first_town_center(scenario)
                     for scenario in logic.scenarios
-                    if scenario.scenario.civ is Age2CivData.HUNS])
+                    if scenario.scenario.civ is Age2CivData.HUNS
+                    and scenario.scenario not in STANDING_TOWN_CENTER])
+
+    @staticmethod
+    def expected_first_town_center(scenario):
+        build = scenario.buildings.can_build(Age2BuildingData.TOWN_CENTER)
+        if scenario.scenario is Age2ScenarioData.AP_ATTILA_1:
+            build = HasAny(*ATTILA_1_BUILDERS) & build
+        return scenario.named("builds the first Town Center", build)
+
+    def scenario_logic(self, scenario):
+        return next(sl for sl in self.world.rules.logic.scenarios if sl.scenario is scenario)
 
 
 class TestTheHunsGetAHorseLocation(HunnicHorseTestBase):
@@ -75,6 +93,44 @@ class TestNoHunsNoHorse(HunnicHorseTestBase):
     def test_a_seed_without_the_huns_has_no_location(self):
         self.build()
         self.assertNotIn(HUNNIC_HORSE, self.location_names())
+
+
+class TestAStandingTownCenterIsNoRoute(HunnicHorseTestBase):
+
+    def test_a_scenario_that_can_open_with_a_town_center_grants_no_horse(self):
+        self.build()
+        for scenario in STANDING_TOWN_CENTER:
+            with self.subTest(scenario.scenario_name):
+                granted = self.scenario_logic(scenario).units.is_granted(Age2EscortUnitData.HUNNIC_HORSE)
+                self.assertEqual(canonical(granted.resolve(self.world)),
+                                 canonical(False_().resolve(self.world)))
+
+    def test_explain_offers_no_town_center_in_those_scenarios(self):
+        self.build()
+        offered = self.plain(HUNNIC_HORSE, self.state_without())
+        self.assertIn(Age2ScenarioData.AP_ATTILA_2.scenario_name, offered)
+        for scenario in STANDING_TOWN_CENTER:
+            with self.subTest(scenario.scenario_name):
+                self.assertNotIn(scenario.scenario_name, offered)
+
+
+class TestAttila1BuildsItsFirstTownCenter(HunnicHorseTestBase):
+
+    def test_it_needs_villagers_from_attilas_camp_or_the_romans(self):
+        self.build()
+        sl = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
+        granted = sl.units.is_granted(Age2EscortUnitData.HUNNIC_HORSE).resolve(self.world)
+        expected = self.expected_first_town_center(sl).resolve(self.world)
+        self.assertEqual(canonical(granted), canonical(expected))
+
+    def test_explain_offers_it_behind_those_villagers(self):
+        self.build()
+        route = next(route for route in routes_for(self.world, Age2EscortUnitData.HUNNIC_HORSE)
+                     if route.action == "Builds First Town Center")
+        ways = route.ways(self.scenario_logic(Age2ScenarioData.AP_ATTILA_1))
+        self.assertTrue(ways)
+        for way in ways:
+            self.assertIn(repr(HasAny(*ATTILA_1_BUILDERS)), repr(way.structural))
 
 
 class TestNoTownCenterNoHorse(HunnicHorseTestBase):
@@ -113,4 +169,4 @@ class TestExplainNamesTheTownCenter(HunnicHorseTestBase):
 
     def test_explain_offers_building_a_town_center(self):
         self.build()
-        self.assertIn("Builds a Town Center", self.plain(HUNNIC_HORSE, self.state_without()))
+        self.assertIn("Builds First Town Center", self.plain(HUNNIC_HORSE, self.state_without()))

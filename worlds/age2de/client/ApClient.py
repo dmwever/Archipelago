@@ -151,7 +151,7 @@ class Age2CommandProcessor(ClientCommandProcessor):
 
         for mercenary in sorted(ctx.data_storage.mercenaries, key=display_order):
             status = handler.status(mercenary)
-            rest = mercenary.item_name
+            rest = f"{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name}"
             if mercenary in seated:
                 rest += f" (seat {seated.index(mercenary) + 1})"
             if mercenary in queued:

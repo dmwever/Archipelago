@@ -389,32 +389,32 @@ class Age2ItemData(enum.IntEnum):
     #500 - 599 = Unit upgrades. The equipment vocabulary, for unitsanity_items: upgrades.
     #Which units want which piece is in locations/connections/UnitUpgradeTokens.py.
 
-    UPGRADE_CLUB       = 500, "Club", UnitUpgrade()
-    UPGRADE_SWORD      = 501, "Sword", UnitUpgrade()
-    UPGRADE_SHIELD     = 502, "Shield", UnitUpgrade()
-    UPGRADE_SPEAR      = 503, "Spear", UnitUpgrade()
-    UPGRADE_BOW        = 504, "Bow", UnitUpgrade()
-    UPGRADE_GUN        = 505, "Gun", UnitUpgrade()
-    UPGRADE_SLING      = 506, "Sling", UnitUpgrade()
-    UPGRADE_ELEPHANT   = 507, "Elephant", UnitUpgrade()
-    UPGRADE_HORSE      = 508, "Horse", UnitUpgrade()
-    UPGRADE_GUNPOWDER  = 509, "Gunpowder", UnitUpgrade()
-    UPGRADE_BOLAS      = 510, "Bolas", UnitUpgrade()
-    UPGRADE_CAMEL      = 511, "Camel", UnitUpgrade()
-    UPGRADE_TORCH      = 512, "Torch", UnitUpgrade()
-    UPGRADE_SIEGEWORKS = 513, "Siegeworks", UnitUpgrade()
-    UPGRADE_STONE      = 514, "Stone", UnitUpgrade()
-    UPGRADE_ROCKET     = 515, "Rocket", UnitUpgrade()
-    UPGRADE_BOLT       = 516, "Bolt", UnitUpgrade()
-    UPGRADE_CANNON     = 517, "Cannon", UnitUpgrade()
-    UPGRADE_BIBLE      = 518, "Bible", UnitUpgrade()
-    UPGRADE_AXE        = 519, "Axe", UnitUpgrade()
-    UPGRADE_CART       = 520, "Cart", UnitUpgrade()
-    UPGRADE_BOAT       = 521, "Boat", UnitUpgrade()
-    UPGRADE_CHAKRAM    = 522, "Chakram", UnitUpgrade()
-    UPGRADE_DART       = 523, "Dart", UnitUpgrade()
-    UPGRADE_MACE       = 524, "Mace", UnitUpgrade()
-    UPGRADE_WHIP       = 525, "Whip", UnitUpgrade()
+    UPGRADE_CLUB       = 500, "Club (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_SWORD      = 501, "Sword (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_SHIELD     = 502, "Shield (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_SPEAR      = 503, "Spear (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_BOW        = 504, "Bow (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_GUN        = 505, "Gun (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_SLING      = 506, "Sling (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_ELEPHANT   = 507, "Elephant (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_HORSE      = 508, "Horse (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_GUNPOWDER  = 509, "Gunpowder (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_BOLAS      = 510, "Bolas (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_CAMEL      = 511, "Camel (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_TORCH      = 512, "Torch (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_SIEGEWORKS = 513, "Siegeworks (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_STONE      = 514, "Stone (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_ROCKET     = 515, "Rocket (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_BOLT       = 516, "Bolt (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_CANNON     = 517, "Cannon (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_BIBLE      = 518, "Bible (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_AXE        = 519, "Axe (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_CART       = 520, "Cart (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_BOAT       = 521, "Boat (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_CHAKRAM    = 522, "Chakram (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_DART       = 523, "Dart (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_MACE       = 524, "Mace (Unit Upgrade)", UnitUpgrade()
+    UPGRADE_WHIP       = 525, "Whip (Unit Upgrade)", UnitUpgrade()
 
     #600 - 699 = Building units. One item per producing building, for
     #unitsanity_items: buildings. A unit trained at two buildings sits under both.
@@ -450,39 +450,39 @@ class Age2ItemData(enum.IntEnum):
     TOWN_CENTER_STONE =                 1001, "Starting Town Center Stone",         SeedResources({Resource.STONE: 100})
     
     # Scenario Progression Items
-    AP_ATTILA_1_BLEDAS_CAMP =   1002, "Attila, The Scourge of God: Bleda's Camp",            ScenarioItem(Age2ScenarioData.AP_ATTILA_1)
-    AP_ATTILA_1_ATTILAS_CAMP =  1003, "Attila, The Scourge of God: Attila's Camp",           ScenarioItem(Age2ScenarioData.AP_ATTILA_1)
-    AP_ATTILA_2_VILLAGERS =     1004, "Attila, The Great Ride: Villagers",                   ScenarioItem(Age2ScenarioData.AP_ATTILA_2)
-    AP_ATTILA_3_RED_GOLD =      1005, "Attila, The Walls of Constantinople: Red Gold",       ScenarioItem(Age2ScenarioData.AP_ATTILA_3)
-    AP_ATTILA_3_GREEN_GOLD =    1006, "Attila, The Walls of Constantinople: Green Gold",     ScenarioItem(Age2ScenarioData.AP_ATTILA_3)
-    AP_ATTILA_5_DEATHMATCH =    1027, "Attila, The Catalunian Fields: Deathmatch Resources", ScenarioItem(Age2ScenarioData.AP_ATTILA_5)
+    AP_ATTILA_1_BLEDAS_CAMP =   1002, "Bleda's Camp",            ScenarioItem(Age2ScenarioData.AP_ATTILA_1)
+    AP_ATTILA_1_ATTILAS_CAMP =  1003, "Attila's Camp",           ScenarioItem(Age2ScenarioData.AP_ATTILA_1)
+    AP_ATTILA_2_VILLAGERS =     1004, "Villagers",                   ScenarioItem(Age2ScenarioData.AP_ATTILA_2)
+    AP_ATTILA_3_RED_GOLD =      1005, "Red Gold",       ScenarioItem(Age2ScenarioData.AP_ATTILA_3)
+    AP_ATTILA_3_GREEN_GOLD =    1006, "Green Gold",     ScenarioItem(Age2ScenarioData.AP_ATTILA_3)
+    AP_ATTILA_5_DEATHMATCH =    1027, "Deathmatch Resources", ScenarioItem(Age2ScenarioData.AP_ATTILA_5)
     
     # Joan of Arc
-    AP_JOAN_1_TRANSPORT =       1007, "Joan of Arc, An Unlikely Messiah: Transport Ships",          ScenarioItem(Age2ScenarioData.AP_JOAN_1)
-    AP_JOAN_2_ORLEANS =         1008, "Joan of Arc, The Maid of Orleans: Orleans",                  ScenarioItem(Age2ScenarioData.AP_JOAN_2)
-    AP_JOAN_2_TRADE_CARTS =     1009, "Joan of Arc, The Maid of Orleans: Trade Carts",              ScenarioItem(Age2ScenarioData.AP_JOAN_2)
-    AP_JOAN_2_DOCK =            1010, "Joan of Arc, The Maid of Orleans: Dock",                     ScenarioItem(Age2ScenarioData.AP_JOAN_2)
-    AP_JOAN_3_TRANSPORT =       1011, "Joan of Arc, The Cleansing of the Loire: Transport Ships",   ScenarioItem(Age2ScenarioData.AP_JOAN_3)
-    AP_JOAN_4_FRENCH_CAMP =     1012, "Joan of Arc, The Rising: French Camp",                       ScenarioItem(Age2ScenarioData.AP_JOAN_4)
-    AP_JOAN_5_REFUGEE_1 =       1013, "Joan of Arc, The Siege of Paris: Refugee 1",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_2 =       1014, "Joan of Arc, The Siege of Paris: Refugee 2",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_3 =       1015, "Joan of Arc, The Siege of Paris: Refugee 3",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_4 =       1016, "Joan of Arc, The Siege of Paris: Refugee 4",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_5 =       1017, "Joan of Arc, The Siege of Paris: Refugee 5",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_6 =       1018, "Joan of Arc, The Siege of Paris: Refugee 6",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_7 =       1019, "Joan of Arc, The Siege of Paris: Refugee 7",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_8 =       1020, "Joan of Arc, The Siege of Paris: Refugee 8",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_9 =       1021, "Joan of Arc, The Siege of Paris: Refugee 9",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_5_REFUGEE_10 =      1022, "Joan of Arc, The Siege of Paris: Refugee 10",                ScenarioItem(Age2ScenarioData.AP_JOAN_5)
-    AP_JOAN_6_ARMY =            1023, "Joan of Arc, A Perfect Martyr: French Army",                 ScenarioItem(Age2ScenarioData.AP_JOAN_6)
+    AP_JOAN_1_TRANSPORT =       1007, "An Unlikely Messiah: Transport Ships",          ScenarioItem(Age2ScenarioData.AP_JOAN_1)
+    AP_JOAN_2_ORLEANS =         1008, "Orleans",                  ScenarioItem(Age2ScenarioData.AP_JOAN_2)
+    AP_JOAN_2_TRADE_CARTS =     1009, "Trade Carts",              ScenarioItem(Age2ScenarioData.AP_JOAN_2)
+    AP_JOAN_2_DOCK =            1010, "The Maid of Orleans: Dock",                     ScenarioItem(Age2ScenarioData.AP_JOAN_2)
+    AP_JOAN_3_TRANSPORT =       1011, "The Cleansing of the Loire: Transport Ships",   ScenarioItem(Age2ScenarioData.AP_JOAN_3)
+    AP_JOAN_4_FRENCH_CAMP =     1012, "French Camp",                       ScenarioItem(Age2ScenarioData.AP_JOAN_4)
+    AP_JOAN_5_REFUGEE_1 =       1013, "Refugee 1",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_2 =       1014, "Refugee 2",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_3 =       1015, "Refugee 3",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_4 =       1016, "Refugee 4",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_5 =       1017, "Refugee 5",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_6 =       1018, "Refugee 6",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_7 =       1019, "Refugee 7",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_8 =       1020, "Refugee 8",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_9 =       1021, "Refugee 9",                 ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_5_REFUGEE_10 =      1022, "Refugee 10",                ScenarioItem(Age2ScenarioData.AP_JOAN_5)
+    AP_JOAN_6_ARMY =            1023, "French Army",                 ScenarioItem(Age2ScenarioData.AP_JOAN_6)
 
     # Here to avoid updating existing items
     STARTING_VILLAGER_FOOD =    1024, "Starting Villager Food",                                     SeedResources({Resource.FOOD: 150})
 
     # Genghis Khan
-    AP_GENGHIS_2_TAYICHIUD_BASE = 1026, "Genghis Khan, A Life of Revenge: Tayichi'ud Base",     ScenarioItem(Age2ScenarioData.AP_GENGHIS_2)
-    AP_GENGHIS_3_TRANSPORT = 1028, "Genghis Khan, Into China: Transport Ship",               ScenarioItem(Age2ScenarioData.AP_GENGHIS_3)
-    AP_GENGHIS_4_KIPCHAK_CAMP = 1031, "Genghis Khan, The Horde Rides West: Kipchak Camp",    ScenarioItem(Age2ScenarioData.AP_GENGHIS_4)
+    AP_GENGHIS_2_TAYICHIUD_BASE = 1026, "Tayichi'ud Base",     ScenarioItem(Age2ScenarioData.AP_GENGHIS_2)
+    AP_GENGHIS_3_TRANSPORT = 1028, "Transport Ship",               ScenarioItem(Age2ScenarioData.AP_GENGHIS_3)
+    AP_GENGHIS_4_KIPCHAK_CAMP = 1031, "Kipchak Camp",    ScenarioItem(Age2ScenarioData.AP_GENGHIS_4)
 
     LUMBER_CAMP_WOOD =          1032, "Starting Lumber Camp Wood",                                  SeedResources({Resource.WOOD: 100})
     MULE_CART_RESOURCES =       1033, "Starting Mule Cart Resources",                               SeedResources({Resource.WOOD: 80, Resource.FOOD: 20})
@@ -818,31 +818,31 @@ class Age2ItemData(enum.IntEnum):
     #4000 - 4999 = Mercenaries
     
     #Troop Items
-    AP_ATTILA_1_MANGUDAI =                  4000, "Attila, The Scourge of God: Scythian Mangudai",      Mercenary(Age2ScenarioData.AP_ATTILA_1, [MercenaryUnit(Age2UnitData.MANGUDAI, 18)], icon_id=313, name_string_id=990001)
-    AP_ATTILA_1_ROMAN_VILLAGERS =           4001, "Attila, The Scourge of God: Roman Villagers",        Mercenary(Age2ScenarioData.AP_ATTILA_1, [MercenaryUnit(Age2UnitData.VILLAGER_MALE, 7), MercenaryUnit(Age2UnitData.VILLAGER_FEMALE, 5)], icon_id=314, name_string_id=990002)
-    AP_ATTILA_2_DYRRHACHIUMS_PRISONERS =    4002, "Attila, The Great Ride: Dyrrhachium's Prisoners",    Mercenary(Age2ScenarioData.AP_ATTILA_2, [MercenaryUnit(Age2UnitData.TARKAN, 5), MercenaryUnit(Age2UnitData.HUSSAR, 2)], icon_id=315, name_string_id=990003)
-    AP_ATTILA_2_SCYTHIAN_TROOP =            4003, "Attila, The Great Ride: Scythian Troops",            Mercenary(Age2ScenarioData.AP_ATTILA_2, [MercenaryUnit(Age2UnitData.MANGUDAI, 9), MercenaryUnit(Age2UnitData.CAPPED_RAM, 3), MercenaryUnit(Age2UnitData.ONAGER, 1)], icon_id=316, name_string_id=990004)
+    AP_ATTILA_1_MANGUDAI =                  4000, "Scythian Mangudai",      Mercenary(Age2ScenarioData.AP_ATTILA_1, [MercenaryUnit(Age2UnitData.MANGUDAI, 18)], icon_id=313, name_string_id=990001)
+    AP_ATTILA_1_ROMAN_VILLAGERS =           4001, "Roman Villagers",        Mercenary(Age2ScenarioData.AP_ATTILA_1, [MercenaryUnit(Age2UnitData.VILLAGER_MALE, 7), MercenaryUnit(Age2UnitData.VILLAGER_FEMALE, 5)], icon_id=314, name_string_id=990002)
+    AP_ATTILA_2_DYRRHACHIUMS_PRISONERS =    4002, "Dyrrhachium's Prisoners",    Mercenary(Age2ScenarioData.AP_ATTILA_2, [MercenaryUnit(Age2UnitData.TARKAN, 5), MercenaryUnit(Age2UnitData.HUSSAR, 2)], icon_id=315, name_string_id=990003)
+    AP_ATTILA_2_SCYTHIAN_TROOP =            4003, "Scythian Troops",            Mercenary(Age2ScenarioData.AP_ATTILA_2, [MercenaryUnit(Age2UnitData.MANGUDAI, 9), MercenaryUnit(Age2UnitData.CAPPED_RAM, 3), MercenaryUnit(Age2UnitData.ONAGER, 1)], icon_id=316, name_string_id=990004)
     
     # Joan of Arc
-    AP_JOAN_1_RAM =                     4004, "Joan of Arc, An Unlikely Messiah: Battering Ram Army",           Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.PIKEMAN, 6), MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 4), MercenaryUnit(Age2UnitData.CAPPED_RAM, 1)], icon_id=317, name_string_id=990005)
-    AP_JOAN_1_SWORDSMEN =               4005, "Joan of Arc, An Unlikely Messiah: Starting Swordsmen",           Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 4)], icon_id=318, name_string_id=990006)
-    AP_JOAN_1_CROSSBOWMEN =             4006, "Joan of Arc, An Unlikely Messiah: Starting Crossbowmen",         Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.CROSSBOWMAN, 6)], icon_id=319, name_string_id=990007)
-    AP_JOAN_1_RECRUITS =                4007, "Joan of Arc, An Unlikely Messiah: Recruits Across the River",    Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.CROSSBOWMAN, 6), MercenaryUnit(Age2UnitData.SCORPION, 2)], icon_id=320, name_string_id=990008)
-    AP_JOAN_5_LOYALISTS =               4008, "Joan of Arc, The Siege of Paris: Loyalist Troop",                Mercenary(Age2ScenarioData.AP_JOAN_5, [MercenaryUnit(Age2UnitData.KNIGHT, 2), MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 16), MercenaryUnit(Age2UnitData.HEAVY_SCORPION, 2), MercenaryUnit(Age2UnitData.THROWING_AXEMAN, 2)], icon_id=321, name_string_id=990009)
-    AP_JOAN_5_KINGS_REINFORCEMENTS =    4009, "Joan of Arc, The Siege of Paris: King's Reinforcements",         Mercenary(Age2ScenarioData.AP_JOAN_5, [MercenaryUnit(Age2UnitData.SCOUT_CAVALRY, 1), MercenaryUnit(Age2UnitData.MILITIA, 1)], icon_id=322, name_string_id=990010)
-    AP_JOAN_6_LONE_SWORDSMAN =          4010, "Joan of Arc, A Perfect Martyr: A Single Champion",               Mercenary(Age2ScenarioData.AP_JOAN_6, [MercenaryUnit(Age2UnitData.CHAMPION, 1)], icon_id=323, name_string_id=990011)
-    AP_JOAN_6_ARTILLERY =               4011, "Joan of Arc, A Perfect Martyr: French Artillery",                Mercenary(Age2ScenarioData.AP_JOAN_6, [MercenaryUnit(Age2UnitData.HAND_CANNONEER, 8), MercenaryUnit(Age2UnitData.BOMBARD_CANNON, 3), MercenaryUnit(Age2HeroData.JEAN_BUREAU, 1)], icon_id=324, name_string_id=990012)
+    AP_JOAN_1_RAM =                     4004, "Battering Ram Army",           Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.PIKEMAN, 6), MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 4), MercenaryUnit(Age2UnitData.CAPPED_RAM, 1)], icon_id=317, name_string_id=990005)
+    AP_JOAN_1_SWORDSMEN =               4005, "Starting Swordsmen",           Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 4)], icon_id=318, name_string_id=990006)
+    AP_JOAN_1_CROSSBOWMEN =             4006, "Starting Crossbowmen",         Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.CROSSBOWMAN, 6)], icon_id=319, name_string_id=990007)
+    AP_JOAN_1_RECRUITS =                4007, "Recruits Across the River",    Mercenary(Age2ScenarioData.AP_JOAN_1, [MercenaryUnit(Age2UnitData.CROSSBOWMAN, 6), MercenaryUnit(Age2UnitData.SCORPION, 2)], icon_id=320, name_string_id=990008)
+    AP_JOAN_5_LOYALISTS =               4008, "Loyalist Troop",                Mercenary(Age2ScenarioData.AP_JOAN_5, [MercenaryUnit(Age2UnitData.KNIGHT, 2), MercenaryUnit(Age2UnitData.MAN_AT_ARMS, 16), MercenaryUnit(Age2UnitData.HEAVY_SCORPION, 2), MercenaryUnit(Age2UnitData.THROWING_AXEMAN, 2)], icon_id=321, name_string_id=990009)
+    AP_JOAN_5_KINGS_REINFORCEMENTS =    4009, "King's Reinforcements",         Mercenary(Age2ScenarioData.AP_JOAN_5, [MercenaryUnit(Age2UnitData.SCOUT_CAVALRY, 1), MercenaryUnit(Age2UnitData.MILITIA, 1)], icon_id=322, name_string_id=990010)
+    AP_JOAN_6_LONE_SWORDSMAN =          4010, "A Single Champion",               Mercenary(Age2ScenarioData.AP_JOAN_6, [MercenaryUnit(Age2UnitData.CHAMPION, 1)], icon_id=323, name_string_id=990011)
+    AP_JOAN_6_ARTILLERY =               4011, "French Artillery",                Mercenary(Age2ScenarioData.AP_JOAN_6, [MercenaryUnit(Age2UnitData.HAND_CANNONEER, 8), MercenaryUnit(Age2UnitData.BOMBARD_CANNON, 3), MercenaryUnit(Age2HeroData.JEAN_BUREAU, 1)], icon_id=324, name_string_id=990012)
 
     # Genghis Khan
-    AP_GENGHIS_1_TAYICHIUD_TRIBE =      4012, "Genghis Khan, Crucible: Tayichi'ud Tribe",                    Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.LIGHT_CAVALRY, 5)], icon_id=325, name_string_id=990013)
-    AP_GENGHIS_1_UNGIRRAD_TRIBE =       4013, "Genghis Khan, Crucible: Ungirrad Tribe",                      Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.MANGUDAI, 3), MercenaryUnit(Age2UnitData.MONK, 1)], icon_id=326, name_string_id=990014)
-    AP_GENGHIS_1_NAIMAN_TRIBE =         4014, "Genghis Khan, Crucible: Naiman Tribe",                   Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAVALRY_ARCHER, 5)], icon_id=327, name_string_id=990015)
-    AP_GENGHIS_1_UIGHUR_TRIBE =         4015, "Genghis Khan, Crucible: Uighur Tribe",                    Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAMEL_RIDER, 5)], icon_id=328, name_string_id=990016)
-    AP_GENGHIS_3_ENGINEERS =            4016, "Genghis Khan, Into China: Chinese Engineers",                    Mercenary(Age2ScenarioData.AP_GENGHIS_3, [MercenaryUnit(Age2UnitData.VILLAGER_MALE, 1), MercenaryUnit(Age2UnitData.VILLAGER_FEMALE, 5), MercenaryUnit(Age2UnitData.BATTERING_RAM, 1), MercenaryUnit(Age2UnitData.ROCKET_CART, 1)], icon_id=329, name_string_id=990017)
-    AP_GENGHIS_3_BOMBARDS =             4017, "Genghis Khan, Into China: Bombard Cannons",                      Mercenary(Age2ScenarioData.AP_GENGHIS_3, [MercenaryUnit(Age2UnitData.BOMBARD_CANNON, 6)], icon_id=330, name_string_id=990018)
-    AP_GENGHIS_5_HERMITS =              4018, "Genghis Khan, The Promise: Hermit Monks",                        Mercenary(Age2ScenarioData.AP_GENGHIS_5, [MercenaryUnit(Age2UnitData.MONK, 1), MercenaryUnit(Age2UnitData.ELITE_LEITIS, 10)], icon_id=331, name_string_id=990019)
-    AP_GENGHIS_6_SUBOTAIS_ARMY =        4019, "Genghis Khan, Pax Mongolica: Subotai's Army",                     Mercenary(Age2ScenarioData.AP_GENGHIS_6, [MercenaryUnit(Age2HeroData.SUBOTAI, 1), MercenaryUnit(Age2HeroData.HUNTING_WOLF, 2), MercenaryUnit(Age2HeroData.KHAN, 5), MercenaryUnit(Age2HeroData.SABOTEUR, 5)], icon_id=332, name_string_id=990020)
-    AP_GENGHIS_1_KEREYID_TRIBE =        4020, "Genghis Khan, Crucible: Kereyid Tribe",                       Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAVALRY_ARCHER, 8), MercenaryUnit(Age2UnitData.MONK, 2)], icon_id=333, name_string_id=990021)
+    AP_GENGHIS_1_TAYICHIUD_TRIBE =      4012, "Tayichi'ud Tribe",                    Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.LIGHT_CAVALRY, 5)], icon_id=325, name_string_id=990013)
+    AP_GENGHIS_1_UNGIRRAD_TRIBE =       4013, "Ungirrad Tribe",                      Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.MANGUDAI, 3), MercenaryUnit(Age2UnitData.MONK, 1)], icon_id=326, name_string_id=990014)
+    AP_GENGHIS_1_NAIMAN_TRIBE =         4014, "Naiman Tribe",                   Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAVALRY_ARCHER, 5)], icon_id=327, name_string_id=990015)
+    AP_GENGHIS_1_UIGHUR_TRIBE =         4015, "Uighur Tribe",                    Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAMEL_RIDER, 5)], icon_id=328, name_string_id=990016)
+    AP_GENGHIS_3_ENGINEERS =            4016, "Chinese Engineers",                    Mercenary(Age2ScenarioData.AP_GENGHIS_3, [MercenaryUnit(Age2UnitData.VILLAGER_MALE, 1), MercenaryUnit(Age2UnitData.VILLAGER_FEMALE, 5), MercenaryUnit(Age2UnitData.BATTERING_RAM, 1), MercenaryUnit(Age2UnitData.ROCKET_CART, 1)], icon_id=329, name_string_id=990017)
+    AP_GENGHIS_3_BOMBARDS =             4017, "Bombard Cannons",                      Mercenary(Age2ScenarioData.AP_GENGHIS_3, [MercenaryUnit(Age2UnitData.BOMBARD_CANNON, 6)], icon_id=330, name_string_id=990018)
+    AP_GENGHIS_5_HERMITS =              4018, "Hermit Monks",                        Mercenary(Age2ScenarioData.AP_GENGHIS_5, [MercenaryUnit(Age2UnitData.MONK, 1), MercenaryUnit(Age2UnitData.ELITE_LEITIS, 10)], icon_id=331, name_string_id=990019)
+    AP_GENGHIS_6_SUBOTAIS_ARMY =        4019, "Subotai's Army",                     Mercenary(Age2ScenarioData.AP_GENGHIS_6, [MercenaryUnit(Age2HeroData.SUBOTAI, 1), MercenaryUnit(Age2HeroData.HUNTING_WOLF, 2), MercenaryUnit(Age2HeroData.KHAN, 5), MercenaryUnit(Age2HeroData.SABOTEUR, 5)], icon_id=332, name_string_id=990020)
+    AP_GENGHIS_1_KEREYID_TRIBE =        4020, "Kereyid Tribe",                       Mercenary(Age2ScenarioData.AP_GENGHIS_1, [MercenaryUnit(Age2UnitData.CAVALRY_ARCHER, 8), MercenaryUnit(Age2UnitData.MONK, 2)], icon_id=333, name_string_id=990021)
 
     #5000 - 5099 = Traps
     TRAP_WOLOLO =                       5000, "Wololo Trap",                                  Trap()
@@ -858,9 +858,8 @@ class Age2ItemData(enum.IntEnum):
     #-2 = Skip: what the game is sent in place of an entry it must not apply, a one-shot already
     #spent or an id this world does not know. Never registered, so it is in no pool or datapackage.
     SKIP =                              -2, "Skip",                                         Skip()
-    
 
-        
+
 NAME_TO_ITEM: dict[str, Age2ItemData] = {}
 ID_TO_ITEM: dict[int, Age2ItemData] = {}
 CATEGORY_TO_ITEMS: dict[type, list[Age2ItemData]] = {}

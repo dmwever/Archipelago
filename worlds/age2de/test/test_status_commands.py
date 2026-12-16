@@ -222,33 +222,40 @@ class TestMercenaryQueueTags(unittest.TestCase):
         self.handler.try_sync_mercenaries(self.unlock_order)
         lines = self.printed_lines()
         for seat, mercenary in enumerate(self.unlock_order[:SEAT_COUNT], start=1):
-            self.assertIn(f"{'In-Pavilion':<12}{mercenary.item_name} (seat {seat})", lines)
+            self.assertIn(f"{'In-Pavilion':<12}{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name} (seat {seat})", lines)
 
     def test_queued_mercenaries_show_their_place_in_unlock_order(self) -> None:
         self.handler.try_sync_mercenaries(self.unlock_order)
         lines = self.printed_lines()
         for place, mercenary in enumerate(self.unlock_order[SEAT_COUNT:], start=1):
-            self.assertIn(f"{'Unlocked':<12}{mercenary.item_name} (#{place} in queue)", lines)
+            self.assertIn(f"{'Unlocked':<12}{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name} (#{place} in queue)", lines)
 
     def test_spending_a_seated_one_moves_the_queue_up(self) -> None:
         self.handler.try_sync_mercenaries(self.unlock_order)
         self.handler.use_mercenary(self.unlock_order[0])
         self.handler.try_sync_mercenaries(self.unlock_order, spent=[self.unlock_order[0]])
         lines = self.printed_lines()
-        self.assertIn(f"{'Used':<12}{self.unlock_order[0].item_name}", lines)
+        self.assertIn(f"{'Used':<12}{self.unlock_order[0].type.vanilla_scenario.scenario_name}: {self.unlock_order[0].item_name}", lines)
         self.assertIn(
-            f"{'In-Pavilion':<12}{self.unlock_order[SEAT_COUNT].item_name} (seat 1)",
+            f"{'In-Pavilion':<12}{self.unlock_order[SEAT_COUNT].type.vanilla_scenario.scenario_name}: {self.unlock_order[SEAT_COUNT].item_name} (seat 1)",
             lines,
         )
         self.assertIn(
-            f"{'Unlocked':<12}{self.unlock_order[SEAT_COUNT + 1].item_name} (#1 in queue)",
+            f"{'Unlocked':<12}{self.unlock_order[SEAT_COUNT + 1].type.vanilla_scenario.scenario_name}: {self.unlock_order[SEAT_COUNT + 1].item_name} (#1 in queue)",
             lines,
         )
+
+    def test_a_mercenary_is_listed_with_its_scenario(self) -> None:
+        mangudai = Age2ItemData.AP_ATTILA_1_MANGUDAI
+        self.assertEqual("Scythian Mangudai", mangudai.item_name)
+        self.handler.try_sync_mercenaries([mangudai])
+        self.assertIn(f"{'In-Pavilion':<12}The Scourge of God: Scythian Mangudai (seat 1)",
+                      self.printed_lines())
 
     def test_missing_mercenaries_carry_no_tag(self) -> None:
         lines = self.printed_lines()
         self.assertEqual(
-            [f"{'Missing':<12}{mercenary.item_name}" for mercenary in self.storage.mercenaries],
+            [f"{'Missing':<12}{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name}" for mercenary in self.storage.mercenaries],
             lines,
         )
 
@@ -264,14 +271,14 @@ class TestMercenaryQueueTags(unittest.TestCase):
             if mercenary not in self.unlock_order
         ]
         expected = (
-            [f"{'Used':<12}{spent.item_name}"]
-            + [f"{'Missing':<12}{mercenary.item_name}" for mercenary in missing]
+            [f"{'Used':<12}{spent.type.vanilla_scenario.scenario_name}: {spent.item_name}"]
+            + [f"{'Missing':<12}{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name}" for mercenary in missing]
             + [
-                f"{'Unlocked':<12}{queued[place - 1].item_name} (#{place} in queue)"
+                f"{'Unlocked':<12}{queued[place - 1].type.vanilla_scenario.scenario_name}: {queued[place - 1].item_name} (#{place} in queue)"
                 for place in range(len(queued), 0, -1)
             ]
             + [
-                f"{'In-Pavilion':<12}{seated[seat - 1].item_name} (seat {seat})"
+                f"{'In-Pavilion':<12}{seated[seat - 1].type.vanilla_scenario.scenario_name}: {seated[seat - 1].item_name} (seat {seat})"
                 for seat in range(SEAT_COUNT, 0, -1)
             ]
         )

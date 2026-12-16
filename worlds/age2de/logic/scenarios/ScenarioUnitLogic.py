@@ -9,7 +9,6 @@ from ...Options import MonksCanCounter, SiegeCanCounter
 from ...items.Items import Resource
 
 from ...locations.Ages import Age2AgeData
-from ...locations.Buildings import Age2BuildingData
 from ...locations.EscortUnits import Age2EscortUnitData
 from ...locations.Heroes import Age2HeroData
 from ...locations.UnitLines import Age2UnitLineData
@@ -225,7 +224,7 @@ class ScenarioUnitLogic:
         if self.world.pool.units.trigger_grants(data, target):
             rules.append(self.scenario.obtains_unit(target))
         if self.world.pool.units.town_center_grants(data, target):
-            rules.append(self.scenario.buildings.can_build(Age2BuildingData.TOWN_CENTER))
+            rules.append(self.scenario.builds_first_tc())
         if not rules:
             return False_()
         return Or(*rules) & self.survives_caveman(target)
