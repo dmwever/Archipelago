@@ -30,10 +30,10 @@ class Age2ScenarioLocationData(enum.IntEnum):
         self.vanilla_item = vanilla_item
     
     def global_name(self) -> str:
-        return f"{self.scenario.scenario_name}: {self.location_name}" 
+        return self.location_name
     
     #Attila specific locations
-    ATT1_VICTORY =                      10100, "Victory",                               Age2ScenarioData.AP_ATTILA_1, Age2LocationType.VICTORY
+    ATT1_VICTORY =                      10100, "The Scourge of God: Victory",                               Age2ScenarioData.AP_ATTILA_1, Age2LocationType.VICTORY
     ATT1_UNITE_THE_HUNS =               10101, "Unite the Huns Under Attila",           Age2ScenarioData.AP_ATTILA_1, Age2LocationType.OBJECTIVE
     ATT1_FREE_VILLAGERS =               10102, "Free the Villagers From Rome",          Age2ScenarioData.AP_ATTILA_1, Age2LocationType.SIDE_QUEST
     ATT1_RESOLVE_SCOUT_ANY =            10103, "Free or Kill the Scythian Scout",       Age2ScenarioData.AP_ATTILA_1, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'ResolveScoutAny'
@@ -51,7 +51,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     ATT1_GIVE_HORSES =                  10115, "Give Scythia 10 Horses",                Age2ScenarioData.AP_ATTILA_1, Age2LocationType.SIDE_QUEST
     ATT1_DEFEAT_FIRST_PLAYER =          10116, "Defeat One Player",                     Age2ScenarioData.AP_ATTILA_1, Age2LocationType.OBJECTIVE
     
-    ATT2_VICTORY =          10200, "Victory",                            Age2ScenarioData.AP_ATTILA_2, Age2LocationType.VICTORY
+    ATT2_VICTORY =          10200, "The Great Ride: Victory",                            Age2ScenarioData.AP_ATTILA_2, Age2LocationType.VICTORY
     ATT2_RED_TC =           10201, "Destroy the Red Town Center",        Age2ScenarioData.AP_ATTILA_2, Age2LocationType.SIDE_QUEST
     ATT2_GREEN_LUMBER =     10202, "Destroy the Green Lumber Camp",      Age2ScenarioData.AP_ATTILA_2, Age2LocationType.SIDE_QUEST
     ATT2_PURPLE_VILS =      10203, "Destroy the Purple Houses",          Age2ScenarioData.AP_ATTILA_2, Age2LocationType.SIDE_QUEST
@@ -61,7 +61,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     ATT2_BUILD_TC =         10207, "Build a Town Center",                Age2ScenarioData.AP_ATTILA_2, Age2LocationType.OBJECTIVE
     ATT2_BEAT_THE_ROMANS =  10208, "Beat the Romans",                    Age2ScenarioData.AP_ATTILA_2, Age2LocationType.OBJECTIVE
     
-    ATT3_VICTORY =              10300, "Victory",                           Age2ScenarioData.AP_ATTILA_3, Age2LocationType.VICTORY
+    ATT3_VICTORY =              10300, "The Walls of Constantinople: Victory",                           Age2ScenarioData.AP_ATTILA_3, Age2LocationType.VICTORY
     ATT3_GREEN_DOCK_NORTH =     10301, "Destroy Green's Northern Dock",    Age2ScenarioData.AP_ATTILA_3, Age2LocationType.OBJECTIVE_SCENARIO_COLLECTION
     ATT3_GREEN_DOCK_SOUTH =     10302, "Destroy Green's Southern Dock",    Age2ScenarioData.AP_ATTILA_3, Age2LocationType.OBJECTIVE_SCENARIO_COLLECTION
     ATT3_FIND_GOLD =            10303, "Find Gold",                         Age2ScenarioData.AP_ATTILA_3, Age2LocationType.OBJECTIVE_SCENARIO_COLLECTION
@@ -78,7 +78,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     ATT3_DESTROY_WONDER =       10314, "Destroy Wonder",                    Age2ScenarioData.AP_ATTILA_3, Age2LocationType.OBJECTIVE_SCENARIO_COLLECTION
     ATT3_BLUE_MONASTERY =       10315, "Destroy Blue's Monastery",          Age2ScenarioData.AP_ATTILA_3, Age2LocationType.OBJECTIVE_SCENARIO_COLLECTION
     
-    ATT4_VICTORY =                      10400, "Victory",                       Age2ScenarioData.AP_ATTILA_4, Age2LocationType.VICTORY
+    ATT4_VICTORY =                      10400, "A Barbarian Betrothal: Victory",                       Age2ScenarioData.AP_ATTILA_4, Age2LocationType.VICTORY
     ATT4_DEFEAT_BURGUNDY_ALL =          10401, "Defeat Burgundy",               Age2ScenarioData.AP_ATTILA_4, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'DefeatBurgundyAll'
     ATT4_DEFEAT_METZ =                  10402, "Defeat Metz",                   Age2ScenarioData.AP_ATTILA_4, Age2LocationType.OBJECTIVE
     ATT4_DEFEAT_ORLEANS =               10403, "Defeat Orleans",                Age2ScenarioData.AP_ATTILA_4, Age2LocationType.OBJECTIVE
@@ -87,12 +87,12 @@ class Age2ScenarioLocationData(enum.IntEnum):
     ATT4_CASTLE_BURGUNDY_ALL =          10406, "Build a Castle for Burgundy",   Age2ScenarioData.AP_ATTILA_4, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'CastleBurgundyAll'
     ATT4_DEFEAT_OR_ALLY_BURGUNDY_ANY =  10407, "Defeat or Ally Burgundy",       Age2ScenarioData.AP_ATTILA_4, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'DefeatOrAllyBurgundyAny'
     
-    ATT5_VICTORY =          10500, "Victory",                  Age2ScenarioData.AP_ATTILA_5, Age2LocationType.VICTORY
+    ATT5_VICTORY =          10500, "The Catalunian Fields: Victory",                  Age2ScenarioData.AP_ATTILA_5, Age2LocationType.VICTORY
     ATT5_DEFEAT_ROMANS =    10501, "Defeat the Romans",        Age2ScenarioData.AP_ATTILA_5, Age2LocationType.OBJECTIVE
     ATT5_DEFEAT_VISIGOTHS = 10502, "Defeat the Visigoths",     Age2ScenarioData.AP_ATTILA_5, Age2LocationType.OBJECTIVE
     ATT5_DEFEAT_ALANS =     10503, "Defeat the Alans",         Age2ScenarioData.AP_ATTILA_5, Age2LocationType.OBJECTIVE
     
-    ATT6_VICTORY =                  10600, "Victory",                                   Age2ScenarioData.AP_ATTILA_6, Age2LocationType.VICTORY
+    ATT6_VICTORY =                  10600, "The Fall of Rome: Victory",                                   Age2ScenarioData.AP_ATTILA_6, Age2LocationType.VICTORY
     ATT6_DEFEAT_PATAVIUM =          10601, "Defeat Patavium",                           Age2ScenarioData.AP_ATTILA_6, Age2LocationType.OBJECTIVE
     ATT6_DEFEAT_MEDIOLANUM =        10602, "Defeat Mediolanum",                         Age2ScenarioData.AP_ATTILA_6, Age2LocationType.OBJECTIVE
     ATT6_DEFEAT_AQUILEIA =          10603, "Defeat Aquileia",                           Age2ScenarioData.AP_ATTILA_6, Age2LocationType.OBJECTIVE
@@ -105,7 +105,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     ATT6_DESTROY_ORANGE_WONDER =    10610, "Prevent or Destroy Orange's Wonder",        Age2ScenarioData.AP_ATTILA_6, Age2LocationType.OBJECTIVE
     ATT6_DESTROY_PURPLE_WONDER_2 =  10611, "Prevent or Destroy Purple's Second Wonder", Age2ScenarioData.AP_ATTILA_6, Age2LocationType.OBJECTIVE
     
-    JOAN1_VICTORY =                 20100, "Victory",                                   Age2ScenarioData.AP_JOAN_1, Age2LocationType.VICTORY
+    JOAN1_VICTORY =                 20100, "An Unlikely Messiah: Victory",                                   Age2ScenarioData.AP_JOAN_1, Age2LocationType.VICTORY
     JOAN1_SWORDSMEN =               20101, "Get Swordsmen to Join",                     Age2ScenarioData.AP_JOAN_1, Age2LocationType.SIDE_QUEST
     JOAN1_CROSSBOWS =               20102, "Get Crossbows to Join",                     Age2ScenarioData.AP_JOAN_1, Age2LocationType.SIDE_QUEST
     JOAN1_VENISON =                 20103, "Find Bertrand Some Venison",                Age2ScenarioData.AP_JOAN_1, Age2LocationType.SIDE_QUEST
@@ -118,7 +118,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     JOAN1_RIVER_BURGUNDIANS =       20110, "Defeat the Burgundians Across the River",   Age2ScenarioData.AP_JOAN_1, Age2LocationType.SIDE_QUEST
     JOAN1_BREAK_INTO_BURGUNDY =     20111, "Break through the Burgundian Town",         Age2ScenarioData.AP_JOAN_1, Age2LocationType.OBJECTIVE
 
-    JOAN2_VICTORY =                 20200, "Victory",                                   Age2ScenarioData.AP_JOAN_2, Age2LocationType.VICTORY
+    JOAN2_VICTORY =                 20200, "The Maid of Orleans: Victory",                                   Age2ScenarioData.AP_JOAN_2, Age2LocationType.VICTORY
     JOAN2_REACH_BLOIS =             20201, "Reach Blois",                               Age2ScenarioData.AP_JOAN_2, Age2LocationType.OBJECTIVE
     JOAN2_FIND_DOCK =               20202, "Find Dock for Crossing",                    Age2ScenarioData.AP_JOAN_2, Age2LocationType.SIDE_QUEST
     JOAN2_DEFEAT_BURGUNDY_BLOIS =   20203, "Defeat Burgundians at Blois",               Age2ScenarioData.AP_JOAN_2, Age2LocationType.SIDE_QUEST
@@ -131,7 +131,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     JOAN2_SOUTHEAST_CASTLE =        20210, "Destroy Southeast English Castle",          Age2ScenarioData.AP_JOAN_2, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'SoutheastCastle'
     JOAN2_SOUTHWEST_CASTLE =        20211, "Destroy Southwest English Castle",          Age2ScenarioData.AP_JOAN_2, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'SouthwestCastle'
     
-    JOAN3_VICTORY =                 20300, "Victory",                                   Age2ScenarioData.AP_JOAN_3, Age2LocationType.VICTORY
+    JOAN3_VICTORY =                 20300, "The Cleansing of the Loire: Victory",                                   Age2ScenarioData.AP_JOAN_3, Age2LocationType.VICTORY
     JOAN3_FIND_SHIPS =              20301, "Find Ships for Crossing",                   Age2ScenarioData.AP_JOAN_3, Age2LocationType.SIDE_QUEST
     JOAN3_SLAY_FASTOLF =            20302, "Slay Fastoff",                              Age2ScenarioData.AP_JOAN_3, Age2LocationType.SIDE_QUEST
     JOAN3_DESTROY_ONE_CASTLE =      20303, "Destroy One Castle",                        Age2ScenarioData.AP_JOAN_3, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'DestroyOneCastle'
@@ -141,14 +141,14 @@ class Age2ScenarioLocationData(enum.IntEnum):
     JOAN3_DESTROY_RIGHT_CASTLE =    20307, "Destroy Rightmost Castle",                  Age2ScenarioData.AP_JOAN_3, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'DestroyRightCastle'
     JOAN3_DESTROY_REAR_CASTLE =     20308, "Destroy Rear Castle",                       Age2ScenarioData.AP_JOAN_3, Age2LocationType.OBJECTIVE_BRANCHING_ALL, 'DestroyRearCastle'
 
-    JOAN4_VICTORY =                 20400, "Victory",                                   Age2ScenarioData.AP_JOAN_4, Age2LocationType.VICTORY
+    JOAN4_VICTORY =                 20400, "The Rising: Victory",                                   Age2ScenarioData.AP_JOAN_4, Age2LocationType.VICTORY
     JOAN4_DEFEAT_ENGLISH_GUARDS =   20401, "Defeat the English Guards",                 Age2ScenarioData.AP_JOAN_4, Age2LocationType.SIDE_QUEST
     JOAN4_REACH_BASE =              20402, "Locate the French Camp",                    Age2ScenarioData.AP_JOAN_4, Age2LocationType.OBJECTIVE
     JOAN4_DESTROY_TROYES_TC =       20403, "Destroy Troyes' Town Center",               Age2ScenarioData.AP_JOAN_4, Age2LocationType.OBJECTIVE
     JOAN4_DESTROY_CHALONS_TC =      20404, "Destroy Chalons' Town Center",              Age2ScenarioData.AP_JOAN_4, Age2LocationType.OBJECTIVE
     JOAN4_DESTROY_RHEIMS_TC =       20405, "Destroy Rheims' Town Center",               Age2ScenarioData.AP_JOAN_4, Age2LocationType.OBJECTIVE
     
-    JOAN5_VICTORY =                 20500, "Victory",                                   Age2ScenarioData.AP_JOAN_5, Age2LocationType.VICTORY
+    JOAN5_VICTORY =                 20500, "The Siege of Paris: Victory",                                   Age2ScenarioData.AP_JOAN_5, Age2LocationType.VICTORY
     JOAN5_REFUGEE_1 =               20501, "Rescue Refugee 1",                          Age2ScenarioData.AP_JOAN_5, Age2LocationType.OBJECTIVE
     JOAN5_REFUGEE_2 =               20502, "Rescue Refugee 2",                          Age2ScenarioData.AP_JOAN_5, Age2LocationType.OBJECTIVE
     JOAN5_REFUGEE_3 =               20503, "Rescue Refugee 3",                          Age2ScenarioData.AP_JOAN_5, Age2LocationType.OBJECTIVE
@@ -164,13 +164,13 @@ class Age2ScenarioLocationData(enum.IntEnum):
     JOAN5_ESCORT_JOAN =             20513, "Escort Joan to Compiègne",                  Age2ScenarioData.AP_JOAN_5, Age2LocationType.OBJECTIVE
     JOAN5_ESCORT_REFUGEES =         20514, "Escort 6 Refugees to Compiègne",            Age2ScenarioData.AP_JOAN_5, Age2LocationType.OBJECTIVE
     
-    JOAN6_VICTORY =                 20600, "Victory",                                   Age2ScenarioData.AP_JOAN_6, Age2LocationType.VICTORY
+    JOAN6_VICTORY =                 20600, "A Perfect Martyr: Victory",                                   Age2ScenarioData.AP_JOAN_6, Age2LocationType.VICTORY
     JOAN6_LA_HIRE =                 20601, "Meet with the Longswordsman",               Age2ScenarioData.AP_JOAN_6, Age2LocationType.OBJECTIVE
     JOAN6_FRENCH_ARMY =             20602, "Locate the French Army",                    Age2ScenarioData.AP_JOAN_6, Age2LocationType.OBJECTIVE
     JOAN6_FRENCH_ARTILLERY =        20603, "Locate the French Artillery",               Age2ScenarioData.AP_JOAN_6, Age2LocationType.OBJECTIVE
     JOAN6_BURGUNDIAN_TOWN =         20604, "Capture the Burgundian Town",               Age2ScenarioData.AP_JOAN_6, Age2LocationType.SIDE_QUEST
 
-    GEN1_VICTORY =                  30100, "Victory",                                   Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.VICTORY
+    GEN1_VICTORY =                  30100, "Crucible: Victory",                                   Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.VICTORY
     GEN1_RECRUIT_ONE_TRIBE =        30101, "Recruit One Tribe",                         Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'RecruitOneTribe'
     GEN1_RECRUIT_TWO_TRIBES =       30102, "Recruit Two Tribes",                        Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'RecruitTwoTribes'
     GEN1_RECRUIT_THREE_TRIBES =     30103, "Recruit Three Tribes",                      Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.OBJECTIVE_BRANCHING_ANY, 'RecruitThreeTribes'
@@ -194,11 +194,11 @@ class Age2ScenarioLocationData(enum.IntEnum):
     GEN1_FLOCK_SOUTHEAST =          30121, "Find the Southeast Flock",                  Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.SIDE_QUEST
     GEN1_FLOCK_BY_PURPLE =          30122, "Find the Flock by Purple",                  Age2ScenarioData.AP_GENGHIS_1, Age2LocationType.SIDE_QUEST
     
-    GEN2_VICTORY =                  30200, "Victory",                                   Age2ScenarioData.AP_GENGHIS_2, Age2LocationType.VICTORY
+    GEN2_VICTORY =                  30200, "A Life of Revenge: Victory",                                   Age2ScenarioData.AP_GENGHIS_2, Age2LocationType.VICTORY
     GEN2_KUSHLUK_FLEES =            30201, "Make Kushluk Flee",                         Age2ScenarioData.AP_GENGHIS_2, Age2LocationType.OBJECTIVE
     GEN2_TAYICHIUD_VILLAGE =        30202, "Take the Tayichi'ud Village",               Age2ScenarioData.AP_GENGHIS_2, Age2LocationType.SIDE_QUEST
     
-    GEN3_VICTORY =                  30300, "Victory",                                   Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.VICTORY
+    GEN3_VICTORY =                  30300, "Into China: Victory",                                   Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.VICTORY
     GEN3_DEFEAT_TANGUTS =           30301, "Defeat the Tanguts",                        Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.OBJECTIVE
     GEN3_DEFEAT_XI_XIA =            30302, "Defeat the Xi Xia",                         Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.OBJECTIVE
     GEN3_DEFEAT_JIN =               30303, "Defeat the Jin",                            Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.OBJECTIVE
@@ -207,13 +207,13 @@ class Age2ScenarioLocationData(enum.IntEnum):
     GEN3_FIND_BOMBARDS =            30306, "Find the Bombard Cannons",                  Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.SIDE_QUEST
     GEN3_FIND_TRANSPORT =           30307, "Find the Transport Ship",                   Age2ScenarioData.AP_GENGHIS_3, Age2LocationType.SIDE_QUEST
     
-    GEN4_VICTORY =                  30400, "Victory",                                   Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.VICTORY
+    GEN4_VICTORY =                  30400, "The Horde Rides West: Victory",                                   Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.VICTORY
     GEN4_DEFEAT_RUSSIANS =          30401, "Defeat the Russians",                       Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.OBJECTIVE
     GEN4_DEFEAT_KHWARAZM =          30402, "Defeat the Khwarazm",                       Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.OBJECTIVE
     GEN4_KIPCHAKS_SURRENDER =       30403, "Make the Kipchaks Surrender",               Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.OBJECTIVE
     GEN4_ASSASSINATE_SHAH =         30404, "Assassinate the Shah",                      Age2ScenarioData.AP_GENGHIS_4, Age2LocationType.OBJECTIVE
     
-    GEN5_VICTORY =                  30500, "Victory",                                   Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.VICTORY
+    GEN5_VICTORY =                  30500, "The Promise: Victory",                                   Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.VICTORY
     GEN5_GERMAN_FLAG =              30501, "Capture the German Flag",                   Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.OBJECTIVE
     GEN5_POLISH_FLAG =              30502, "Capture the Polish Flag",                   Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.OBJECTIVE
     GEN5_BOHEMIAN_FLAG =            30503, "Capture the Bohemian Flag",                 Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.OBJECTIVE
@@ -222,7 +222,7 @@ class Age2ScenarioLocationData(enum.IntEnum):
     GEN5_BUILD_THREE_CASTLES =      30506, "Build Three Castles",                       Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.OBJECTIVE
     GEN5_RESCUE_HERMIT =            30507, "Rescue the Hermit",                         Age2ScenarioData.AP_GENGHIS_5, Age2LocationType.SIDE_QUEST
     
-    GEN6_VICTORY =                  30600, "Victory",                                   Age2ScenarioData.AP_GENGHIS_6, Age2LocationType.VICTORY
+    GEN6_VICTORY =                  30600, "Pax Mongolica: Victory",                                   Age2ScenarioData.AP_GENGHIS_6, Age2LocationType.VICTORY
     GEN6_SUBOTAI_ARRIVES =          30601, "Subotai Arrives",                           Age2ScenarioData.AP_GENGHIS_6, Age2LocationType.OBJECTIVE
 
 location_from_id = {_location.id: _location for _location in Age2ScenarioLocationData}

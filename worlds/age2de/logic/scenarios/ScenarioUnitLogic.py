@@ -71,7 +71,7 @@ class ScenarioUnitLogic:
             if (tech is None or not self.scenario.civilization.researches(tech)
                     or tech in self.scenario.scenario.excluded_techs):
                 continue  # none, not this civilisation's, or forbidden - it never fires
-            if self.scenario.techs.researched_at_start(tech):
+            if self.world.pool.techs.researched_at_start(self.scenario.scenario, tech):
                 return True   # strictly below the opening age, and not withheld
         return False
 
@@ -80,7 +80,7 @@ class ScenarioUnitLogic:
         if tech is None or not self.world.pool.techs.includes(tech):
             return True_()
         item = Has(tech.item.item_name)
-        if self.scenario.techs.researched_at_start(tech):
+        if self.world.pool.techs.researched_at_start(self.scenario.scenario, tech):
             return True_()   # the scenario researched it for itself, so the tier is upgraded
         if tech.age < self.scenario.scenario.vanilla_age:
             return item
@@ -223,6 +223,8 @@ class ScenarioUnitLogic:
             rules.append(True_())   # it is standing there when the scenario opens
         if self.world.pool.units.trigger_grants(data, target):
             rules.append(self.scenario.obtains_unit(target))
+        if self.world.pool.units.town_center_grants(data, target):
+            rules.append(self.scenario.builds_first_tc())
         if not rules:
             return False_()
         return Or(*rules) & self.survives_caveman(target)
@@ -230,7 +232,7 @@ class ScenarioUnitLogic:
     def survives_caveman(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
         if not isinstance(target, Age2UnitData):
             return True_()
-        if target in self.scenario.scenario.caveman_exempt_units:
+        if target in self.scenario.scenario.caveman_exempt_units or target.line in VILLAGER_LINES:
             return True_()
         return self.logic.units.survives_caveman(target)
 
@@ -240,15 +242,21 @@ class ScenarioUnitLogic:
         return self.scenario.job_available(job) & self.job_requirement(job)
 
     def job_requirement(self, job: Age2VillagerJobData) -> Rule:
+        gender = (self.scenario.has_female_vils()
+                     if job.line is Age2UnitLineData.VILLAGER_FEMALE_LINE
+                     else self.scenario.has_male_vils())
         if job.job_name == "Builder":
-            return self.scenario.buildings.can_build_anything()
+            return self.scenario.buildings.can_build_anything() & gender
         if job.building is not None:
-            return self.scenario.buildings.can_build_structurally(job.building)
+            return (
+                self.scenario.starting_state.job_site_provided[job]
+                | self.scenario.buildings.can_build_structurally(job.building)
+            ) & gender
         if not scenario_has_job_resource(self.scenario.scenario, job):
             return False_()   # nothing on this map for the job to work
         if job.job_name == "Repairer":
-            return self.scenario.has_vils() & self.has_something_to_mend()
-        return self.scenario.has_vils()
+            return gender & self.has_something_to_mend()
+        return gender
 
     def has_something_to_mend(self) -> Rule:
         return (self.scenario.starts_with_any_building()

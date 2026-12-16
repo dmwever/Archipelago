@@ -13,6 +13,8 @@ from ..locations.Units import Age2UnitData
 from .bases import Age2RuleTestBase
 
 
+CHEMISTRY_UNITS = (Age2UnitData.CANNON_GALLEON, Age2UnitData.HAND_CANNONEER,
+                   Age2UnitData.BOMBARD_CANNON)
 MILL_CHAIN = (Age2TechData.CROP_ROTATION, Age2TechData.HEAVY_PLOW, Age2TechData.HORSE_COLLAR)
 
 
@@ -113,13 +115,34 @@ class TestUpgradesWaitOnTheirItem(Age2RuleTestBase):
                 checked += 1
         self.assertTrue(checked, "no auto-researched upgrade found to test")
 
+    def test_a_chemistry_unit_is_out_of_logic_until_the_chemistry_item_is_held(self):
+        world = self.build(techsanity=Techsanity.option_generic, unitsanity=Unitsanity.option_all)
+        self.assertTrue(world.pool.techs.includes(Age2TechData.CHEMISTRY))
+        held = self.state_without()
+        starved = self.state_without(Age2TechData.CHEMISTRY.item.item_name)
+        for unit in CHEMISTRY_UNITS:
+            trained = 0
+            for scenario in world.rules.logic.scenarios:
+                rule = scenario.units.can_train(unit).resolve(world)
+                if rule.always_false:
+                    continue
+                with self.subTest(unit=unit.name, scenario=scenario.scenario.name):
+                    self.assertTrue(rule(held))
+                    self.assertFalse(rule(starved))
+                trained += 1
+            self.assertTrue(trained, f"no scenario trains {unit.name}")
+
+    def test_without_chemistry_in_the_pool_a_chemistry_unit_asks_for_nothing_more(self):
+        world = self.build(techsanity=Techsanity.option_units, unitsanity=Unitsanity.option_all)
+        self.assertFalse(world.pool.techs.includes(Age2TechData.CHEMISTRY))
+        for unit in CHEMISTRY_UNITS:
+            for scenario in world.rules.logic.scenarios:
+                with self.subTest(unit=unit.name, scenario=scenario.scenario.name):
+                    rule = scenario.units.has_upgrade_tech(unit).resolve(world)
+                    self.assertTrue(rule.always_true)
+
 
 class TestTechnologyClassification(Age2RuleTestBase):
-    """A technology item is progression only where a rule leans on it. Since a technology is
-    always researchable and its item only applies the effect, the one rule that names a technology
-    item is the unit upgrade path - so progression means upgrade, and nothing else. The flag is
-    declared on Tech rather than derived, because classification is fixed in create_items while
-    the rules are not built until set_rules, so this is what keeps the two honest."""
 
     UNITSANITY = (Unitsanity.option_none, Unitsanity.option_unit_line, Unitsanity.option_all)
 
@@ -175,14 +198,15 @@ class TestTechnologyClassification(Age2RuleTestBase):
                     self.assertEqual(ItemClassification.progression,
                                      Items.classification_for(tech.item), tech.name)
 
-    def test_only_an_upgrade_is_ever_progression(self):
+    def test_only_a_units_upgrade_tech_is_ever_progression(self):
+        upgrade_techs = {unit.upgrade_tech for unit in Age2UnitData}
         for unitsanity in self.UNITSANITY:
             with self.subTest(unitsanity=unitsanity):
                 world = self.build(techsanity=Techsanity.option_all, unitsanity=unitsanity)
                 for tech in world.pool.techs.shuffled:
                     if Items.classification_for(tech.item) != ItemClassification.progression:
                         continue
-                    self.assertTrue(tech.item.type.is_upgrade, tech.name)
+                    self.assertIn(tech, upgrade_techs, tech.name)
 
     def test_per_tier_locations_only_ever_add_to_what_an_upgrade_gates(self):
         """The uncomfortable corner, pinned rather than fixed.

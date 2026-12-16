@@ -24,7 +24,6 @@ class Joan6StartingState(ScenarioStartingState):
         super().__init__()
         self.logic = logic
         self.is_unlocked = Has(Age2ScenarioLocationData.JOAN5_VICTORY.scenario.scenario_name + ": Unlock Next Scenario") & Has("Progressive Joan of Arc Scenario", 5)
-        self.has_vils = Has(Age2ItemData.AP_JOAN_6_ARMY.item_name)
 
         army = Has(Age2ItemData.AP_JOAN_6_ARMY.item_name)
         self.must_steal_base = army   # the French army is how you take the English camp

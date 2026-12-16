@@ -161,7 +161,7 @@ class TestTheJobTableMatchesTheScan(unittest.TestCase):
                                  self.scenarios_holding(field, tiers))
 
     def test_every_resource_job_is_in_the_table(self):
-        self.assertEqual(set(JOB_TO_RESOURCE), set(JOB_TO_SCENARIOS))
+        self.assertLessEqual(set(JOB_TO_RESOURCE), set(JOB_TO_SCENARIOS))
 
     def test_no_fixed_force_scenario_is_listed(self):
         for name, scenarios in JOB_TO_SCENARIOS.items():

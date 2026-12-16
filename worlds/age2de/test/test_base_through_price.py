@@ -139,7 +139,7 @@ class TestAttila2RaisesATownCenterWithItsItems(BaseThroughPriceTestBase):
         self.build(shuffle_villager=ShuffleVillager.option_include_professions)
         builder = Age2VillagerJobData.BUILDER_MALE.item.item_name
         build_tc = Age2ScenarioLocationData.ATT2_BUILD_TC
-        purple_vils = self.scenario_logic(Age2ScenarioData.AP_ATTILA_2).starting_state.has_vils
+        purple_vils = self.scenario_logic(Age2ScenarioData.AP_ATTILA_2).has_vils()
         vils = sorted(purple_vils.resolve(self.world).item_dependencies())
         self.assertTrue(self.location_holds(build_tc, builder, *TOWN_CENTER_ITEMS, *vils))
         self.assertFalse(self.location_holds(build_tc, *TOWN_CENTER_ITEMS, *vils))

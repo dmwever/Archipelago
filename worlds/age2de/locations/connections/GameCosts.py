@@ -5,8 +5,6 @@ from ..Techs import Age2TechData
 from ..Units import Age2UnitData
 
 
-GAME_DATA_SOURCE = "aoe2techtree data/data.json, fetched 2026-09-29"
-
 UNIT_COSTS: dict[Age2UnitData, dict[Resource, int]] = {
     Age2UnitData.ARCHER: {Resource.GOLD: 45, Resource.WOOD: 25},
     Age2UnitData.HAND_CANNONEER: {Resource.FOOD: 45, Resource.GOLD: 50},
@@ -230,6 +228,7 @@ UNIT_COSTS: dict[Age2UnitData, dict[Resource, int]] = {
     Age2UnitData.IBIRAPEMA_WARRIOR: {Resource.FOOD: 30, Resource.GOLD: 60},
     Age2UnitData.ELITE_IBIRAPEMA_WARRIOR: {Resource.FOOD: 30, Resource.GOLD: 60},
     Age2UnitData.TEMPLE_GUARD: {Resource.FOOD: 70, Resource.GOLD: 45},
+    Age2UnitData.ELITE_TEMPLE_GUARD: {Resource.FOOD: 70, Resource.GOLD: 45},
     Age2UnitData.CHAMPI_RUNNER: {Resource.FOOD: 50, Resource.GOLD: 25},
     Age2UnitData.CATAPULT_GALLEON: {Resource.GOLD: 100, Resource.WOOD: 225},
     Age2UnitData.MOUNTED_CROSSBOWMAN: {Resource.GOLD: 65, Resource.WOOD: 40},
@@ -542,6 +541,13 @@ TECH_COSTS: dict[Age2TechData, dict[Resource, int]] = {
     Age2TechData.ELITE_TEMPLE_GUARD_MUISCA: {Resource.FOOD: 500, Resource.GOLD: 650},
     Age2TechData.CHAMPI_RUNNER: {Resource.FOOD: 90, Resource.GOLD: 60},
     Age2TechData.CIRCUMNAVIGATION_PORTUGUESE: {Resource.FOOD: 250, Resource.WOOD: 150},
+    Age2TechData.CRANEQUINS: {Resource.FOOD: 300, Resource.GOLD: 200},
+    Age2TechData.CLERICAL_RECRUITMENT_SAXONS: {Resource.FOOD: 350, Resource.GOLD: 200},
+    Age2TechData.SHIELD_WALL_SAXONS: {Resource.FOOD: 525, Resource.GOLD: 475},
+    Age2TechData.VENDEL_LEGACY_VARANGIANS: {Resource.FOOD: 500, Resource.GOLD: 300},
+    Age2TechData.GOTHIKON_VARANGIANS: {Resource.FOOD: 475, Resource.GOLD: 400},
+    Age2TechData.HAMASK_DANES: {Resource.FOOD: 250, Resource.GOLD: 450},
+    Age2TechData.NORTHMENS_FURY_DANES: {Resource.WOOD: 950, Resource.GOLD: 900},
 }
 
 UNITS_WITHOUT_COST: frozenset[Age2UnitData] = frozenset({

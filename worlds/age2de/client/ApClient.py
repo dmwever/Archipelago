@@ -4,6 +4,7 @@ import os
 import logging
 from typing import ClassVar, Optional
 import typing
+from MultiServer import mark_raw
 from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, server_loop
 from NetUtils import ClientStatus, JSONMessagePart, JSONtoTextParser, NetworkItem
 import Utils
@@ -13,32 +14,47 @@ from .handlers.StorageHandler import SpentPush
 from ..items import Items
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Campaigns import Age2CampaignData
-from .ApGui import Age2Manager
 from .DataStorage import DataStorage
+from . import UserFolder
 import worlds.age2de.client.GameClient as GameClient
 from .. import Age2Settings, Age2World
 
 logger = logging.getLogger("Client")
 
+SCENARIO_STATUS_COLOURS = {
+    "Active": "green",
+    "Available": "cyan",
+    "Unlocked": "white",
+    "Completed": "slateblue",
+    "Campaign Locked": "orange",
+    "Missing": "red",
+}
 
-def set_user_folder(settings: Age2Settings):
-    settings.user_folder = settings.user_folder.browse()
+MERCENARY_STATUS_COLOURS = {
+    "In-Pavilion": "green",
+    "Unlocked": "cyan",
+    "Used": "slateblue",
+    "Missing": "red",
+}
 
+MERCENARY_GROUP_ORDER = ["Used", "Missing", "Unlocked", "In-Pavilion"]
 
 class Age2CommandProcessor(ClientCommandProcessor):
     ctx: 'Age2Context'
     
-    def _cmd_set_user_folder(self) -> None:
+    @mark_raw
+    def _cmd_set_user_folder(self, path: str = "") -> None:
         """
-        Set User Folder: Lets the user assign their local age2de user folder.
+        Set User Folder: Sets your Age2 user folder, the one that contains profile.
         Usually located at:
             "C:/Users/<USER>/Games/Age of Empires 2 DE/<STRING_OF_NUMBERS>/"
-        Select the <STRING_OF_NUMBERS> folder as the user folder.
+        Type the path after the command, or leave it out to pick the folder in a window.
         """
-        set_user_folder(self.ctx.settings)
-        if self.ctx.game_ctx != None:
-            self.ctx.game_ctx.update_game_user_folder(self.ctx.settings.user_folder)
-        self.output(f"User folder now assigned to {self.ctx.settings.user_folder}")
+        path = path.strip().strip('"')
+        if not path:
+            self.ctx.open_folder_picker()
+            return
+        self.ctx.try_set_user_folder(path)
 
     def _cmd_install(self, mode: str = "") -> None:
         """
@@ -56,7 +72,7 @@ class Age2CommandProcessor(ClientCommandProcessor):
         if not status.tag or status.slot_id < 0:
             self.output("Connect to your multiworld first, so the install knows your seed and slot.")
             return
-        if not ctx.settings.user_folder:
+        if not status.user_folder:
             self.output("Set your Age2 user folder first with /set_user_folder.")
             return
         if not ctx.seed_is_compatible():
@@ -122,8 +138,30 @@ class Age2CommandProcessor(ClientCommandProcessor):
             self.output("Connect to your multiworld first, so the client knows this seed.")
             return
         handler = ctx.game_ctx.mercenary_handler
-        for mercenary in ctx.data_storage.mercenaries:
-            self.output(f"{handler.status(mercenary):<12}{mercenary.item_name}")
+        seated = handler.seated()
+        queued = handler.queued()
+
+        def display_order(mercenary: Items.Age2ItemData) -> tuple[int, int]:
+            group = MERCENARY_GROUP_ORDER.index(handler.status(mercenary))
+            if mercenary in seated:
+                return group, -seated.index(mercenary)
+            if mercenary in queued:
+                return group, -queued.index(mercenary)
+            return group, 0
+
+        for mercenary in sorted(ctx.data_storage.mercenaries, key=display_order):
+            status = handler.status(mercenary)
+            rest = f"{mercenary.type.vanilla_scenario.scenario_name}: {mercenary.item_name}"
+            if mercenary in seated:
+                rest += f" (seat {seated.index(mercenary) + 1})"
+            if mercenary in queued:
+                rest += f" (#{queued.index(mercenary) + 1} in queue)"
+            self.output_status_line(
+                status,
+                12,
+                MERCENARY_STATUS_COLOURS[status],
+                rest,
+            )
 
     def _cmd_scenarios(self) -> None:
         """
@@ -141,7 +179,24 @@ class Age2CommandProcessor(ClientCommandProcessor):
         handler = ctx.game_ctx.campaign_handler
         for scenario in ctx.data_storage.scenarios:
             status = handler.status(scenario)
-            self.output(f"{status:<16}{scenario.campaign.campaign_name}: {scenario.scenario_name}")
+            self.output_status_line(
+                status,
+                16,
+                SCENARIO_STATUS_COLOURS[status],
+                f"{scenario.campaign.campaign_name}: {scenario.scenario_name}",
+            )
+
+    def output_status_line(self, status: str, width: int, colour: str, rest: str) -> None:
+        if self.ctx.ui is None:
+            self.output(f"{status:<{width}}{rest}")
+            return
+        padding = " " * (width - len(status))
+        self.ctx.ui.print_json(
+            [
+                {"type": "color", "color": colour, "text": status},
+                {"type": "text", "text": padding + rest},
+            ],
+        )
 
 
 class Age2Context(CommonContext):
@@ -158,6 +213,7 @@ class Age2Context(CommonContext):
     installed_seed_name: str = ''
     seed_world_version = WorldVersion.UNKNOWN
     reported_unknown_items: frozenset[int] = frozenset()
+    picking_user_folder: bool = False
     
     def __init__(self, server_address: Optional[str], password: Optional[str]):
         super().__init__(server_address, password)
@@ -192,6 +248,9 @@ class Age2Context(CommonContext):
         if cmd == "SetReply":
             self._handle_set_reply(args)
 
+        if cmd == "LocationInfo":
+            self.sync_classification()
+
     def _handle_connected(self, slot_data):
         self.scenario_completion_key = f"{self.team}_{self.slot}_scenario_complete"
         self.spent_key = f"{self.team}_{self.slot}_spent"
@@ -205,8 +264,11 @@ class Age2Context(CommonContext):
         logger.info("Playthrough tag for slot %s: %s", self.slot, tag)
         player_name = Identity.sanitize_player(self.player_names[self.slot])
         self.game_ctx.connect(
-            self.checked_locations, slot_data, self.settings.user_folder, self.slot, tag,
-            player_name)
+            self.checked_locations, slot_data, UserFolder.valid_user_folder(self.settings),
+            self.slot, tag, player_name)
+        missing = UserFolder.missing_folder_message(self.settings)
+        if missing is not None:
+            logger.warning(missing)
         self.data_storage = DataStorage(self.game_ctx.campaign_handler.included_campaigns())
         Utils.async_start(self.send_msgs([
         {
@@ -236,6 +298,61 @@ class Age2Context(CommonContext):
                 ]
             }
         ]))
+
+    def scout_locations(self) -> None:
+        if not self.server_locations:
+            return
+        Utils.async_start(self.send_msgs([
+            {
+                "cmd": "LocationScouts",
+                "locations": sorted(self.server_locations),
+                "create_as_hint": 0,
+            }
+        ]))
+
+    def open_folder_picker_if_never_set(self) -> None:
+        if UserFolder.never_set(self.settings):
+            self.open_folder_picker()
+
+    def open_folder_picker(self) -> None:
+        if self.picking_user_folder:
+            logger.info("The folder picker is already open.")
+            return
+        self.picking_user_folder = True
+        Utils.async_start(self._pick_user_folder(), name="Age2UserFolder")
+
+    async def _pick_user_folder(self) -> None:
+        try:
+            picked = await asyncio.get_running_loop().run_in_executor(
+                None, self.settings.user_folder.browse)
+        except Exception:
+            logger.exception("The folder picker failed. Your user folder was not changed; "
+                             "type the path after /set_user_folder instead.")
+            return
+        finally:
+            self.picking_user_folder = False
+        if picked is None:
+            logger.info("No folder picked. Your user folder was not changed.")
+            return
+        self.try_set_user_folder(picked.resolve())
+
+    def try_set_user_folder(self, path: str) -> None:
+        problem = UserFolder.folder_problem(path)
+        if problem is not None:
+            logger.info(f"{path} {problem}. Your user folder was not changed.")
+            return
+        folder = os.path.normpath(path)
+        UserFolder.save_user_folder(self.settings, folder)
+        self.game_ctx.change_user_folder(folder)
+        self.sync_classification()
+        logger.info(f"User folder now assigned to {folder}")
+
+    def sync_classification(self) -> None:
+        if not self.locations_info:
+            return
+        if not self.game_ctx.client_status.user_folder:
+            return
+        self.game_ctx.location_handler.try_sync_classification(self.locations_info)
 
     def seed_is_compatible(self) -> bool:
         return WorldVersion.compatible(self.seed_world_version, Age2World.world_version)
@@ -356,11 +473,13 @@ class Age2JSONtoTextParser(JSONtoTextParser):
         return self._handle_text(node)
 
 def main(connect: Optional[str] = None, password: Optional[str] = None, name: Optional[str] = None):
-    Utils.init_logging("Age of Empires II: DE Client")
+    # No colon: Windows reads "name:rest" as an NTFS alternate data stream, not a filename.
+    Utils.init_logging("Age of Empires II DE Client")
 
     async def _main(connect: Optional[str], password: Optional[str], name: Optional[str]):
+        from .ApGui import Age2Manager
         parser = get_base_parser()
-        args = parser.parse_args()
+        parser.parse_args()
         ctx = Age2Context(connect, password)
 
         ctx.auth = name
@@ -368,6 +487,7 @@ def main(connect: Optional[str] = None, password: Optional[str] = None, name: Op
             server_loop(ctx), name="ServerLoop")
         Age2Manager.start_ap_ui(ctx)
         await asyncio.sleep(1)
+        ctx.open_folder_picker_if_never_set()
         
         await ctx.exit_event.wait()
         await ctx.game_ctx.disconnect()

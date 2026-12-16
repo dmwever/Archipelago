@@ -23,15 +23,15 @@ if TYPE_CHECKING:
 @dataclass
 class ScenarioStartingState:
     is_unlocked: Rule = field(default_factory=lambda: False_())
-    has_vils: Rule = field(default_factory=lambda: True_())
-    # A base is no use where you cannot stand: some scenarios must first reach the ground
-    # they are meant to settle. Kept free of the economy, since has_base feeds it.
     meets_additional_base_requirements: Rule = field(default_factory=lambda: True_())
     starts_with_building: dict[Age2BuildingData, Rule] = field(default_factory=lambda: { building: False_() for building in Age2BuildingData })
+    first_town_center_builders: Rule | None = None
     obtains_unit: dict[Age2UnitData | Age2HeroData | Age2EscortUnitData, Rule] = field(default_factory=dict)
     obtains_tech: dict[Age2TechData, Rule] = field(default_factory=dict)
     job_available: dict[Age2VillagerJobData, Rule] = field(
         default_factory=lambda: {job: True_() for job in Age2VillagerJobData})
+    job_site_provided: dict[Age2VillagerJobData, Rule] = field(
+        default_factory=lambda: {job: False_() for job in Age2VillagerJobData})
     must_steal_base: Rule = field(default_factory=lambda: False_())
     easy_resource_sources: dict[Resource, Rule] = field(
         default_factory=lambda: {resource: False_() for resource in Resource})
@@ -79,7 +79,17 @@ class ScenarioLogic:
         self.player_logic = ScenarioPlayerLogic(self)
 
     def has_vils(self) -> Rule:
-        return self.named("has villagers", self.starting_state.has_vils)
+        return self.named("has villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_MALE)
+                          | self.units.is_granted(Age2UnitData.VILLAGER_FEMALE))
+
+    def has_male_vils(self) -> Rule:
+        return self.named("has male villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_MALE))
+
+    def has_female_vils(self) -> Rule:
+        return self.named("has female villagers",
+                          self.units.is_granted(Age2UnitData.VILLAGER_FEMALE) | self.has_base())
 
     def has_builders(self) -> Rule:
         """Villagers who can put a building up. With professions shuffled, only once the Builder
@@ -111,6 +121,17 @@ class ScenarioLogic:
         authored = self.starting_state.obtains_unit.get(unit)
         if authored is not None:
             return authored
+        return False_()
+
+    def builds_first_tc(self) -> Rule:
+        state = self.starting_state
+        can_build_tc = self.buildings.can_build(Age2BuildingData.TOWN_CENTER)
+        if state.first_town_center_builders is not None:
+            return self.named("builds the first Town Center",
+                              state.first_town_center_builders & can_build_tc)
+        if isinstance(state.starts_with_building[Age2BuildingData.TOWN_CENTER], False_):
+            return self.named("builds the first Town Center", can_build_tc)
+        # Left unnamed, so /explain drops a scenario that can never build the first one.
         return False_()
 
     def named(self, asks: str, rule: Rule) -> Rule:

@@ -105,7 +105,10 @@ class UnitLogic:
             if isinstance(answer, False_):
                 continue
             if job.building is not None:
-                answer = answer & scenario.economy.can_pay_some(job.building.cost)
+                answer = answer & (
+                    scenario.starting_state.job_site_provided[job]
+                    | scenario.economy.can_pay_some(job.building.cost)
+                )
             rules.append(scenario.is_unlocked() & answer)
         return Or(*rules) & self.has_profession_item(job)
 

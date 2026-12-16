@@ -38,4 +38,4 @@ class BuildingHandler(FolderHandler):
                     if building.unlocked:
                         XsdatFile.write_int(fp, building.item.id)
         except Exception as ex:
-            print(ex)
+            self.report_write_failure("buildings.xsdat", ex)

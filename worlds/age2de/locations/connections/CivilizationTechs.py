@@ -10,6 +10,7 @@ Age2CivData.HUNS.included_techs = [
 Age2CivData.FRANKS.included_techs = [
     Age2TechData.HEAVY_MOUNTED_CROSSBOWMAN,
     Age2TechData.ORDONNANCE_COMPANIES_FRANKS,
+    Age2TechData.CRANEQUINS,
     Age2TechData.ELITE_THROWING_AXEMAN_FRANKS,
     Age2TechData.CHIVALRY_FRANKS,
 ]
@@ -74,6 +75,12 @@ Age2CivData.FRANKS.excluded_techs = [
     Age2TechData.PARTHIAN_TACTICS,
     Age2TechData.THUMB_RING,
     Age2TechData.INCENDIARIES,
+]
+
+Age2CivData.FRANKS.bonus_techs = [
+    Age2TechData.HORSE_COLLAR,
+    Age2TechData.HEAVY_PLOW,
+    Age2TechData.CROP_ROTATION,
 ]
 
 Age2CivData.MONGOLS.excluded_techs = [

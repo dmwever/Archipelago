@@ -39,4 +39,4 @@ class TechHandler(FolderHandler):
                     if tech.unlocked:
                         XsdatFile.write_int(fp, tech.item.id)
         except Exception as ex:
-            print(ex)
+            self.report_write_failure("techs.xsdat", ex)

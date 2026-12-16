@@ -66,8 +66,8 @@ class ItemHandler(FolderHandler):
                     XsdatFile.write_int(fp, current_item)
                     for item_id in item_ids:
                         XsdatFile.write_int(fp, item_id)
-            except Exception:
-                logger.exception("Could not write items.xsdat.")
+            except Exception as ex:
+                self.report_write_failure("items.xsdat", ex)
                 self._forget_sent()
                 return
             self._in_flight = item_ids

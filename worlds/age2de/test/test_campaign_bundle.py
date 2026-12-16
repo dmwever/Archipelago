@@ -183,6 +183,7 @@ class TestSlotDataFile(unittest.TestCase):
             "extern const int AP_SEED_LOW = -1;\n"
             "extern const int AP_TS_MODE = 0;\n"
             "extern const int AP_TS_BEHAVIOR = -1;\n"
+            "extern const int AP_TS_SPIES = -1;\n"
             "extern const int AP_TS_UNIQUES = -1;\n"
             "extern const int AP_TS_EXISTING = -1;\n"
             "extern const int AP_SHUFFLE_AGES = 0;\n"

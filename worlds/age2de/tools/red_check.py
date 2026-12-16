@@ -45,7 +45,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def verdict(test_id: str, output: str) -> str:
-    """"red", "red (did not load)" or "GREEN".
+    """"red", "red (did not load)", "GREEN" or "NOT RUN".
 
     Three ways this has read a failure as a pass. pytest colours its summary, which puts an
     escape before FAILED *and inside the test id*, so the output is stripped before
@@ -65,7 +65,9 @@ def verdict(test_id: str, output: str) -> str:
                             re.MULTILINE)
     if collection.search(output):
         return "red (did not load)"
-    return "GREEN"
+    if re.search(r"^PASSED\s+" + re.escape(test_id), output, re.MULTILINE):
+        return "GREEN"
+    return "NOT RUN"
 
 
 def main(test_ids: list[str]) -> int:
@@ -107,8 +109,13 @@ def main(test_ids: list[str]) -> int:
             f"\n{len(still_green)} test(s) pass without the fix:",
             "each guards unchanged behaviour or proves nothing.",
         )
-        return 1
-    return 0
+    not_run = [test_id for test_id, said in verdicts.items() if said == "NOT RUN"]
+    if not_run:
+        print(
+            f"\n{len(not_run)} test(s) never ran at HEAD, so they prove nothing either way:",
+            "a collection error elsewhere may have stopped pytest. Rerun them on their own.",
+        )
+    return 1 if still_green or not_run else 0
 
 
 if __name__ == "__main__":

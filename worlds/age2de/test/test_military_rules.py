@@ -8,6 +8,7 @@ from ..Options import IncludeUniqueUnits, Unitsanity
 from ..locations.Ages import Age2AgeData
 from ..locations.Civilizations import Age2CivData
 from ..locations.Locations import Age2ScenarioLocationData
+from ..locations.Scenarios import Age2ScenarioData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.connections.CivilizationUnits import CIV_TO_UNITS
@@ -516,3 +517,28 @@ class TestAttila3HasRulesForGreenAndRed(Age2RuleTestBase):
                     pending.append(getattr(node, attribute))
             pending.extend(getattr(node, "children", ()))
         return "\n".join(lines)
+
+
+class TestAttila3DocksFallByLand(Age2RuleTestBase):
+
+    def build_without_water(self):
+        with mock.patch.object(Age2ScenarioData.AP_ATTILA_3, "has_water_access", False):
+            self.build(**EVERYTHING)
+        return self.state_without()
+
+    def test_red_dock_falls_with_philippopolis(self):
+        state = self.build_without_water()
+        self.assertTrue(self.can_reach(Age2ScenarioLocationData.ATT3_RED_TC.global_name(), state))
+        self.assertTrue(self.can_reach(Age2ScenarioLocationData.ATT3_RED_DOCK.global_name(), state))
+
+    def test_blue_docks_fall_with_constantinople(self):
+        state = self.build_without_water()
+        self.assertTrue(self.can_reach(Age2ScenarioLocationData.ATT3_DESTROY_WONDER.global_name(), state))
+        for dock in (Age2ScenarioLocationData.ATT3_BLUE_DOCK_NORTH,
+                     Age2ScenarioLocationData.ATT3_BLUE_DOCKS_SOUTH):
+            with self.subTest(dock.name):
+                self.assertTrue(self.can_reach(dock.global_name(), state))
+
+    def test_blue_cogs_still_need_a_navy(self):
+        state = self.build_without_water()
+        self.assertFalse(self.can_reach(Age2ScenarioLocationData.ATT3_BLUE_COGS.global_name(), state))

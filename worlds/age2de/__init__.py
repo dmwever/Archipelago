@@ -1,5 +1,11 @@
 # world/age2DE/__init__.py
 
+import sys
+
+from . import ordered_set
+
+sys.modules.setdefault("ordered_set", ordered_set)
+
 import functools
 import logging
 from Options import OptionError
@@ -16,6 +22,7 @@ from worlds.age2de.locations.Buildings import Age2BuildingData
 from worlds.age2de.locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from .generation import Identity, LocalStart, SlotData, WorldVersion
 from .generation.Age2Pool import Age2Pool
+from .client.DataStorage import DataStorage
 from .regions.UnitRegions import UnitRegions
 from .Options import (
     Age2Options,
@@ -29,6 +36,7 @@ from .Options import (
 from .items import Items
 from .locations import (
     Campaigns,
+    Groups,
     Locations,
     Scenarios,
 )
@@ -69,6 +77,7 @@ class Age2Settings(settings.Group):
             "C:/Users/<USER>/Games/Age of Empires 2 DE/<STRING_OF_NUMBERS>/"
         Select the <STRING_OF_NUMBERS> folder as the user folder."""
         description = "Age of Empires II: Definitive Edition User Directory"
+        required = False
     
     user_folder: UserDirectory = UserDirectory(AGE2_DE)
         
@@ -94,14 +103,31 @@ class Age2World(CachedRuleBuilderWorld):
     location_name_to_id = LocationMapping.location_name_to_id
     location_id_to_name = LocationMapping.location_id_to_name
     item_mapping = Items.item_mapping
-    item_name_groups = {"Traps": set(Items.TRAP_NAMES)}
+    item_name_groups = Groups.ITEM_NAME_GROUPS
+    location_name_groups = Groups.LOCATION_NAME_GROUPS
     
     pool: Age2Pool
     unit_regions: UnitRegions
     rules: Rules
 
+    # Universal Tracker's deferred-entrance hook. UT documents it for watching data storage for
+    # what the player has done in place of a logical event, which is what this is: the client ORs
+    # a bit per completed scenario into this key, and UT calls reconnect_found_entrances with it.
+    found_entrances_datastorage_key = "{team}_{player}_scenario_complete"
+
+    completed_scenarios: set[Scenarios.Age2ScenarioData]
+
     def __init__(self, multiworld: 'MultiWorld', player: int) -> None:
         super().__init__(multiworld, player)
+        self.completed_scenarios = set()
+
+    @property
+    def tracks_completion(self) -> bool:
+        return (getattr(self.multiworld, "generation_is_fake", False)
+                and getattr(self.multiworld, "enforce_deferred_connections", None) != "off")
+
+    def reconnect_found_entrances(self, key: str, value: int | None) -> None:
+        self.completed_scenarios = DataStorage(self.pool.campaigns.enabled).completed_scenarios(value or 0)
 
     @classmethod
     def create_group(cls, multiworld: 'MultiWorld', new_player_id: int, players: set[int]) -> World:
