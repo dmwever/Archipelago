@@ -1,0 +1,7 @@
+[
+  {"fn": "xsGetDifficulty"},
+  {"fn": "xsGetGameTime"},
+  {"fn": "xsGetObjectCount", "args": [1, 588]},
+  {"fn": "xsGetTechState", "args": [257, 1]},
+  {"fn": "xsGetTechState", "args": [320, 1]}
+]

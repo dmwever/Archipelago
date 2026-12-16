@@ -2,13 +2,16 @@
 <scenario>_p<N>.per plus index.json. The output is proprietary game content and is gitignored;
 rerun this whenever ai-scripts/ is missing. Needs the Ageipelago repo checked out beside Archipelago."""
 import sys, json, pathlib
-sys.path.insert(0, r"C:\Users\DavidWever\Documents\GitHub\Archipelago\worlds\age2de")
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[3]  # the Archipelago checkout (or worktree)
+sys.path.insert(0, str(REPO / "worlds" / "age2de"))
 from AoE2ScenarioParser import settings
 settings.PRINT_STATUS_UPDATES = False
 settings.NOTIFY_UNKNOWN_BYTES = False
 from AoE2ScenarioParser.scenarios.aoe2_de_scenario import AoE2DEScenario
-src = pathlib.Path(r"C:\Users\DavidWever\Documents\GitHub\Ageipelago\age 2 files\resources\_common\scenario")
-out = pathlib.Path(r"C:\Users\DavidWever\Documents\GitHub\Archipelago\.scratch\scenario-difficulty\assets\ai-scripts")
+# The sibling Ageipelago checkout: "Archipelago-x" pairs with "Ageipelago-x".
+src = REPO.parent / REPO.name.replace("Archipelago", "Ageipelago", 1) / "age 2 files" / "resources" / "_common" / "scenario"
+out = HERE.parent / "ai-scripts"
 out.mkdir(exist_ok=True)
 index = []
 for f in sorted(src.glob("AP_*.aoe2scenario")):

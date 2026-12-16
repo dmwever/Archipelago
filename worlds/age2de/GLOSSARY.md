@@ -38,7 +38,7 @@ _Avoid_: faction, side, player number or colour (as an identity), AP slot (the A
 
 **Scenario difficulty**:
 How hard the seed's scenarios play, one of five levels named as the trap difficulties are:
-easiest, standard, medium, hard, legendary. Chosen per seed; the **lobby difficulty** no longer
+easiest, standard, moderate, hard, legendary. Chosen per seed; the **lobby difficulty** no longer
 decides it.
 _Avoid_: AI difficulty, game difficulty, tier
 
@@ -46,6 +46,17 @@ _Avoid_: AI difficulty, game difficulty, tier
 The difficulty the person picks in the game's own menu before starting a scenario. Distinct from
 the **scenario difficulty**, which overrides it for the AIs and triggers the seed controls.
 _Avoid_: difficulty (unqualified)
+
+**Seeded AI**:
+A scenario AI script whose difficulty tests install has settled for the seed's **scenario
+difficulty**, so the **lobby difficulty** no longer changes how it plays.
+_Avoid_: baked AI, built AI, AI template
+
+**AI override**:
+A hand-written change to one scenario AI script at one **scenario difficulty**: a rule replaced,
+removed or added. It is how a **seeded AI** plays differently from what its own difficulty tests
+would give.
+_Avoid_: AI patch, AI tweak, scaling
 
 **Difficulty grant**:
 Something a scenario gives **P1** only at some **scenario difficulties**: a tech, a unit, a
@@ -58,6 +69,30 @@ A location that exists only at some **scenario difficulties**, because a harder 
 it checks. Absent from the seed at the others, as a branch's locations are under the other
 branching mode.
 _Avoid_: tier-dependent location
+
+**Difficulty trigger**:
+A scenario trigger that fires only at some **scenario difficulties**: either it tests the
+difficulty itself, or it waits for a **difficulty signal**. The seed's scenario difficulty
+decides it, never the **lobby difficulty**.
+_Avoid_: difficulty-conditional trigger, tier trigger
+
+**AP difficulty trigger**:
+A named trigger that stands in for one or more original **difficulty triggers** in an AP
+scenario. It tests neither the difficulty nor a **difficulty signal**: the seed's **scenario
+difficulty** keeps it or drops it, and sets its timer where it has one. As shipped, it plays as
+standard.
+_Avoid_: vanilla difficulty trigger (that is the original it replaces), AP trigger (unqualified)
+
+**Difficulty header**:
+The trigger that heads the **AP difficulty triggers** in an AP scenario. Every AP scenario has one,
+even with no AP difficulty trigger under it. It lists the seed's **scenario difficulty** first in
+the game's Objectives screen, so the person always sees which level they are playing.
+_Avoid_: difficulty objective, difficulty banner
+
+**Difficulty signal**:
+A signal a scenario's AI sends only because of the difficulty, from a rule that tests nothing
+else. A signal the AI sends at every difficulty, with only its timing changed, is not one.
+_Avoid_: easy-mode signal, hard-mode signal
 
 **Fixed-force scenario**:
 A scenario fought only with what it hands P1: no base, no villagers, no economy and no age to

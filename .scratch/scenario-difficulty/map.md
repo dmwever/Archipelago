@@ -44,8 +44,29 @@ and the install-time injection, ready to slice into implementation tickets.
   grants and the Genghis 1 relic removal are kept; logic sees the difficulty only via starting-state
   grants and difficulty-dependent locations (Wolf Relic absent on hard/legendary, like branching),
   both tabled in new `connections/ScenarioDifficulty.py`.
+- [Verify Difficulty Level condition direction in game](issues/09-verify-difficulty-condition-direction.md):
+  measured in game: `q=N` true at level ≥ N, `inverted` negates; levels Easiest 4 … Hard 1, Hardest 0
+  (skipped), Extreme −1; inverted AI Signal fires at game start; foreign-owned selected objects are affected;
+  trigger research runs after XS `main()`, so under techsanity it checks the location, not the item.
+
+- [Trigger handling per scenario difficulty](issues/05-trigger-handling-per-difficulty.md):
+  install rewrites every difficulty test (Difficulty Level conditions and difficulty signals) into a
+  constant for the seed's level (easiest 4 … hard 1, legendary −1). Fire sets are tabled per
+  trigger. P1 grants on easiest and standard, the Wolf Relic gone on hard and legendary. Genghis 6
+  onagers and Genghis 4 trigger 24 were settled by the Genghis verify ticket below.
+
+- [Verify Genghis 6 onagers and Genghis 4 Kamandaran in game](issues/10-verify-genghis-6-onagers-and-genghis-4-kamandaran.md):
+  measured, Genghis 6 onagers fire on Extreme only (DE breaks the author's "not Moderate/Hard/Hardest"
+  intent) and Genghis 4 Kamandaran fires on every level. Decided: onagers on easiest and standard,
+  activated through the Subotai's Army item (Attila 1 Mangudai pattern); Kamandaran on medium, hard
+  and legendary.
 
 ## Not yet specified
+
+- **Legendary harder, easiest easier on the trigger side.** At the baseline levels, no trigger tests
+  `q=4`, so easiest plays like standard. Legendary (−1) skips every plain `q=1` trigger, so Attila
+  4's Roman waves never stop and Attila 6's wonder timer never starts. Open: which triggers to add
+  or extend, per scenario, so each end moves the right way.
 
 - **Playtesting a tier.** How a tier gets verified in game (which scenarios, what counts as
   "harder"), and whether any automated check covers the built scripts.
@@ -54,3 +75,8 @@ and the install-time injection, ready to slice into implementation tickets.
   settle.
 
 ## Out of scope
+
+- **Reworking Genghis 6's `AP Give Subotai's Army` to the Mangudai pattern** (gate the original
+  Subotai trigger on the item rather than copying its effects). It's a scenario-build fix, not a
+  difficulty decision. The spec only relies on trigger 18 riding with that item. See
+  [Verify Genghis 6 onagers and Genghis 4 Kamandaran in game](issues/10-verify-genghis-6-onagers-and-genghis-4-kamandaran.md).

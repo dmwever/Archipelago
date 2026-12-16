@@ -1,7 +1,9 @@
 """Dump every trigger whose conditions include Difficulty Level (id 19), with all its
 conditions and effects, plus any trigger/XS text mentioning difficulty. Run from Archipelago root."""
 import sys, json, pathlib, re
-sys.path.insert(0, r"C:\Users\DavidWever\Documents\GitHub\Archipelago\worlds\age2de")
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[3]  # the Archipelago checkout (or worktree)
+sys.path.insert(0, str(REPO / "worlds" / "age2de"))
 from AoE2ScenarioParser import settings
 settings.PRINT_STATUS_UPDATES = False
 settings.NOTIFY_UNKNOWN_BYTES = False
@@ -10,8 +12,9 @@ from AoE2ScenarioParser.scenarios.aoe2_de_scenario import AoE2DEScenario
 from AoE2ScenarioParser.datasets.conditions import ConditionId
 from AoE2ScenarioParser.datasets.effects import EffectId
 
-src = pathlib.Path(r"C:\Users\DavidWever\Documents\GitHub\Ageipelago\age 2 files\resources\_common\scenario")
-out = pathlib.Path(r"C:\Users\DavidWever\Documents\GitHub\Archipelago\.scratch\scenario-difficulty\assets")
+# The sibling Ageipelago checkout: "Archipelago-x" pairs with "Ageipelago-x".
+src = REPO.parent / REPO.name.replace("Archipelago", "Ageipelago", 1) / "age 2 files" / "resources" / "_common" / "scenario"
+out = HERE.parent
 
 CF = ["quantity", "condition_type", "comparison", "inverted", "source_player", "unit_object",
       "object_list", "object_type", "object_group", "area_x1", "area_y1", "area_x2", "area_y2",
