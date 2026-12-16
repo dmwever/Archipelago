@@ -44,7 +44,7 @@ class TestLogicOnlyOptionsStayOutOfTheGame(unittest.TestCase):
 
 
 class TestSlotDataRoundTrip(unittest.TestCase):
-    CHOSEN = {"techsanity": 3, "tech_behavior": 1, "shuffle_ages": 1,
+    CHOSEN = {"techsanity": 3, "tech_behavior": 1, "spies_behavior": 1, "shuffle_ages": 1,
               "shuffle_unique_techs": 1, "existing_techs": 1,
               "unitsanity": 2, "unitsanity_items": 1, "shuffle_villager": 2,
               "include_unique_units": 3, "caveman": 1, "trap_difficulty": 4}
@@ -63,6 +63,13 @@ class TestSlotDataRoundTrip(unittest.TestCase):
         values = SlotData.slot_fields(3, Identity.seed_tag(SEED, 3), slot_data)
         for xs_name, option_name in SlotData.OPTIONS.items():
             self.assertEqual(values[xs_name], self.CHOSEN[option_name], xs_name)
+
+    def test_spies_behavior_reaches_the_game(self):
+        for chosen in (0, 1):
+            with self.subTest(spies_behavior=chosen):
+                values = SlotData.slot_fields(3, Identity.seed_tag(SEED, 3),
+                                              self.slot_data(spies_behavior=chosen))
+                self.assertEqual(values[SlotData.TS_SPIES], chosen)
 
     def test_nothing_falls_back_to_a_default(self):
         # A missing key silently reads as Techsanity off, which is the failure

@@ -1,14 +1,15 @@
 from typing import Mapping
 
 from ..Options import (Caveman, ExistingTechs, IncludeUniqueUnits, ShuffleAges,
-                       ShuffleUniqueTechs, ShuffleVillager, TechBehavior, Techsanity, Unitsanity,
-                       UnitsanityItems, TrapDifficulty)
+                       ShuffleUniqueTechs, ShuffleVillager, SpiesBehavior, TechBehavior,
+                       Techsanity, Unitsanity, UnitsanityItems, TrapDifficulty)
 
 SLOT_ID = "AP_SLOT_ID"
 SEED_HIGH = "AP_SEED_HIGH"
 SEED_LOW = "AP_SEED_LOW"
 TS_MODE = "AP_TS_MODE"
 TS_BEHAVIOR = "AP_TS_BEHAVIOR"
+TS_SPIES = "AP_TS_SPIES"
 TS_UNIQUES = "AP_TS_UNIQUES"
 TS_EXISTING = "AP_TS_EXISTING"
 SHUFFLE_AGES = "AP_SHUFFLE_AGES"
@@ -27,6 +28,7 @@ DEFAULTS: dict[str, int] = {
     SEED_LOW: UNSET,
     TS_MODE: Techsanity.option_none,
     TS_BEHAVIOR: UNSET,
+    TS_SPIES: UNSET,
     TS_UNIQUES: UNSET,
     TS_EXISTING: UNSET,
     SHUFFLE_AGES: 0,  # not UNSET: a seedless install must read this as off
@@ -41,6 +43,7 @@ DEFAULTS: dict[str, int] = {
 OPTIONS: dict[str, str] = {
     TS_MODE: Techsanity.internal_name,
     TS_BEHAVIOR: TechBehavior.internal_name,
+    TS_SPIES: SpiesBehavior.internal_name,
     TS_UNIQUES: ShuffleUniqueTechs.internal_name,
     TS_EXISTING: ExistingTechs.internal_name,
     SHUFFLE_AGES: ShuffleAges.internal_name,

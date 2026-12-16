@@ -64,11 +64,36 @@ A scenario fought only with what it hands P1: no base, no villagers, no economy 
 advance to. A villager job never counts one.
 _Avoid_: no-economy scenario, army scenario
 
+**Completed**:
+A scenario P1 has beaten in game. Only winning the scenario completes it: a checked **Victory
+location** does not, whoever checked it. Completed is set once and never undone. It opens the
+door to the next scenario, counts toward the goal, and lets every later run of that scenario
+declare victory. Only a scenario is completed; a location is **checked**.
+_Avoid_: beaten (as a status), won, done, finished
+
+**Victory location**:
+The location a scenario sends when it is won. Like any location it can be **checked** without
+being won: released, collected, or sent from another run. It never makes a scenario
+**completed**.
+_Avoid_: victory (alone, when the location is meant), goal
+
 **Scenario item**:
 An item that hands P1 objects already placed on the scenario's map. Objects the original campaign
 leaves to Gaia stay Gaia's until it arrives, cannot be captured, and are never counted as any
 **player**'s.
 _Avoid_: grant, gift, reinforcement, granted (in this sense)
+
+**Item group**:
+A named set of items a player can type in place of item names: in hints, and in yaml options that
+accept groups, such as `local_items` and plando (`start_inventory` does not). An item can sit in
+several. The Tech, Unit and Building groups also
+prefix their items' names. Unit covers unit lines, unit upgrades, unit buildings and villager
+professions.
+_Avoid_: item kind, category
+
+**Location group**:
+A named set of locations, used the same way as an _Item Group_ for location hints and yaml options such as
+`exclude_locations`.
 
 **Mercenary**:
 An item that, inside its own scenario, is a **scenario item**: it hands P1 units already in the
@@ -77,10 +102,14 @@ is the only sense in which a mercenary counts in logic.
 _Avoid_: muster (that is the pavilion spawn, below)
 
 **Muster**:
-The one-time spawn a mercenary's camp at the pavilion produces. It is never counted in logic, and
-the units it spawns are kept from being cavemanified.
+The one-time spawn a mercenary's **seat** at the pavilion produces. It is never counted in logic,
+and the units it spawns are kept from being cavemanified.
 _Avoid_: mercenary (when the spawn is meant), mercenary units (when counting what logic can rely
 on)
+
+**Seat**:
+One of the pavilion's four buttons that offers a mercenary; researching it musters that mercenary.
+_Avoid_: camp
 
 ### Economy
 
@@ -118,15 +147,15 @@ grant. A bundle, not a pile, and particular to its route. Its resources may come
 already yielding them, at either strength, so one route can seed the next. A route's needs are its
 operating input and never its capital: they say what must already be yielding before the producer
 runs, and never buy the building it stands in, which does not exist yet. That building is capital,
-funded from outside the economy by a **seed item** or by *some* wood. An age the producer waits on is
+funded from outside the economy by a **seed item** or by _some_ wood. An age the producer waits on is
 capital the same way, at the age's one price (see **Age price**).
 _Avoid_: seed (alone: it is the Archipelago generation seed), seed resources, starting resources
 (when the whole bundle is meant)
 
 **Age price**:
 What reaching an age costs P1, the same wherever the age is asked, whether as a location or as
-something another rule stands on: Feudal is *some* food or its seed item, Castle is food at scale
-and *some* gold, Imperial is food and gold at scale. An age the scenario starts in or past costs
+something another rule stands on: Feudal is _some_ food or its seed item, Castle is food at scale
+and _some_ gold, Imperial is food and gold at scale. An age the scenario starts in or past costs
 nothing, which is where a Castle Age economy opens. Nothing may ask an age without its price.
 Reaching an age also pays for the advance into it: a Town Center, and the age-up requirement of the
 age before, each standing or paid for. An age started in or past needs no advance.
@@ -137,22 +166,22 @@ An item granting the starting resources one building or age costs, so it is paid
 outside the economy: the Town Center items and the villagers' food for the base, one wood item
 each for the Lumber Camp, Mule Cart, Dock and Market - the buildings that can open an economy from
 nothing - and the Feudal Age Food for the age trade, Fish Traps and market trade wait on. A building that only opens a resource inside an economy already running (Mining Camp,
-Mill, Folwark, Monastery) has none; its route needs *some* wood instead. A building standing at
+Mill, Folwark, Monastery) has none; its route needs _some_ wood instead. A building standing at
 the start asks for no seed item, and one is pooled only where a route under the seed's options can
 use it. A building whose seed item is not pooled is funded like a Mill: a Dock with partner trade
-off is a plain dropsite whose villager routes need *some* wood.
+off is a plain dropsite whose villager routes need _some_ wood.
 _Avoid_: Town Center resources (when every seed item is meant), starting resources, seed (alone)
 
 **Defence**:
 What P1 builds or trains to hold resources out on the map: a wall with a tower, a strongpoint
 (Castle, Fortified Church, Krepost, Donjon, or a second Town Center), a Dock on a shoreline, or,
 on open ground only, an army of any land military line.
-A route needs one only to work ground **at scale**; a route of *some* walks out, takes what it
+A route needs one only to work ground **at scale**; a route of _some_ walks out, takes what it
 needs and comes home, so open ground costs it nothing. A defence pays for itself where it is
-asked, out of *some* of what it costs, so the stone on open ground can buy the wall that then
+asked, out of _some_ of what it costs, so the stone on open ground can buy the wall that then
 holds it. The Castle is the exception: it always needs easy stone, except where it holds stone,
-which *some* stone still buys. A defence of an age the scenario starts below also pays the advance
-into it (see **Age price**), out of the economy that runs without a defence. An army pays *some* of
+which _some_ stone still buys. A defence of an age the scenario starts below also pays the advance
+into it (see **Age price**), out of the economy that runs without a defence. An army pays _some_ of
 a building to train it in, unless one stands. One standing at the start is no defence: what it guards is already the base's ground.
 Nor is an army P1 starts with or is granted: that is the scenario's plan, not a garrison.
 _Avoid_: fortification (when the paid build is meant), the base's Town Center as a strongpoint,
@@ -164,17 +193,17 @@ for by the starting Town Center resources and stood on ground P1 can reach. It a
 to train the first villagers and the Villager Line, even where villagers already stand. The base
 is the economy seed of villagers gathering at scale: one route's economy seed, not the economy
 itself. Its Town Center is also a dropsite, so a route on the base never asks again for a dropsite
-the Town Center already is. The base buys the first villagers only; training more is *some* food that every route
+the Town Center already is. The base buys the first villagers only; training more is _some_ food that every route
 standing on the base needs, and the room for them is **housing**.
 _Avoid_: Town Center (when the base is meant), camp, having villagers, economy
 
 **Housing**:
 The room P1 has to field units past those already standing. It is a resource of the economy
-routes, but never an item resource. *Some* housing is room for a unit or a few, and only a
+routes, but never an item resource. _Some_ housing is room for a unit or a few, and only a
 scenario grants it. Housing at scale comes from a Houses route, paying for buildable Houses with
-*some* wood, from a civilisation that builds no Houses, for nothing, or from a scenario grant that
+_some_ wood, from a civilisation that builds no Houses, for nothing, or from a scenario grant that
 fills the population limit. A fixed-force scenario trains nothing and asks none. A unit P1 trains needs
-*some* housing; units at scale need it at scale: a route whose producer is trained, and every
+_some_ housing; units at scale need it at scale: a route whose producer is trained, and every
 force P1 fields. A unit already standing needs none.
 _Avoid_: House (when the room is meant), population, pop cap
 
@@ -187,17 +216,17 @@ _Avoid_: trading ally (when an opponent may be meant)
 **Guard**:
 Holding the trade route to one opponent's market or dock open against its owner, instead of
 defeating the owner first. Ruled per player and building, hand-written per scenario, and paid in
-routes of *some*: a guard is never paid at scale, so it can open a route that has no base behind
+routes of _some_: a guard is never paid at scale, so it can open a route that has no base behind
 it. A guarded building opens on its guard or on its owner's defeat, whichever comes first.
 By ruling, a guard may instead be another way its owner lets P1 trade, such as an alliance; that
-asks whatever the alliance costs, not routes of *some*.
+asks whatever the alliance costs, not routes of _some_.
 _Avoid_: escort, protect, defend (when the trade route is meant)
 
 **Basic guard**:
 The guard that asks no counters to the owner's forces. For a dock, P1 can keep some navy on the
 water, the same ability that protects P1's own boats at sea. For a market, P1 can hold open ground
 with some army; fortifications do not count, since the carts' route moves. Either is paid in routes
-of *some*.
+of _some_.
 _Avoid_: naval guard (when counters to the owner's navy are meant), escort
 
 **Partner trade**:
@@ -263,12 +292,25 @@ everything. A tech that is not a location is withheld only by Start In Dark Age;
 starts with it.
 _Avoid_: locked at start, held back
 
+**Bonus tech**:
+A tech a civ bonus researches for free when P1 completes its age, on a real advance or one XS sets.
+The civ cannot research it at a building. A scenario offers it only if the run advances into that
+age; one that opens in it under Vanilla never obtains it, and one whose start state advances
+through it starts with it researched. Only the Franks farm techs are bonus techs so far.
+_Avoid_: free tech, age-up bonus tech
+
 **Checked**:
 A location the AP server records as collected. Global and permanent: it outlives the scenario that
 checked it, and every later scenario sees it checked. The game holds it per **registered location**
 as `scenarioComplete` (checked in the run now playing) or `serverComplete` (the client has
 acknowledged it), and learns it from `locations.xsdat`.
 _Avoid_: completed, done, collected
+
+**Scouted**:
+The client knows what item sits at a location and its classification (progression, useful, filler).
+The client scouts every one of the slot's locations when it connects, so scouted says nothing about
+hints.
+_Avoid_: hinted, known
 
 **Unlocked**:
 The AP item for a thing has been received. Global and permanent like **checked**, and independent
@@ -285,7 +327,9 @@ _Avoid_: checked, learned
 **Active**:
 A tech's effect is applied in the run now playing. Per-run like **researched**. It needs the tech
 **unlocked**, and under Must Research or for any upgrade it needs it **researched** in this run as
-well. A tech with no effect counts as active, because there is nothing left to wait for.
+well. Under Unitsanity Items Upgrades, a shuffled upgrade also needs the **unit row** of the tier
+it upgrades into unlocked; until then it stays researchable and its effect waits (ADR 0007). A tech with no effect
+counts as active, because there is nothing left to wait for.
 _Avoid_: applied, granted, done
 
 ### Units
@@ -333,7 +377,7 @@ only part of the set.
 
 Measured, not inferred ([#46](../../.scratch/playtest/spikes/46/README.md) run 2, all 107 rows of
 one seed's table probed on land and on water): 40 rows exempt — 22 villager rows and 18
-granted-only rows — and a 41st left alone because it *is* the target, the Militia. **No ship and
+granted-only rows — and a 41st left alone because it _is_ the target, the Militia. **No ship and
 no cart is exempt.** Every other row becomes a Militia created on the tile the original stood on,
 water included; nothing is destroyed.
 _Avoid_: immune (that is the mercenary pavilion's separate protection, `MercenarySpawn.xs`)
@@ -344,6 +388,20 @@ everywhere else. `connections/ScenarioCavemanExemptions.py` names them per scena
 `ScenarioUnitLogic.is_granted` drops the **restore** gate for them in that scenario, and
 `/install` renders the matching `CavemanExemption()` into `UnitData.xs`, one
 `if (scenarioId == …)` block calling `ExemptUnitTypeFromCaveman`. It is for a unit the scenario's
-own objective *is*, not one its army merely wants: Joan 2's and Genghis 4's Trade Carts are
+own objective _is_, not one its army merely wants: Joan 2's and Genghis 4's Trade Carts are
 driven somewhere, and a Militia cannot be.
 _Avoid_: caveman-exempt (that is the unit table's per-row flag, the same word for a wider set)
+
+### Client
+
+**Ping flag**:
+One of the four booleans in the ping the client writes to `AP.xsdat`, each enabling a single XS
+rule for that tick: Send Items `ReadItems`, Free Locations `MarkServerLocations`, Send Mercenaries
+`ReadMercenaries`, Send Messages `ReadMessages`. All four rules end in `xsDisableSelf`, so a flag
+buys one run and no more, and the handler owning that channel raises it again while the game has
+not acknowledged the work. Three handlers derive theirs from outstanding state: `in_flight`,
+`is_message_sending`, and `queue_serial` against the packet's `acked_queue_serial`.
+`LocationHandler` stores a boolean instead, because what it wants back is a re-read of a file the
+game already holds rather than a transfer. The completion bool written beside them is not one: it
+calls `AnnounceVictory` and enables no rule.
+_Avoid_: armed flag, arming (that is what a flag does to a rule, not a name for the flag)

@@ -33,6 +33,7 @@ class Genghis6StartingState(ScenarioStartingState):
 
         subotais_army = Has(Age2ItemData.AP_GENGHIS_6_SUBOTAIS_ARMY.item_name)
         self.obtains_unit[Age2HeroData.SUBOTAI] = subotais_army
+        self.obtains_unit[Age2HeroData.HUNTING_WOLF] = subotais_army
         self.obtains_unit[Age2HeroData.KHAN] = subotais_army
         self.obtains_unit[Age2HeroData.SABOTEUR] = subotais_army
 

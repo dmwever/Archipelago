@@ -7,15 +7,16 @@ import struct
 import time
 from typing import List, Protocol
 
-from ... import user_folder
 from worlds.age2de.client.handlers.BuildingHandler import BuildingHandler
 from worlds.age2de.locations.Buildings import Age2BuildingData
 from ..locations.Scenarios import Age2ScenarioData
 
 
 from .handlers.CampaignHandler import CampaignHandler
+from .handlers.FolderHandler import FolderHandler
 from .handlers.InstallHandler import InstallHandler
 from .handlers.ItemHandler import ItemHandler
+from .handlers.LocationHandler import LocationHandler
 from .handlers.MercenaryHandler import MercenaryHandler
 from .handlers.MessageHandler import MessageHandler
 from .handlers.StorageHandler import SpentPush, StorageHandler
@@ -28,7 +29,7 @@ from .. import Age2World
 from ..generation import Identity, SlotData, WorldVersion
 from ..campaign import XsdatFile
 from ..items import Items
-from ..items.Items import Age2ItemData, ScenarioItem
+from ..items.Items import Age2ItemData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Techs import Age2TechData
 
@@ -64,6 +65,9 @@ class APClientInterface(Protocol):
         """Called when the spent record is unknown again; the reply goes to reconcile_spent"""
         pass
 
+    def scout_locations(self):
+        pass
+
 
 class DefaultClientInterface:
     def on_scenario_completion(self, scenario_id: Age2ScenarioData) -> None:
@@ -84,6 +88,9 @@ class DefaultClientInterface:
         pass
 
     def fetch_spent(self) -> None:
+        pass
+
+    def scout_locations(self) -> None:
         pass
 
 
@@ -171,12 +178,12 @@ class Age2GameContext:
     message_handler: MessageHandler
     install_handler: InstallHandler
     item_handler: ItemHandler
+    location_handler: LocationHandler
     storage_handler: StorageHandler
     client_interface: APClientInterface
     missing_since: float = 0.0
     reported_install_mismatch: bool = False
     reported_packet_mismatch: str = ''
-    checked_set_armed: bool = False
 
     def __init__(self, client_interface):
         self.client_interface = client_interface
@@ -191,23 +198,28 @@ class Age2GameContext:
         self.install_handler = InstallHandler()
         self.storage_handler = StorageHandler()
         self.item_handler = ItemHandler()
+        self.location_handler = LocationHandler()
+        self.packet_folder = FolderHandler()
 
-    def connect(self, checked_locations, slot_data, user_folder, slot: int, tag: str,
+    def connect(self, checked_locations, slot_data, user_folder: str | None, slot: int, tag: str,
                 player_name: str):
         self.client_status.slot_id = slot
         self.client_status.tag = tag
         self.client_status.slot_data = slot_data
         self.client_status.player_name = player_name
-        self.update_game_user_folder(user_folder)
         self.client_status.checked_locations = checked_locations
-        self.checked_set_armed = True
+        self.location_handler.send_locations()
+        self.client_interface.scout_locations()
         self.campaign_handler.setup_victory_requirements(slot_data)
-        self.try_startup_game_connection()
-        self.message_handler.add_message("Client Connected!")
+        if user_folder is not None:
+            self.update_game_user_folder(user_folder)
+            self.try_startup_game_connection()
+        self.message_handler.add_message("<GREEN>Client Connected!")
 
     async def disconnect(self):
         if self.client_status.user_folder != '':
             self.flush_files()
+            self.location_handler.try_clear_classification()
         self.running = False
         if self.game_loop != None:
             try:
@@ -218,13 +230,7 @@ class Age2GameContext:
                 self.game_loop.cancel()
             except Exception:
                 logger.exception("Game loop did not end gracefully, continuing disconnect.")
-        self.paused = False
-        self.packet_repeat_count = 0
-        self.missing_since = 0.0
-        self.reported_install_mismatch = False
-        self.reported_packet_mismatch = ''
-        self.checked_set_armed = False
-        self.current_packet = Age2Packet()
+        self.reset_packet_state()
         self.client_status = ClientStatus(unlocked_items=[])
         self.campaign_handler = CampaignHandler([campaign for campaign in Age2CampaignData])
         self.building_handler = BuildingHandler([building for building in Age2BuildingData])
@@ -235,6 +241,27 @@ class Age2GameContext:
         self.install_handler = InstallHandler()
         self.storage_handler = StorageHandler()
         self.item_handler = ItemHandler()
+        self.location_handler = LocationHandler()
+
+    def reset_packet_state(self) -> None:
+        self.paused = False
+        self.packet_repeat_count = 0
+        self.missing_since = 0.0
+        self.reported_install_mismatch = False
+        self.reported_packet_mismatch = ''
+        self.current_packet = Age2Packet()
+
+    def change_user_folder(self, user_folder: str) -> None:
+        if self.client_status.slot_id < 0:
+            return
+        if self.client_status.user_folder != '':
+            self.flush_files()
+            self.location_handler.try_clear_classification()
+        self.campaign_handler.forget_active_scenario()
+        self.reset_packet_state()
+        self.update_game_user_folder(user_folder)
+        self.client_interface.fetch_spent()
+        self.try_startup_game_connection()
 
     def try_startup_game_connection(self) -> bool:
         if self.game_loop is None or self.game_loop.done():
@@ -245,6 +272,7 @@ class Age2GameContext:
 
     def update_game_user_folder(self, user_folder: str):
         self.client_status.user_folder = user_folder
+        self.packet_folder.set_user_folder(self.profile_folder())
         self.message_handler.set_user_folder(self.profile_folder())
         self.building_handler.set_user_folder(self.profile_folder())
         self.mercenary_handler.set_user_folder(self.profile_folder())
@@ -255,6 +283,8 @@ class Age2GameContext:
         self.campaign_handler.set_player_name(self.client_status.player_name)
         self.install_handler.set_user_folder(user_folder)
         self.item_handler.set_user_folder(self.profile_folder())
+        self.location_handler.set_user_folder(self.profile_folder())
+        self.location_handler.set_tag(self.client_status.tag)
         self.storage_handler.set_user_folder(user_folder)
         self.storage_handler.set_tag(self.client_status.tag)
         self.storage_handler.set_player_name(self.client_status.player_name)
@@ -287,14 +317,6 @@ class Age2GameContext:
         self.current_packet = new_pkt
         return status
 
-    def sync_checked_locations(self) -> None:
-        try:
-            with open(self.profile_folder() + "locations.xsdat", "wb") as fp:
-                for location_id in self.client_status.checked_locations:
-                    XsdatFile.write_int(fp, location_id)
-        except Exception as ex:
-            print(ex)
-
     def clear_spent_state(self) -> bool:
         cleared = self.storage_handler.try_clear()
         self.client_interface.fetch_spent()
@@ -326,11 +348,19 @@ class Age2GameContext:
             return
         unlocked = self.client_status.unlocked_items
         self.storage_handler.try_flush()
-        self.mercenary_handler.try_sync_mercenaries(unlocked, self.spent_mercenaries())
+        self.sync_mercenaries()
         delivered = self.item_handler.try_sync_delivered(unlocked, applied)
         if self.storage_handler.mark_spent(delivered):
             self.client_interface.on_item_spent(self.storage_handler.spent_mask())
         self.item_handler.try_write_to_file(self.spent_items())
+
+    def sync_mercenaries(self) -> None:
+        if not self.storage_handler.is_up_to_date():
+            return
+        self.mercenary_handler.try_sync_mercenaries(
+            self.client_status.unlocked_items,
+            self.spent_mercenaries(),
+        )
 
     def sync_mercenary_completion(self, completed: int) -> None:
         mercenary = self.mercenary_handler.read_completion(
@@ -351,11 +381,10 @@ class Age2GameContext:
             self.mercenary_handler.try_flush_from_folder()
             self.campaign_handler.try_flush_from_folder()
             self.item_handler.try_flush_from_folder()
+            self.location_handler.try_flush_from_folder()
             
             if os.path.exists(self.profile_folder() + "AP.xsdat"):
                 os.remove(self.profile_folder() + "AP.xsdat")
-            if os.path.exists(self.profile_folder() + "locations.xsdat"):
-                os.remove(self.profile_folder() + "locations.xsdat")
             if os.path.exists(self.profile_folder() + "buildings.xsdat"):
                 os.remove(self.profile_folder() + "buildings.xsdat")
             if os.path.exists(self.profile_folder() + "techs.xsdat"):
@@ -405,13 +434,16 @@ class Age2GameContext:
             return SlotData.UNSET, SlotData.UNSET
         return SlotData.seed_halves(tag)
 
-    def confirm_checked_set(self, read_count: int) -> None:
-        if read_count != len(self.client_status.checked_locations or ()):
-            self.checked_set_armed = True
+    def refuse_scenario(self, scenario_id: int) -> None:
+        try:
+            with open(self.profile_folder() + "AP.xsdat", "wb") as fp:
+                XsdatFile.write_int(fp, -scenario_id)
+        except Exception as ex:
+            logger.warning("Could not tell the game its scenario is not unlocked: %s", ex)
 
     def ping_game(self) -> None:
-        send_checked_set = (self.checked_set_armed
-                            or len(self.current_packet.location_ids) != 0)
+        send_locations = self.location_handler.are_locations_sending(
+            self.current_packet.location_ids)
         try:
             with open(self.profile_folder() + "AP.xsdat", "wb") as fp:
                 XsdatFile.write_int(fp, self.current_packet.scenario_id)
@@ -423,15 +455,15 @@ class Age2GameContext:
                 XsdatFile.write_int(fp, high)
                 XsdatFile.write_int(fp, low)
                 XsdatFile.write_bool(fp, self.item_handler.in_flight()) # Send Items
-                XsdatFile.write_bool(fp, send_checked_set) # Free Locations
+                XsdatFile.write_bool(fp, send_locations) # Free Locations
                 XsdatFile.write_bool(fp, self.mercenary_handler.queue_serial()
                                      != self.current_packet.acked_queue_serial) # Send Mercenaries
                 XsdatFile.write_bool(fp, self.message_handler.is_message_sending()) # Send Messages
                 XsdatFile.write_bool(fp, self.campaign_handler.active_file.current_scenario.completed)
                 XsdatFile.write_int(fp, self.mercenary_handler.ack()) # Ack mercenary
-            self.checked_set_armed = False
+            self.location_handler.mark_locations_sent()
         except Exception as ex:
-            print(ex)
+            self.packet_folder.report_write_failure("AP.xsdat", ex)
 
 async def short_sleep() -> None:
     await asyncio.sleep(0.5)
@@ -453,10 +485,11 @@ async def status_loop(ctx: Age2GameContext):
 async def status_tick(ctx: Age2GameContext) -> None:
     # Sync files that are scenario-agnostic before connection.
     ctx.campaign_handler.sync_unlocked(ctx.client_status.unlocked_items)
-    ctx.sync_checked_locations()
+    ctx.location_handler.try_sync_checked_locations(ctx.client_status.checked_locations)
     ctx.building_handler.try_sync_buildings(ctx.client_status.unlocked_items)
     ctx.tech_handler.try_sync_techs(ctx.client_status.unlocked_items)
     ctx.unit_handler.try_sync_units(ctx.client_status.unlocked_items)
+    ctx.sync_mercenaries()
     ctx.message_handler.try_write_to_folder()
     
     # Check all unlocked scenarios every 2 seconds to find active scenario.
@@ -465,7 +498,12 @@ async def status_tick(ctx: Age2GameContext) -> None:
         if not ctx.campaign_handler.has_active_scenario():
             ctx.campaign_handler.find_active_scenario()
             if not ctx.campaign_handler.has_active_scenario():
-                ctx.report_install_mismatch_once()
+                refused = ctx.campaign_handler.refused
+                if refused is not None:
+                    ctx.note_scenario_found()
+                    ctx.refuse_scenario(refused.data.id)
+                else:
+                    ctx.report_install_mismatch_once()
                 await long_sleep()
                 return
             else:
@@ -551,10 +589,9 @@ async def status_tick(ctx: Age2GameContext) -> None:
         pass
     
     ctx.sync_delivery(packet.applied_item_count)
-    ctx.confirm_checked_set(packet.checked_locations_count)
+    ctx.location_handler.confirm_checked_locations(packet.checked_locations_count)
 
-    if ctx.message_handler.is_packet_up_to_date(packet.latest_message_id):
-        ctx.message_handler.confirm_messages_recieved(packet.latest_message_id)
+    ctx.message_handler.confirm_messages_recieved(packet.latest_message_id)
     
     if packet.completed == True and not ctx.campaign_handler.is_active_scenario_complete():
         ctx.campaign_handler.complete_active_scenario()

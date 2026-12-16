@@ -17,6 +17,7 @@ class UnitEntranceKind:
     train = "train"              # you built something that turns them out
     startup = "startup"          # the scenario handed it over before you touched anything
     trigger = "trigger"          # a trigger hands it over during play
+    town_center = "town_center"
     conversion = "conversion"    # you took someone else's - a placeholder, closed by UnitRules
 
 class UnitEntrance(Entrance):
@@ -93,6 +94,7 @@ class UnitRegions:
         for scenario, scenario_region in self.scenario_regions.items():
             self.add_scenario_start_entrance(label, region, scenario, scenario_region)
             self.add_scenario_trigger_entrance(label, region, scenario, scenario_region)
+            self.add_scenario_town_center_entrance(label, region, scenario, scenario_region)
         return region
 
     def add_building_entrance(self, line: Age2UnitLineData, region: UnitRegion,
@@ -111,6 +113,12 @@ class UnitRegions:
         if self.world.pool.units.trigger_grants(scenario, region.target):
             self.add_entrance(source, region, UnitEntranceKind.trigger, scenario,
                               f"{label} by {scenario.scenario_name} Trigger")
+
+    def add_scenario_town_center_entrance(self, label: str, region: UnitRegion,
+                                          scenario: Age2ScenarioData, source: Region) -> None:
+        if self.world.pool.units.town_center_grants(scenario, region.target):
+            self.add_entrance(source, region, UnitEntranceKind.town_center, scenario,
+                              f"{label} by {scenario.scenario_name} Town Center")
 
     def add_conversion_entrance(self, label: str, region: UnitRegion,
                                 scenario: Age2ScenarioData, source: Region) -> None:

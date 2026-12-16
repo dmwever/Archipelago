@@ -39,7 +39,8 @@ class UnitPool:
             self._trainable.add(Age2UnitData.VILLAGER_FEMALE)
         self._granted = {grant
                          for scenario in self._scenarios
-                         for grant in scenario.startup_units + scenario.trigger_units}
+                         for grant in [*scenario.startup_units, *scenario.trigger_units,
+                                       *scenario.civ.town_center_units]}
 
 
     def is_villager(self, unit: Age2UnitData) -> bool:
@@ -113,11 +114,11 @@ class UnitPool:
         return [Age2UnitData.VILLAGER_MALE, Age2UnitData.VILLAGER_FEMALE] + [job for job in Age2VillagerJobData if self.job_possible(job)]
 
     def job_possible(self, job: Age2VillagerJobData) -> bool:
-        if job.building is not None and not self._civs.builds(job.building):
-            return False
+        if job.building is not None and self._civs.builds(job.building):
+            return True
         scenarios = JOB_TO_SCENARIOS.get(job.job_name)
         if scenarios is None:
-            return True
+            return job.building is None
         return any(scenario in scenarios for scenario in self._scenarios)
 
     @property
@@ -184,6 +185,10 @@ class UnitPool:
             return any(isinstance(grant, Age2UnitData) and grant.line is target
                        for grant in scenario.trigger_units)
         return target in scenario.trigger_units
+
+
+    def town_center_grants(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
+        return target in scenario.civ.town_center_units
 
 
     def items(self, lines: Iterable[Age2UnitLineData], units: Iterable[Age2UnitData],

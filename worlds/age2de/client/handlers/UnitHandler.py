@@ -40,4 +40,4 @@ class UnitHandler(FolderHandler):
                     if managed.unlocked:
                         XsdatFile.write_int(fp, managed.item.id)
         except Exception as ex:
-            print(ex)
+            self.report_write_failure("units.xsdat", ex)

@@ -17,7 +17,8 @@ class Attila3Rules(ScenarioRules):
 
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_GREEN_DOCK_NORTH], self.has_military | self.has_navy)
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_GREEN_DOCK_SOUTH], self.has_military | self.has_navy)
-        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_RED_DOCK], self.has_navy)
+        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_RED_DOCK],
+                            self.has_navy | defeats(Age2PlayerData.ATT3_PHILIPPOPOLIS))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_GREEN_TC], defeats(Age2PlayerData.ATT3_MARCIANOPOLIS))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_RED_TC], defeats(Age2PlayerData.ATT3_PHILIPPOPOLIS))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_RED_MARKET], self.has_military)
@@ -25,8 +26,10 @@ class Attila3Rules(ScenarioRules):
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BUILD_CASTLE],
                             self.scenario_logic.buildings.can_build(Age2BuildingData.CASTLE))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BLUE_COGS], self.has_navy)
-        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BLUE_DOCK_NORTH], self.has_navy)
-        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BLUE_DOCKS_SOUTH], self.has_navy)
+        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BLUE_DOCK_NORTH],
+                            self.has_navy | defeats(Age2PlayerData.ATT3_CONSTANTINOPLE))
+        self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_BLUE_DOCKS_SOUTH],
+                            self.has_navy | defeats(Age2PlayerData.ATT3_CONSTANTINOPLE))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_THREATEN_WONDER], defeats(Age2PlayerData.ATT3_CONSTANTINOPLE))
         self.world.set_rule(self.locations[Age2ScenarioLocationData.ATT3_DESTROY_WONDER], defeats(Age2PlayerData.ATT3_CONSTANTINOPLE))
 

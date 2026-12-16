@@ -28,7 +28,6 @@ class Joan2StartingState(ScenarioStartingState):
         by_sea = has_dock & logic.units.survives_caveman(U.TRANSPORT_SHIP)
         can_reach_orleans = Has(Age2ItemData.AP_JOAN_2_ORLEANS.item_name) & (has_carts | by_sea)
 
-        self.has_vils = can_reach_orleans
         self.housing[Strength.AT_SCALE] = can_reach_orleans
         self.starts_with_building[Age2BuildingData.TOWN_CENTER] = can_reach_orleans
         self.starts_with_building[Age2BuildingData.MILL] = can_reach_orleans

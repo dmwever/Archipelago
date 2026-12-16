@@ -3,11 +3,13 @@ import logging
 import sys
 
 from BaseClasses import CollectionState
+from NetUtils import JSONMessagePart
 
 from test.bases import WorldTestBase
 from test.general import setup_solo_multiworld
 
 from .. import Age2World, AGE2_DE
+from ..explain.Layout import SAYS
 from ..items.Items import Resource
 from ..logic.custom_logic.EconomyRoutes import EconomyRoutesYield, Strength
 
@@ -64,6 +66,24 @@ class Age2RuleTestBase(unittest.TestCase):
         self.world = world
         self.multiworld = world.multiworld
         return world
+
+    def checked_text(self, parts: list[JSONMessagePart] | None) -> str | None:
+        if parts is None:
+            return None
+        answer = "".join(part["text"] for part in parts)
+        for line in answer.splitlines():
+            self.assertNotEqual("True", line.strip().split(SAYS)[0], answer)
+        return answer
+
+    def plain(self, typed: str, state: CollectionState) -> str | None:
+        return self.checked_text(self.world.explain_rule(typed, state))
+
+    def more(self, number: int, state: CollectionState) -> str | None:
+        return self.checked_text(self.world.explain_more(str(number), state))
+
+    @staticmethod
+    def marker(line: str) -> int:
+        return int(line.split("[/explain_more ")[1].rstrip("]"))
 
     def state_without(self, *item_names: str) -> CollectionState:
         state = CollectionState(self.multiworld)

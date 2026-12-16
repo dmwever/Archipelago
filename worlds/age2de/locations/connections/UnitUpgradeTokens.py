@@ -342,6 +342,7 @@ UNIT_TO_UPGRADE_TOKENS: dict[Age2UnitData, list[Age2ItemData]] = {
     Age2UnitData.ELITE_IBIRAPEMA_WARRIOR: [Age2ItemData.UPGRADE_CLUB],
     # Temple Guard Line
     Age2UnitData.TEMPLE_GUARD: [Age2ItemData.UPGRADE_SHIELD, Age2ItemData.UPGRADE_SPEAR],
+    Age2UnitData.ELITE_TEMPLE_GUARD: [Age2ItemData.UPGRADE_SHIELD, Age2ItemData.UPGRADE_SPEAR],
     # Catapult Galleon Line
     Age2UnitData.CATAPULT_GALLEON: [Age2ItemData.UPGRADE_SIEGEWORKS, Age2ItemData.UPGRADE_STONE, Age2ItemData.UPGRADE_BOAT],
     # Mounted Crossbowman Line
