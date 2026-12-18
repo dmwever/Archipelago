@@ -8,6 +8,7 @@ __pycache__/
 # bench/README.md cites it, so it is not throwaway.
 _*.yaml
 !_full_shuffle.yaml
+!_valid_10k.yaml
 
 # A fuzz run's output is per-run noise, except the benchmark results stored out of it. The fill
 # gate in bench/README.md compares a new run against ones recorded here, so those have to
@@ -24,3 +25,5 @@ fuzz_output*/*
 
 # A scratch log from one run, not a stored result.
 bench/replay_items.log
+
+recordings/

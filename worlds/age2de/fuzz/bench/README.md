@@ -57,6 +57,70 @@ Run it here, not from a path copied into the ticket.
    generation had already succeeded. Read `ok`. Those runs also lack `order_kept` / `order_pruned`,
    which `compare.py` now reports as "not recorded on both sides" rather than dying on.
 
+## Reachability recording
+
+The fill gate shows whether a seed still fills. The reachability recording shows whether the logic
+still answers the same: a standing record of what today's rules reach, so a logic rework can prove
+it is 1-1 (zero differences) and a deliberate logic change can trace every difference it makes.
+After each deliberate change, record again; that recording becomes the new baseline.
+
+**What it holds.** 10,000 generations, each built up to the fill and asked 300 random item sets: a
+random share of the pool, or every third set the full pool minus 0-12 items. For each set, every
+location and event location is answered by name. Item sets are stored as item names (the pool, and
+a bitmask over it per set), so a world whose own pool rolls differently is asked the same sets. Its
+starting items are a separate list: the precollected items and what Local Start would pick.
+
+**The 100** are a greedy cover of every scenario and option value in the 10,000, filled up to 100
+at random (`pick_100.py`; ranges such as `trap_percentage` and the weights in `trap_distribution`
+are left out of the cover). They record
+more: per location the smallest item set found by dropping items until the location shuts
+(irreducible, not a proven minimum), each near miss (that set minus one item), and the inner
+questions, every rule that carries a label today (`Named`, the scenario questions, the economy and
+its routes), answered on every set.
+
+**The key map.** `reach_keys.json` names, for a world whose rules moved, what answers a recorded
+label now: `{"<label>": {"region": "<name>"}}`, `{"location": "<name>"}` or `{"named": "<label>"}`.
+A label it leaves out is answered by the rule that still carries that label; a label nothing
+answers fails the comparison. It exists for the region rework and is deleted by its units step.
+
+**The YAMLs** live in Home, `ageipelago/.scratch/region-logic/recording/yamls/`, with the list of
+the 100 beside them as `the-100.txt`. They were rolled once, and roll again identically, with
+`_valid_10k.yaml`, `PYTHONHASHSEED=0` and `seeding_hook.py`, which seeds the roll and saves each
+YAML under seed `<run> + 1` without generating it. The meta excludes every combination
+`inspect_options` rejects and keeps the ones it corrects with a warning. From an empty folder:
+
+    PYTHONHASHSEED=0 PYTHONPATH="<checkout>;<checkout>/worlds/age2de/fuzz/bench;<checkout>/worlds/age2de/fuzz" \
+        python <checkout>/worlds/age2de/fuzz/fuzz.py -r 10000 -j 18 -g age2de -n 1 \
+        -m <checkout>/worlds/age2de/fuzz/_valid_10k.yaml -t 90 --skip-output --hook seeding_hook:Hook
+
+**The recording** is local and gitignored, under `../recordings/<commit>/`; it regenerates from its
+commit. `record.py` sets `PYTHONHASHSEED=0` itself and is resumable. From
+`worlds/age2de/fuzz/bench/`, with `<yamls>` the Home folder above:
+
+    # 1. Record the baseline, the 100 deep.
+    python record.py ../../../.. <yamls> ../recordings/<commit> 18 --deep-list <yamls>/../the-100.txt
+    python replay.py ../../../.. <yamls> ../recordings/<commit>/replay.jsonl 18
+
+    # 2. Record the change, asking the baseline's item sets.
+    python record.py ../../../.. <yamls> ../recordings/<change> 18 --sets-from ../recordings/<commit>
+    python replay.py ../../../.. <yamls> ../recordings/<change>/replay.jsonl 18
+
+    # 3. Compare.
+    python compare_reach.py ../recordings/<commit> ../recordings/<change> --report ../recordings/<change>/report.json
+
+To choose the 100 again, after a fresh 10,000 recording: `python pick_100.py ../recordings/<commit>
+<yamls>/../the-100.txt`, then rerun step 1, which records only the 100 deep.
+
+**Pass:** zero different answers, zero fill failures in `replay.jsonl`, zero labels without an
+answer, and no location on one side only. An event location on one side only goes in the `added`
+or `removed` list, and a generation whose starting items differ goes in the "start differs" list,
+a Local Start finding; neither fails. `--no-fill` skips the fill check for a quick look at part of
+a recording. The comparer prints, per differing location and label, how many sets opened and
+closed it, which is where tracing a difference starts.
+
+**Cost**, on the desktop at `-j 18`: about 75 minutes and 145 MB for the 10,000, measured on
+`d3b650057`; the 100 deep add 11 minutes and 16 MB. Plan about 2 hours for the fill replay.
+
 ## Stored runs
 
 All on the current set, `../fuzz_output_3b3762449/yamls/`.

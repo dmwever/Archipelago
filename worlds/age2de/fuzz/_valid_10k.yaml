@@ -1,0 +1,22 @@
+"Age Of Empires II: Definitive Edition":
+  fuzz_constraints:
+    - {option: starting_campaigns, if_value: [Attila the Hun], then_include: {enabled_campaigns: [Attila the Hun]}}
+    - {option: starting_campaigns, if_value: [Joan of Arc], then_include: {enabled_campaigns: [Joan of Arc]}}
+    - {option: starting_campaigns, if_value: [Genghis Khan], then_include: {enabled_campaigns: [Genghis Khan]}}
+    - {option: starting_campaigns, if_value: [Attila the Hun, Joan of Arc], then_include: {enabled_campaigns: [Attila the Hun]}}
+    - {option: starting_campaigns, if_value: [Joan of Arc, Attila the Hun], then_include: {enabled_campaigns: [Joan of Arc]}}
+    - {option: starting_campaigns, if_value: [Attila the Hun, Genghis Khan], then_include: {enabled_campaigns: [Attila the Hun]}}
+    - {option: starting_campaigns, if_value: [Genghis Khan, Attila the Hun], then_include: {enabled_campaigns: [Genghis Khan]}}
+    - {option: starting_campaigns, if_value: [Joan of Arc, Genghis Khan], then_include: {enabled_campaigns: [Joan of Arc]}}
+    - {option: starting_campaigns, if_value: [Genghis Khan, Joan of Arc], then_include: {enabled_campaigns: [Genghis Khan]}}
+    - {option: starting_campaigns, if_value: [Attila the Hun, Joan of Arc, Genghis Khan], then_include: {enabled_campaigns: [Attila the Hun]}}
+    - {option: starting_campaigns, if_value: [Attila the Hun, Genghis Khan, Joan of Arc], then_include: {enabled_campaigns: [Attila the Hun]}}
+    - {option: starting_campaigns, if_value: [Joan of Arc, Attila the Hun, Genghis Khan], then_include: {enabled_campaigns: [Joan of Arc]}}
+    - {option: starting_campaigns, if_value: [Joan of Arc, Genghis Khan, Attila the Hun], then_include: {enabled_campaigns: [Joan of Arc]}}
+    - {option: starting_campaigns, if_value: [Genghis Khan, Attila the Hun, Joan of Arc], then_include: {enabled_campaigns: [Genghis Khan]}}
+    - {option: starting_campaigns, if_value: [Genghis Khan, Joan of Arc, Attila the Hun], then_include: {enabled_campaigns: [Genghis Khan]}}
+    - option: enabled_campaigns
+      ensure_any:
+        - Attila the Hun
+        - Joan of Arc
+        - Genghis Khan

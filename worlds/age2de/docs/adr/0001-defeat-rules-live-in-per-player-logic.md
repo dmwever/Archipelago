@@ -34,7 +34,9 @@ that both the victory rules and the trade logic read.
   ("<scenario>: Can Defeat <player>") whose rule is `defeats(player)`, and trade asks for the event
   item. The sweep settles the cycle. A test builds every defeat and trade rule to guard this.
 - The move must preserve behaviour: every location rule is snapshotted on `v0.3.0` before it and
-  compared after each campaign moves; the snapshot is deleted once the move is complete.
+  compared after each campaign moves; the snapshot is deleted once the move is complete. A logic
+  move now uses the standing reachability recorder instead of a throwaway snapshot: see
+  "Reachability recording" in `fuzz/bench/README.md`.
 - Trade usability lives only on the players; there are no scenario-level market or dock flags, and
   whether P1 has a trading ally is read straight off them. Trade access records judged usability, not
   whether the building exists; do not correct it from a scenario scan.

@@ -52,11 +52,12 @@ class Age2RuleTestBase(unittest.TestCase):
 
     campaigns = ["Attila the Hun", "Joan of Arc"]
     starting_campaigns = ["Attila the Hun"]
+    seed: int | None = None
 
     def build(self, **options) -> Age2World:
         # No steps here: generate_early is what reads enabled_campaigns, so running it before these
         # writes would pin the world to the default campaign and ignore every option below.
-        world = setup_solo_multiworld(Age2World, ()).worlds[1]
+        world = setup_solo_multiworld(Age2World, (), self.seed).worlds[1]
         world.options.enabled_campaigns.value = set(self.campaigns)
         world.options.starting_campaigns.value = set(self.starting_campaigns)
         for name, value in options.items():
