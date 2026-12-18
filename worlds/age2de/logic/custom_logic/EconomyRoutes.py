@@ -10,6 +10,7 @@ from NetUtils import JSONMessagePart
 from rule_builder.rules import False_, Or, Rule, True_
 
 from ...items.Items import Resource
+from ..built_once import ResolvedOnce
 
 if TYPE_CHECKING:
     from ... import Age2World
@@ -28,7 +29,7 @@ Yield = Resource | RouteResource
 
 
 @dataclasses.dataclass(frozen=True, eq=False)
-class EconomyRoute:
+class EconomyRoute(ResolvedOnce):
     name: str
     yields: Mapping[Yield, Strength]
     leaf: Rule
@@ -36,6 +37,14 @@ class EconomyRoute:
 
     def is_yielding_resource_at_strength(self, resource: Yield, strength: Strength) -> bool:
         return resource in self.yields and self.yields[resource] >= strength
+
+    def resolved(self, world: "Age2World") -> ResolvedEconomyRoute:
+        return self.resolved_once(world, lambda: ResolvedEconomyRoute(
+            name=self.name,
+            yields=dict(self.yields),
+            leaf=self.leaf.resolve(world),
+            needs=dict(self.needs),
+        ))
 
 
 @dataclasses.dataclass(frozen=True, eq=False)
@@ -49,6 +58,40 @@ class ResolvedEconomyRoute:
         return resource in self.yields and self.yields[resource] >= strength
 
 
+YIELD_SLOTS: dict[Yield, int] = {made: slot for slot, made in enumerate((*Resource, *RouteResource))}
+
+
+@dataclasses.dataclass(frozen=True, eq=False)
+class SlottedRoute:
+    index: int
+    route: ResolvedEconomyRoute
+    needs: tuple[tuple[int, int], ...]
+    yields: tuple[tuple[int, int], ...]
+
+    @classmethod
+    def of(cls, index: int, route: ResolvedEconomyRoute) -> SlottedRoute:
+        return cls(
+            index,
+            route,
+            tuple((YIELD_SLOTS[need], int(strength)) for need, strength in route.needs.items()),
+            tuple((YIELD_SLOTS[made], int(strength)) for made, strength in route.yields.items()),
+        )
+
+    def is_short(self, supplied: list[int]) -> bool:
+        for slot, strength in self.needs:
+            if supplied[slot] < strength:
+                return True
+        return False
+
+    def supply(self, supplied: list[int]) -> bool:
+        raised = False
+        for slot, strength in self.yields:
+            if supplied[slot] < strength:
+                supplied[slot] = strength
+                raised = True
+        return raised
+
+
 @dataclasses.dataclass()
 class EconomyRoutes(Rule["Age2World"], game="Age Of Empires II: Definitive Edition"):
     routes: tuple[EconomyRoute, ...] = ()
@@ -56,15 +99,7 @@ class EconomyRoutes(Rule["Age2World"], game="Age Of Empires II: Definitive Editi
 
     @override
     def _instantiate(self, world: "Age2World") -> Rule.Resolved:
-        routes = tuple(
-            ResolvedEconomyRoute(
-                name=route.name,
-                yields=dict(route.yields),
-                leaf=route.leaf.resolve(world),
-                needs=dict(route.needs),
-            )
-            for route in self.routes
-        )
+        routes = tuple(route.resolved(world) for route in self.routes)
         return self.Resolved(
             routes,
             self.label,
@@ -97,40 +132,39 @@ class EconomyRoutes(Rule["Age2World"], game="Age Of Empires II: Definitive Editi
             compare=False,
         )
 
+        waiting: tuple[SlottedRoute, ...] = dataclasses.field(init=False, repr=False, compare=False)
+
         def __post_init__(self) -> None:
             super().__post_init__()
-            possible = self._least_fixpoint(
-                range(len(self.routes)),
-                lambda route: not route.leaf.always_false,
-            )
-            certain = self._least_fixpoint(
-                range(len(self.routes)),
-                lambda route: route.leaf.always_true,
-            )
+            slotted = tuple(SlottedRoute.of(index, route) for index, route in enumerate(self.routes))
+            possible = self._least_fixpoint(slotted, lambda route: not route.leaf.always_false)
+            certain = self._least_fixpoint(slotted, lambda route: route.leaf.always_true)
             object.__setattr__(self, "possible", possible)
             object.__setattr__(self, "certain", certain)
             object.__setattr__(self, "yielding", {})
             object.__setattr__(self, "running_rules", {})
             object.__setattr__(self, "walked", {})
+            object.__setattr__(self, "waiting", tuple(route for route in slotted if route.index in possible))
 
         def _least_fixpoint(
             self,
-            candidates: Iterable[int],
+            candidates: Iterable[SlottedRoute],
             holds: Callable[[ResolvedEconomyRoute], bool],
         ) -> frozenset[int]:
-            running: set[int] = set()
-            supplied: dict[Yield, Strength] = {}
+            running: list[int] = []
+            supplied = [0] * len(YIELD_SLOTS)
+            waiting = list(candidates)
             changed = True
-            while changed:
+            while changed and waiting:
                 changed = False
-                for index in candidates:
-                    if index in running:
-                        continue
-                    route = self.routes[index]
-                    if self.are_needs_met(route, supplied) and holds(route):
-                        running.add(index)
-                        supplied = self.supplied_by(running)
-                        changed = True
+                short: list[SlottedRoute] = []
+                for candidate in waiting:
+                    if candidate.is_short(supplied):
+                        short.append(candidate)
+                    elif holds(candidate.route):
+                        running.append(candidate.index)
+                        changed = candidate.supply(supplied) or changed
+                waiting = short
             return frozenset(running)
 
         def supplied_by(self, running: Iterable[int]) -> dict[Yield, Strength]:
@@ -152,10 +186,7 @@ class EconomyRoutes(Rule["Age2World"], game="Age Of Empires II: Definitive Editi
             )
 
         def running(self, state: CollectionState) -> frozenset[int]:
-            return self._least_fixpoint(
-                sorted(self.possible),
-                lambda route: route.leaf(state),
-            )
+            return self._least_fixpoint(self.waiting, lambda route: route.leaf(state))
 
         def remember(self, state: CollectionState, running: frozenset[int]) -> None:
             if not self.caching_enabled:
@@ -208,6 +239,9 @@ class EconomyRoutes(Rule["Age2World"], game="Age Of Empires II: Definitive Editi
             running = self.running(state)
             self.remember(state, running)
             return bool(running)
+
+        def asked_rules(self) -> tuple[Rule.Resolved, ...]:
+            return tuple(route.route.leaf for route in self.waiting)
 
         def dependencies(self, kind: str) -> dict[str, set[int]]:
             if kind in self.walked:
@@ -289,6 +323,9 @@ class EconomyRouteRunning(Rule["Age2World"], game="Age Of Empires II: Definitive
             running = self.economy.running(state)
             self.economy.remember(state, running)
             return self.index in running
+
+        def asked_rules(self) -> tuple[Rule.Resolved, ...]:
+            return (self.economy,)
 
         @override
         def item_dependencies(self) -> dict[str, set[int]]:

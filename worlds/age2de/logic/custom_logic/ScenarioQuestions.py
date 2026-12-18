@@ -91,6 +91,9 @@ class ScenarioQuestion(Rule["Age2World"], game="Age Of Empires II: Definitive Ed
         def _evaluate(self, state: CollectionState) -> bool:
             return self.answer(state)
 
+        def asked_rules(self) -> tuple[Rule.Resolved, ...]:
+            return (self.answer,)
+
         def mine(self, dependencies: dict[str, set[int]]) -> dict[str, set[int]]:
             """The child's dependencies, and this wrapper's own id alongside them."""
             return {name: ids | {id(self)} for name, ids in dependencies.items()}

@@ -62,6 +62,7 @@ class TestSourcesPerScenario(EconomyTestBase):
                                  can_forage=mock.Mock(return_value=False_()),
                                  can_farm=mock.Mock(return_value=False_()),
                                  can_work_fish_traps=mock.Mock(return_value=False_())):
+            self.world.rules.logic.forget_answers()
             self.assertTrue(self.is_false(
                 self.easy(Age2ScenarioData.AP_ATTILA_4, Resource.FOOD)))
             self.assertTrue(self.is_false(
@@ -555,11 +556,11 @@ class TestEveryScenarioCanLive(EconomyTestBase):
         base_only = {tier: (True_() if tier is Tier.BASE else False_()) for tier in Tier}
         with mock.patch.object(economy_module.ScenarioResourceLogic, "tier_gates",
                                lambda self, kind="land": base_only):
-            self.world.rules.logic.scenario_answers.clear()
+            self.world.rules.logic.forget_answers()
             after = {(scenario, resource)
                      for scenario in self.playable() for resource in Resource
                      if not self.is_false(self.easy_answer(scenario, resource))}
-        self.world.rules.logic.scenario_answers.clear()
+        self.world.rules.logic.forget_answers()
 
         self.assertTrue(after < before,
                         "gating every tier but the base should cost somebody something")

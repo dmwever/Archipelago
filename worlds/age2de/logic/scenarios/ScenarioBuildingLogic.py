@@ -8,6 +8,7 @@ from ...items.Items import Age2ItemData, Resource
 
 from ...locations.Ages import Age2AgeData
 from ...locations.Buildings import Age2BuildingData
+from ..built_once import built_once
 from ..custom_logic.ScenarioQuestions import ScenarioCanBuild
 
 if TYPE_CHECKING:
@@ -58,6 +59,7 @@ class ScenarioBuildingLogic:
             rule = rule & self.scenario.has_building(prerequisite)
         return rule
 
+    @built_once
     def can_build_anything(self) -> Rule:
         return Or(*[self.can_build_structurally(building) & self.scenario.economy.can_pay_some(building.cost)
                     & self.scenario.ages.can_advance(building.age)
@@ -67,6 +69,7 @@ class ScenarioBuildingLogic:
     def can_build_tc(self) -> Rule:
         return self.buildings.can_build_tc() & self.scenario.has_builders()
 
+    @built_once
     def can_build_tc_as_defence(self) -> Rule:
         return self.scenario.named(
             "can build a second Town Center as a defence",
@@ -78,6 +81,7 @@ class ScenarioBuildingLogic:
                 & self.scenario.ages.has_reached(Age2AgeData.CASTLE)
                 & self.scenario.ages.can_advance_in_economy(Age2AgeData.CASTLE))
 
+    @built_once
     def can_build_tc_as_camp(self) -> Rule:
         return self.scenario.named(
             "can build a second Town Center as a camp",
@@ -88,6 +92,7 @@ class ScenarioBuildingLogic:
         return (self.can_build_structurally(B.TOWN_CENTER)
                 & self.scenario.ages.has_reached(Age2AgeData.CASTLE))
 
+    @built_once
     def can_build_castle_of_some_stone(self) -> Rule:
         return self.scenario.named(
             "can build a Castle out of some stone",
@@ -102,6 +107,7 @@ class ScenarioBuildingLogic:
                 & self.scenario.economy.can_pay_some([Resource.STONE])
                 & self.scenario.ages.can_advance_in_economy(Age2AgeData.CASTLE))
 
+    @built_once
     def is_fortified(self) -> Rule:
         return self.scenario.named("has a built defence", self._fortified())
 
@@ -123,6 +129,7 @@ class ScenarioBuildingLogic:
                     & advance)
         return buildable & self.scenario.economy.can_pay_some(building.cost) & advance
 
+    @built_once
     def can_hold_a_shoreline(self) -> Rule:
         return ((self.scenario.has_building_paid_for_some(B.MILL) & self.is_fortified())
                 | self.can_build_tc_as_defence()

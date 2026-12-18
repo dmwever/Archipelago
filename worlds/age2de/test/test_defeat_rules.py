@@ -216,13 +216,13 @@ class TestACastleArmyPaysTheTownCenterItAdvancesAt(bases.Age2RuleTestBase):
             for building in Age2BuildingData
                 if building is not Age2BuildingData.TOWN_CENTER
         }
-        self.addCleanup(logic.scenario_answers.clear)
+        self.addCleanup(logic.forget_answers)
         with (
             mock.patch.object(ScenarioHasEasyResource, "answer", lambda asked, scenario: True_()),
             mock.patch.object(ScenarioHasSomeResource, "answer", lambda asked, scenario: True_()),
             mock.patch.dict(attila_4.starting_state.starts_with_building, standing),
         ):
-            logic.scenario_answers.clear()
+            logic.forget_answers()
             burgundy = attila_4.player_logic.defeats(Age2PlayerData.ATT4_BURGUNDY)
             defeats = burgundy.resolve(self.world)
         return bool(defeats(state))

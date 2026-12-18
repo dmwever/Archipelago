@@ -18,7 +18,6 @@ class UnitEntranceKind:
     startup = "startup"          # the scenario handed it over before you touched anything
     trigger = "trigger"          # a trigger hands it over during play
     town_center = "town_center"
-    conversion = "conversion"    # you took someone else's - a placeholder, closed by UnitRules
 
 class UnitEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, kind: str,
@@ -83,7 +82,6 @@ class UnitRegions:
         for scenario, scenario_region in self.scenario_regions.items():
             self.add_scenario_start_entrance(line.line_name, region, scenario, scenario_region)
             self.add_scenario_trigger_entrance(line.line_name, region, scenario, scenario_region)
-            self.add_conversion_entrance(line.line_name, region, scenario, scenario_region)
         return region
 
     def add_special_region(self, special: UnitLocation) -> UnitRegion:
@@ -119,11 +117,6 @@ class UnitRegions:
         if self.world.pool.units.town_center_grants(scenario, region.target):
             self.add_entrance(source, region, UnitEntranceKind.town_center, scenario,
                               f"{label} by {scenario.scenario_name} Town Center")
-
-    def add_conversion_entrance(self, label: str, region: UnitRegion,
-                                scenario: Age2ScenarioData, source: Region) -> None:
-        self.add_entrance(source, region, UnitEntranceKind.conversion, scenario,
-                          f"{label} by {scenario.scenario_name} Conversion")
 
     def add_entrance(self, source: Region, region: UnitRegion, kind: str,
                      via: Age2BuildingData | Age2ScenarioData, name: str) -> None:

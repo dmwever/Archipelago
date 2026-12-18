@@ -67,7 +67,7 @@ class ScanDecidesResourcesTestBase(bases.Age2RuleTestBase):
 
     def scan(self, scenario: ScenarioLogic, **counts: int) -> None:
         scenario.economy.counts = dataclasses.replace(scenario.economy.counts, **counts)
-        self.world.rules.logic.scenario_answers.clear()
+        self.world.rules.logic.forget_answers()
 
 class TestNoStartingResourceFlagRemains(ScanDecidesResourcesTestBase):
 

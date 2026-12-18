@@ -11,6 +11,7 @@ from ..locations.VillagerJobs import Age2VillagerJobData
 from rule_builder.rules import False_, Has, Or, Rule, True_
 
 from ..items.Items import Age2ItemData, Resource
+from .built_once import built_once
 from .custom_logic.EconomyRoutes import Strength
 from .custom_logic.Named import Named
 from .custom_logic.ScenarioQuestions import ScenarioHasBuilding, a_or_an
@@ -78,15 +79,18 @@ class ScenarioLogic:
         self.routes = ScenarioRoutesLogic(self)
         self.player_logic = ScenarioPlayerLogic(self)
 
+    @built_once
     def has_vils(self) -> Rule:
         return self.named("has villagers",
                           self.units.is_granted(Age2UnitData.VILLAGER_MALE)
                           | self.units.is_granted(Age2UnitData.VILLAGER_FEMALE))
 
+    @built_once
     def has_male_vils(self) -> Rule:
         return self.named("has male villagers",
                           self.units.is_granted(Age2UnitData.VILLAGER_MALE))
 
+    @built_once
     def has_female_vils(self) -> Rule:
         return self.named("has female villagers",
                           self.units.is_granted(Age2UnitData.VILLAGER_FEMALE) | self.has_base())
@@ -96,6 +100,7 @@ class ScenarioLogic:
         profession arrives: without it a villager can never swap into a Builder."""
         return self.has_vils() & self.logic.units.has_profession_item(Age2VillagerJobData.BUILDER_MALE)
 
+    @built_once
     def has_base(self) -> Rule:
         """A base, paid for: a Town Center standing or built, the ground to stand it on, the
         Villager Line and the villagers' food. Paid by the items that seed it, never by an easy
@@ -123,6 +128,7 @@ class ScenarioLogic:
             return authored
         return False_()
 
+    @built_once
     def builds_first_tc(self) -> Rule:
         state = self.starting_state
         can_build_tc = self.buildings.can_build(Age2BuildingData.TOWN_CENTER)
@@ -145,6 +151,7 @@ class ScenarioLogic:
             return authored
         return False_()
 
+    @built_once
     def has_building_structurally(self, building: Age2BuildingData) -> Rule:
         return self.named(f"has {a_or_an(building.building_name)} {building.building_name}, "
                           "standing or buildable",
@@ -157,6 +164,7 @@ class ScenarioLogic:
     def is_seeded(self, building: Age2BuildingData) -> bool:
         return building.seed_item in self.logic.world.pool.resources.seeds
 
+    @built_once
     def has_seeded_building(self, building: Age2BuildingData) -> Rule:
         return self.named(f"has {a_or_an(building.building_name)} {building.building_name}, "
                           "standing or seeded",
@@ -177,6 +185,7 @@ class ScenarioLogic:
     def has_building(self, building: Age2BuildingData) -> Rule:
         return ScenarioHasBuilding(scenario=self.scenario, building=building)
 
+    @built_once
     def has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:
         return self.named(
             f"has {a_or_an(building.building_name)} {building.building_name}, "

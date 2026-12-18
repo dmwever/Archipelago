@@ -25,6 +25,7 @@ from ...locations.connections.UnitRoles import (
     UnitRole,
 )
 from ...locations.connections.VillagerJobResources import scenario_has_job_resource
+from ..built_once import built_once
 from ..custom_logic.EconomyRoutes import Strength
 from ..custom_logic.ScenarioQuestions import ScenarioCanTrain
 
@@ -38,7 +39,6 @@ if TYPE_CHECKING:
 VILLAGER_LINES = (Age2UnitLineData.VILLAGER_MALE_LINE, Age2UnitLineData.VILLAGER_FEMALE_LINE)
 
 
-
 class ScenarioUnitLogic:
     def __init__(self, scenario: 'ScenarioLogic'):
         self.scenario = scenario
@@ -47,6 +47,7 @@ class ScenarioUnitLogic:
 
     # -- training ----------------------------------------------------------------------------
 
+    @built_once
     def can_train_structurally(self, unit: Age2UnitData) -> Rule:
         """Everything training it asks for except paying for it."""
         if not unit.logic_buildings or not self.scenario.civilization.trains(unit):
@@ -88,6 +89,7 @@ class ScenarioUnitLogic:
 
     # -- fielding ----------------------------------------------------------------------------
 
+    @built_once
     def can_field(self, line: Age2UnitLineData, age: Age2AgeData | None = None) -> Rule:
         rule = self._field(line, age, paid=True)
         if isinstance(rule, False_):

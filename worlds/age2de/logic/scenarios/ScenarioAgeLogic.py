@@ -9,6 +9,7 @@ from ...items.Items import Resource
 from ...locations.Ages import Age2AgeData
 from ...locations.Buildings import Age2BuildingData
 from ...generation.pools.AgePool import DARK_START, VANILLA_AGE_START
+from ..built_once import built_once
 from ..custom_logic.ScenarioQuestions import ScenarioCanAdvance, ScenarioHasReached
 from ..custom_logic.AgeUpRequirement import AGE_UP_BUILDINGS, AgeUpRequirement
 
@@ -21,8 +22,8 @@ class ScenarioAgeLogic:
         self.scenario = scenario
         self.logic = scenario.logic
         self.world = scenario.logic.world
-        self._reach: dict[Age2AgeData, Rule] = {}
 
+    @built_once
     def can_reach(self, age: Age2AgeData) -> Rule:
         """Advance to it here and pay for it: what a victory or an army asks of an age."""
         label = f"can reach the {age.location_name.removeprefix('Reach ')}"
@@ -33,11 +34,10 @@ class ScenarioAgeLogic:
             return self.scenario.named(label, False_())
         return self.scenario.named(label, self.can_advance(age))
 
+    @built_once
     def can_reach_structurally(self, age: Age2AgeData) -> Rule:
         """Advance to it here, less paying for it."""
-        if age not in self._reach:
-            self._reach[age] = self._can_reach_structurally(age)
-        return self._reach[age]
+        return self._can_reach_structurally(age)
 
     @functools.cached_property
     def start_age(self) -> Age2AgeData:
@@ -45,6 +45,7 @@ class ScenarioAgeLogic:
         starts there."""
         return self.world.pool.ages.start_age(self.scenario.scenario)
 
+    @built_once
     def can_advance_in_economy(self, age: Age2AgeData) -> Rule:
         if age <= self.start_age:
             return True_()

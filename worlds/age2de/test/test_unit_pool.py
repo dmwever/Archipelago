@@ -238,27 +238,23 @@ class TestUnitRegions(UnitPoolTestBase):
         self.assertFalse([location for location in barracks.locations
                           if location.name.startswith("Own ")])
 
-    def test_every_line_region_has_a_way_in_that_is_not_conversion(self):
-        """A region reachable only by conversion would strand every check inside it."""
+    def test_every_line_region_with_a_check_has_a_way_in(self):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both,
                            shuffle_villager=ShuffleVillager.option_include_professions)
-        real = {region.target for region in world.unit_regions.regions
-                for entrance in region.entrances if entrance.kind != UnitEntranceKind.conversion}
+        entered = {region.target for region in world.unit_regions.regions if region.entrances}
         for line in world.pool.units.line_locations:
             if not world.multiworld.get_region(line.line_name, 1).locations:
                 continue
-            self.assertIn(line, real, line.name)
+            self.assertIn(line, entered, line.name)
 
-    def test_conversion_is_closed_everywhere(self):
+    def test_no_unit_region_has_an_always_shut_entrance(self):
         world = self.build_with_rules(unitsanity=Unitsanity.option_all)
-        conversions = [entrance for region in world.unit_regions.regions
-                       for entrance in region.entrances
-                       if entrance.kind == UnitEntranceKind.conversion]
-        self.assertTrue(conversions)
         state = world.multiworld.get_all_state(False)
-        for entrance in conversions:
-            self.assertFalse(state.can_reach_entrance(entrance.name, 1), entrance.name)
+        shut = [entrance.name for region in world.unit_regions.regions
+                for entrance in region.entrances
+                if not state.can_reach_entrance(entrance.name, 1)]
+        self.assertEqual([], shut)
 
     def test_a_handed_over_line_needs_no_building_to_train_it(self):
         """Attila 2 opens with twelve Tarkans, so the line is reachable without a Stable."""

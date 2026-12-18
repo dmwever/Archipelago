@@ -109,6 +109,7 @@ class TestEasyFoodNeedsABase(BaseThroughPriceTestBase):
             mock.patch.object(resource_logic, "can_work_fish_traps", return_value=True_()),
             mock.patch.object(resource_logic, "can_run_trade_cogs", return_value=True_()),
         ):
+            self.world.rules.logic.forget_answers()
             food = self.raw_or_endless_food(Age2ScenarioData.AP_ATTILA_3)
         self.assertTrue(self.holds(food, self.state_without(VILLAGER_LINE)))
 

@@ -8,6 +8,7 @@ from ...locations.Buildings import Age2BuildingData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
 from rule_builder.rules import False_, True_
 
+from ..built_once import built_once
 from ..custom_logic.EconomyRoutes import EconomyRoute, EconomyRoutes, RouteResource, Strength
 from ..custom_logic.SufficientRawResources import SufficientRawResources
 
@@ -35,15 +36,16 @@ class ScenarioRoutesLogic:
         """The ungated routes worked out on their own. A gate asks this and never the whole
         economy, which would be the gate asking itself (ADR-0003)."""
         return EconomyRoutes(
-            routes=tuple(self.ungated_routes()),
+            routes=self.ungated_routes(),
             label=f"{self.scenario.scenario.scenario_name}, ungated",
         )
 
-    def ungated_routes(self) -> list[EconomyRoute]:
+    @built_once
+    def ungated_routes(self) -> tuple[EconomyRoute, ...]:
         """Every route whose leaf reads no gate, and so the layer a defence is paid out of.
         Moving a route between here and `gated_routes` is the whole edit for regrouping one;
         `test_defence_pays.py` is what catches one filed in the wrong group."""
-        return [
+        return (
             *self.villager_routes_of_some(),
             *self.lumberjack_routes_at_scale(),
             *self.relic_routes(),
@@ -52,7 +54,7 @@ class ScenarioRoutesLogic:
             *self.market_routes(),
             *self.scenario_routes(),
             *self.housing_routes(),
-        ]
+        )
 
     def gated_routes(self) -> list[EconomyRoute]:
         """The routes that work the map at scale, and so have to hold the ground they work."""

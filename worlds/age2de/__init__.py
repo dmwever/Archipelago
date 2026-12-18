@@ -10,6 +10,7 @@ import functools
 import logging
 from Options import OptionError
 from rule_builder.cached_world import CachedRuleBuilderWorld
+from rule_builder.rules import Rule
 import settings
 from typing import Any, ClassVar, Mapping
 from BaseClasses import CollectionState, Entrance, Item, Location, MultiWorld, Region
@@ -65,6 +66,7 @@ from .locations.connections import (
     VillagerJobBuildings as VillagerJobBuildings,
 )
 from .explain import Explainer
+from .logic.RuleGraph import RuleGraph
 from .rules.Rules import Rules
 
 logger = logging.getLogger(__name__)
@@ -120,6 +122,7 @@ class Age2World(CachedRuleBuilderWorld):
     def __init__(self, multiworld: 'MultiWorld', player: int) -> None:
         super().__init__(multiworld, player)
         self.completed_scenarios = set()
+        self.rule_graph = RuleGraph()
 
     @property
     def tracks_completion(self) -> bool:
@@ -408,6 +411,28 @@ class Age2World(CachedRuleBuilderWorld):
     @functools.cached_property
     def explainer(self) -> Explainer:
         return Explainer(self)
+
+    def register_rule_dependencies(self, resolved_rule: Rule.Resolved) -> None:
+        self.rule_graph.add(resolved_rule)
+
+    def collect(self, state: CollectionState, item: Item) -> bool:
+        changed = super().collect(state, item)
+        if changed:
+            for name in self.names_in_rules(item):
+                self.rule_graph.collected(name, state, state.rule_builder_cache[self.player])
+        return changed
+
+    def remove(self, state: CollectionState, item: Item) -> bool:
+        changed = super().remove(state, item)
+        if changed:
+            for name in self.names_in_rules(item):
+                self.rule_graph.removed(name, state.rule_builder_cache[self.player])
+        return changed
+
+    def names_in_rules(self, item: Item) -> tuple[str, ...]:
+        if item.name in self.item_mapping:
+            return item.name, self.item_mapping[item.name]
+        return (item.name,)
 
     def fill_slot_data(self) -> Mapping[str, Any]:
         mapping: Mapping[str, Any] = {

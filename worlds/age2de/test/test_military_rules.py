@@ -73,6 +73,7 @@ class TestNavalBombardment(Age2RuleTestBase):
         world = self.build(**EVERYTHING)
         scenario = world.rules.logic.scenarios[0]
         with mock.patch.object(scenario.scenario, "has_water_access", False):
+            world.rules.logic.forget_answers()
             self.assertTrue(scenario.military.has_navy().resolve(world).always_false)
             self.assertTrue(scenario.military.has_naval_bombardment().resolve(world).always_false)
 
@@ -212,6 +213,7 @@ class TestRamsAreASponge(Age2RuleTestBase):
 
         with mock.patch.object(ScenarioUnitLogic, "can_field", autospec=True,
                                side_effect=can_field):
+            world.rules.logic.forget_answers()
             rule = attila_1.military.counters(target, Age2AgeData.CASTLE)
             return not rule.resolve(world).always_false
 
@@ -267,6 +269,7 @@ class TestMonksCanCounter(Age2RuleTestBase):
 
         with mock.patch.object(ScenarioUnitLogic, "can_field", autospec=True,
                                side_effect=can_field):
+            world.rules.logic.forget_answers()
             rule = attila_1.military.counters(target, Age2AgeData.CASTLE)
             return not rule.resolve(world).always_false
 
@@ -333,6 +336,7 @@ class TestSiegeCanCounter(Age2RuleTestBase):
 
         with mock.patch.object(ScenarioUnitLogic, "can_field", autospec=True,
                                side_effect=can_field):
+            world.rules.logic.forget_answers()
             rule = attila_1.military.counters(target, Age2AgeData.CASTLE)
             return not rule.resolve(world).always_false
 

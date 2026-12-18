@@ -7,6 +7,7 @@ from rule_builder.rules import False_, Or, Rule
 from ...locations.Ages import Age2AgeData
 from ...locations.UnitLines import Age2UnitLineData
 from ...locations.connections.UnitRoles import ROLE_TO_LINES, UnitRole
+from ..built_once import built_once
 from ..custom_logic.EconomyRoutes import Strength
 
 if TYPE_CHECKING:
@@ -26,20 +27,25 @@ class ScenarioMilitaryLogic:
         self.logic = scenario.logic
         self.world = scenario.logic.world
 
+    @built_once
     def has_military(self, age: Age2AgeData = Age2AgeData.DARK) -> Rule:
         return self.scenario.named(f"has a military{_past_dark(age)}",
                                    self.can_field_role(UnitRole.military, age))
 
+    @built_once
     def has_siege(self) -> Rule:
         return self.scenario.named("has siege", self.can_field_role(UnitRole.siege))
 
+    @built_once
     def has_long_range_siege(self) -> Rule:
         return self.scenario.named("has long-range siege", self.can_field_role(UnitRole.long_range_siege))
 
+    @built_once
     def has_navy(self, age: Age2AgeData = Age2AgeData.DARK) -> Rule:
         return self.scenario.named(f"has a navy{_past_dark(age)}",
                                    self.can_field_role(UnitRole.navy, age) & self.scenario.has_water_access())
 
+    @built_once
     def can_guard_boats(self) -> Rule:
         force = self._can_field_some(UnitRole.navy)
         if isinstance(force, False_):
@@ -47,6 +53,7 @@ class ScenarioMilitaryLogic:
         return self.scenario.named("can protect its boats",
                                    force & self.scenario.has_water_access())
 
+    @built_once
     def can_hold_open_ground(self) -> Rule:
         force = self._can_field_some(UnitRole.military)
         if isinstance(force, False_):
@@ -71,15 +78,18 @@ class ScenarioMilitaryLogic:
             return False_()
         return Or(*rules) & self.scenario.economy.has_housing(Strength.SOME)
 
+    @built_once
     def has_naval_bombardment(self) -> Rule:
         return self.scenario.named("has naval bombardment",
                                    self.can_field_role(UnitRole.naval_bombardment) & self.scenario.has_water_access())
 
+    @built_once
     def counters(self, target: Age2UnitLineData, age: Age2AgeData) -> Rule:
         age_name = age.location_name.removeprefix("Reach ")
         return self.scenario.named(f"counters the {target.line_name} in the {age_name}",
                                    self.scenario.units.can_counter(target, age))
 
+    @built_once
     def counters_building(self) -> Rule:
         return self.scenario.named("counters buildings", self.can_field_role(UnitRole.building_counter))
 

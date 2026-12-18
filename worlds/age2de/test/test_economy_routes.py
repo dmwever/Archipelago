@@ -257,6 +257,7 @@ class TestStructuralFieldingPaysForNothing(EconomyRoutesTestBase):
             autospec=True,
             side_effect=sustain,
         ) as asked:
+            self.world.rules.logic.forget_answers()
             for scenario in self.world.rules.logic.scenarios:
                 for line in Age2UnitLineData:
                     scenario.units.can_field_structurally(line)
@@ -282,6 +283,7 @@ class TestStructuralCounteringPaysForNothing(EconomyRoutesTestBase):
             autospec=True,
             side_effect=sustain,
         ) as asked:
+            self.world.rules.logic.forget_answers()
             for scenario in self.world.rules.logic.scenarios:
                 for target in Age2UnitLineData:
                     for age in Age2AgeData:
@@ -331,7 +333,7 @@ class TestOystersGuardedByTheirOwnGold(EconomyRoutesTestBase):
                 scenario.economy.counts,
                 oyster_count=self.BARBAROSSA_3_OYSTERS,
             )
-            self.world.rules.logic.scenario_answers.clear()
+            self.world.rules.logic.forget_answers()
             easy_gold = scenario.economy.has_easy_source(Resource.GOLD).resolve(self.world)
             self.assertFalse(easy_gold.always_false)
             self.assertTrue(easy_gold(self.state_without()))
@@ -344,7 +346,7 @@ class TestAScenarioRouteOfSomeIsItsOwnQuestion(EconomyRoutesTestBase):
         self.build()
         scenario = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         scenario.starting_state.some_resource_sources[Resource.STONE] = Has(self.LUMBER)
-        self.world.rules.logic.scenario_answers.clear()
+        self.world.rules.logic.forget_answers()
         state = self.state_with(self.LUMBER)
         some_stone = scenario.economy.has_some_source(Resource.STONE).resolve(self.world)
         easy_stone = scenario.economy.has_easy_source(Resource.STONE).resolve(self.world)
@@ -371,6 +373,36 @@ class TestTheEconomyIsWorkedOutOncePerState(EconomyRoutesTestBase):
             for answer in answers:
                 answer(state)
         self.assertEqual(1, worked_out.call_count)
+
+
+
+class TestTheEconomyAsksEachRouteOnce(EconomyRoutesTestBase):
+
+    def test_a_shut_route_is_not_asked_again_while_others_start(self):
+        self.build()
+        late = EconomyRoute(
+            name="Lumberjacks fed by the farms",
+            yields={Resource.WOOD: Strength.AT_SCALE},
+            leaf=True_(),
+            needs={Resource.FOOD: Strength.SOME},
+        )
+        shut = EconomyRoute(
+            name="Stone Miners",
+            yields={Resource.STONE: Strength.SOME},
+            leaf=Has(self.LUMBER),
+        )
+        farms = EconomyRoute(
+            name="Farms",
+            yields={Resource.FOOD: Strength.SOME},
+            leaf=True_(),
+        )
+        economy = EconomyRoutes(routes=(late, shut, farms), label="The test scenario").resolve(self.world)
+        state = self.state_without(self.LUMBER)
+        with mock.patch.object(Has.Resolved, "__call__", autospec=True,
+                               side_effect=Has.Resolved.__call__) as asked:
+            running = economy.running(state)
+        self.assertEqual({0, 2}, set(running))
+        self.assertEqual(1, asked.call_count)
 
 
 if __name__ == "__main__":

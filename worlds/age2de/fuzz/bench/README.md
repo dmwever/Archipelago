@@ -111,6 +111,10 @@ commit. `record.py` sets `PYTHONHASHSEED=0` itself and is resumable. From
 To choose the 100 again, after a fresh 10,000 recording: `python pick_100.py ../recordings/<commit>
 <yamls>/../the-100.txt`, then rerun step 1, which records only the 100 deep.
 
+**The 10,000 fill replay is a start-and-end check**, a sanity check after many changes (the
+baseline, and once a rework lands), not a per-step gate. A step's fill gate is the 100-YAML bench
+fill above; its comparison here runs with `--no-fill`, on all 10,000.
+
 **Pass:** zero different answers, zero fill failures in `replay.jsonl`, zero labels without an
 answer, and no location on one side only. An event location on one side only goes in the `added`
 or `removed` list, and a generation whose starting items differ goes in the "start differs" list,
@@ -145,6 +149,8 @@ All on the current set, `../fuzz_output_3b3762449/yamls/`.
 | `replay_issue44-base-one-rule.jsonl` | #44, on `bf2e6dbe5` | 100/100 ok - #44's fill gate, against `replay_issue49-castle-trains-on-easy-stone`. Spheres 25 up, 27 down, 48 same; sphere 1 18 up, 18 down, 64 same (biggest drop 359109370, 20 -> 5). No stored run covers #43 or `aed875f95`, so the sphere movement is theirs and local start's item swap together. **Slower on all 100 seeds** (10.6s -> 45.6s median), but not #44's: seed 209475737 alone, back to back, ran 23.0s at `04e1b6021` (#44's parent) and 23.5s at `bf2e6dbe5`, with spheres and sphere 1 identical. The slowdown lands between `84e021637` and `04e1b6021`. |
 | `replay_2b0ab6efd.jsonl` | commit `2b0ab6efd` | 100/100 ok - #55's baseline, measured in a detached worktree with `host.yaml` copied in. **Run at `-j 18`** on the desktop, not the laptop, so its times compare only with other `-j 18` runs. Machine otherwise idle. |
 | `replay_issue55-standing-doors.jsonl` | #55, on `2b0ab6efd` (uncommitted) | 100/100 ok - #55's fill gate, against `replay_2b0ab6efd`, also `-j 18` and idle. Spheres 23 up, 57 down, 20 same; sphere 1 15 up, 5 down, 80 same (biggest drop 61612905, 17 -> 11). Times valid: **12.9s -> 13.0s median, 12.8s -> 13.1s mean**, slower on 75 of 100 seeds. |
+| `replay_1a8002534.jsonl` | commit `1a8002534` | 100/100 ok - #339's baseline (`v0.4.0` plus the recorder), measured in a detached worktree with `host.yaml` copied in, `-j 18`, desktop otherwise idle. |
+| `replay_issue339-rule-tuning.jsonl` | #339, on `1a8002534` (uncommitted) | 100/100 ok - #339's fill gate, against `replay_1a8002534`, `-j 18`, run straight after it. **Spheres and sphere 1 identical on all 100 seeds.** Times valid: **14.8s -> 2.0s median, 14.7s -> 2.0s mean, faster on all 100 seeds.** |
 
 ## Retired sets
 

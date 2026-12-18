@@ -11,6 +11,7 @@ from ...locations.connections.ScenarioResources import Tier
 from ...locations.Ages import Age2AgeData
 from ...locations.Units import Age2UnitData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
+from ..built_once import built_once
 from ..custom_logic.EconomyRoutes import EconomyRoutesYield, Strength
 from ..custom_logic.ScenarioQuestions import (
     ScenarioHasEasyResource,
@@ -65,6 +66,7 @@ class ScenarioResourceLogic:
             Tier.ENEMY: self.scenario.starting_state.must_steal_base,
         }
 
+    @built_once
     def _open_gate(self, kind: str) -> Rule:
         if kind == "afloat":
             return self.scenario.military.can_guard_boats()
@@ -76,6 +78,7 @@ class ScenarioResourceLogic:
         return (self.scenario.buildings.can_hold_a_shoreline()
                 | self.scenario.military.can_guard_boats())
 
+    @built_once
     def can_defend_resources(self) -> Rule:
         return self.scenario.named("can defend resources", self._defend_open_ground())
 
@@ -98,6 +101,7 @@ class ScenarioResourceLogic:
 
     # -- can gather ---------------------------------------------------------------------------
 
+    @built_once
     def has_job(self, job: Job) -> Rule:
         return self.scenario.units.can_do_job(job) & self.logic.units.has_profession_item(job)
 
@@ -125,6 +129,7 @@ class ScenarioResourceLogic:
             return False_()
         return dropsite & self.scenario.has_vils() & self.has_job(Job.HUNTER_MALE)
 
+    @built_once
     def can_herd(self) -> Rule:
         return self.scenario.named("can herd sheep", self._herd())
 
@@ -154,6 +159,7 @@ class ScenarioResourceLogic:
         """Fishing Ships to put to sea, less paying for one."""
         return self.logic.units.has_unit_items(Age2UnitData.FISHING_SHIP)
 
+    @built_once
     def can_fish_by_boat(self) -> Rule:
         return self.scenario.named("can fish by boat", self._fish_by_boat())
 
@@ -162,6 +168,7 @@ class ScenarioResourceLogic:
             return False_()
         return self.scenario.buildings.has_fishing_boat_dropsite() & self.has_fishing_ships()
 
+    @built_once
     def can_fish_the_shore_by_boat(self) -> Rule:
         return self.scenario.named("can fish the shore by boat", self._fish_the_shore_by_boat())
 
@@ -179,6 +186,7 @@ class ScenarioResourceLogic:
             return False_()
         return dropsite & self.scenario.has_vils() & self.has_job(Job.OYSTER_GATHERER_MALE)
 
+    @built_once
     def can_gather_oysters_by_boat(self) -> Rule:
         return self.scenario.named("can gather oysters by boat", self._oysters_by_boat())
 
@@ -191,6 +199,7 @@ class ScenarioResourceLogic:
         return (self.can_gather_oysters_from_shore(self.scenario.buildings.has_fisherman_dropsite())
                 | self.can_gather_oysters_by_boat())
 
+    @built_once
     def can_hunt_whales(self) -> Rule:
         return self.scenario.named("can hunt whales", self._hunt_whales())
 
@@ -236,6 +245,7 @@ class ScenarioResourceLogic:
 
     # -- food that grows back -----------------------------------------------------------------
 
+    @built_once
     def can_farm(self) -> Rule:
         return self.scenario.named("can farm", self._farm())
 
@@ -246,6 +256,7 @@ class ScenarioResourceLogic:
                    for building, job in RENEWABLE_FOOD])
         )
 
+    @built_once
     def can_work_fish_traps(self) -> Rule:
         return self.scenario.named("can work fish traps", self._work_fish_traps())
 

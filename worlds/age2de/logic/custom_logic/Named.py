@@ -15,23 +15,25 @@ from NetUtils import JSONMessagePart
 
 from rule_builder.rules import Rule, WrapperRule
 
+from ..built_once import ResolvedOnce
+
 if TYPE_CHECKING:
     from ... import Age2World
 
 
 @dataclass
-class Named(WrapperRule["Age2World"], game="Age Of Empires II: Definitive Edition"):
+class Named(WrapperRule["Age2World"], ResolvedOnce, game="Age Of Empires II: Definitive Edition"):
     label: str = ""
     """What it asks, scenario first: "The Scourge of God can hunt"."""
 
     @override
     def _instantiate(self, world: "Age2World") -> Rule.Resolved:
-        return self.Resolved(
+        return self.resolved_once(world, lambda: self.Resolved(
             self.child.resolve(world),
             self.label,
             player=world.player,
             caching_enabled=getattr(world, "rule_caching_enabled", False),
-        )
+        ))
 
     @override
     def __str__(self) -> str:
@@ -66,3 +68,10 @@ class Named(WrapperRule["Age2World"], game="Age Of Empires II: Definitive Editio
         @override
         def explain_str(self, state: CollectionState | None = None) -> str:
             return self.label
+
+
+def _named_identity(self: Named.Resolved) -> int:
+    return hash((type(self).__module__, self.rule_name, self.player, self.label, id(self.child)))
+
+
+Named.Resolved.__hash__ = _named_identity

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..Options import Goal
 
@@ -42,6 +42,8 @@ class Logic:
         self.scenario_answers_open: set[tuple] = set()
         """Questions still being answered, so a cycle fails loudly rather than hanging."""
 
+        self.built_rules: dict[tuple, Any] = {}
+
         self._can_research: dict[Age2TechData, Or] = {}
 
         self.resources = ResourceLogic(self, world)
@@ -63,6 +65,10 @@ class Logic:
         self.ages.set_can_reach_age(self.scenarios)
         
         self.goal = GoalLogic(self, world)
+
+    def forget_answers(self) -> None:
+        self.scenario_answers.clear()
+        self.built_rules.clear()
 
     def is_impossible(self, rule: Rule) -> bool:
         """Whether the rule could never be true in this world."""

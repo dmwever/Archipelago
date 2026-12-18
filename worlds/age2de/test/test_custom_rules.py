@@ -1,4 +1,6 @@
-from rule_builder.rules import Rule
+from unittest import mock
+
+from rule_builder.rules import Has, Rule
 
 from ..Options import IncludeUniqueUnits, Techsanity, Unitsanity
 from ..locations.Ages import Age2AgeData
@@ -6,6 +8,8 @@ from ..locations.Buildings import Age2BuildingData
 from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
 from ..items.Items import Resource
+from ..locations.UnitLines import Age2UnitLineData
+from ..logic.custom_logic.Named import Named
 from ..logic.custom_logic.ScenarioQuestions import ScenarioCanBuild, ScenarioHasReached
 from .bases import Age2RuleTestBase
 
@@ -146,3 +150,49 @@ class TestNamedRules(Age2RuleTestBase):
         state = self.multiworld.get_all_state(False)
         self.assertEqual(named.child(state), named(state))
         self.assertEqual(f"{sl.scenario.scenario_name} can hunt", named.explain_str(state))
+
+
+class TestAScenarioRuleIsBuiltOnce(Age2RuleTestBase):
+
+    def test_asking_a_scenario_rule_twice_gives_the_same_rule(self):
+        world = self.build(**EVERYTHING)
+        scenario = world.rules.logic.scenarios[0]
+        self.assertIs(scenario.has_base(), scenario.has_base())
+        self.assertIs(scenario.military.has_siege(), scenario.military.has_siege())
+        self.assertIs(scenario.military.counters(Age2UnitLineData.MILITIA_LINE, Age2AgeData.CASTLE),
+                      scenario.military.counters(Age2UnitLineData.MILITIA_LINE, Age2AgeData.CASTLE))
+        self.assertIs(scenario.routes.ungated_routes(), scenario.routes.ungated_routes())
+
+    def test_each_scenario_builds_its_own(self):
+        world = self.build(**EVERYTHING)
+        first, second = world.rules.logic.scenarios[:2]
+        self.assertIsNot(first.has_base(), second.has_base())
+
+    def test_forgetting_the_answers_builds_the_rules_again(self):
+        world = self.build(**EVERYTHING)
+        scenario = world.rules.logic.scenarios[0]
+        before = scenario.has_base()
+        world.rules.logic.forget_answers()
+        self.assertIsNot(before, scenario.has_base())
+        self.assertFalse(world.rules.logic.scenario_answers)
+
+
+class TestANamedRuleHashesByWhatItNames(Age2RuleTestBase):
+
+    def test_hashing_a_named_rule_never_hashes_the_rule_behind_it(self):
+        world = self.build()
+        named = Named(Has("Barracks"), label="The test scenario has a Barracks").resolve(world)
+        with mock.patch.object(type(named.child), "__hash__", side_effect=AssertionError("walked")):
+            hash(named)
+
+    def test_the_same_label_on_the_same_rule_is_one_rule(self):
+        world = self.build()
+        first = Named(Has("Barracks"), label="The test scenario has a Barracks").resolve(world)
+        second = Named(Has("Barracks"), label="The test scenario has a Barracks").resolve(world)
+        self.assertIs(first, second)
+
+    def test_another_label_on_the_same_rule_is_another_rule(self):
+        world = self.build()
+        first = Named(Has("Barracks"), label="The test scenario has a Barracks").resolve(world)
+        second = Named(Has("Barracks"), label="The test scenario can train infantry").resolve(world)
+        self.assertIsNot(first, second)

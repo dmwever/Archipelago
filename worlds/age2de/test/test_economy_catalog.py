@@ -122,7 +122,7 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
         starting_state = scenario.starting_state
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
-        self.addCleanup(self.world.rules.logic.scenario_answers.clear)
+        self.addCleanup(self.world.rules.logic.forget_answers)
 
         def switch(target, name, answer):
             stack.enter_context(mock.patch.object(target, name, side_effect=answer))
@@ -181,7 +181,7 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
                 for name in COUNT_FIELDS
             }),
         ))
-        self.world.rules.logic.scenario_answers.clear()
+        self.world.rules.logic.forget_answers()
 
     def switch_defences(self, switch) -> None:
         """The defence layer as three switches, so a test about gathering says what it holds

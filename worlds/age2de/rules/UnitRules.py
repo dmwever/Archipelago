@@ -69,6 +69,4 @@ class UnitRules:
             return True_()
         if entrance.kind == UnitEntranceKind.trigger:
             return self.trigger_rule(entrance.via, region.target)
-        # Conversion is a placeholder. The entrances exist so the seam sits where it belongs;
-        # they open when Monk logic and per-scenario enemy rosters are real.
-        return False_()
+        raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")
