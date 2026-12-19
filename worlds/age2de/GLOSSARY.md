@@ -90,7 +90,8 @@ _Avoid_: mercenary (when the spawn is meant), mercenary units (when counting wha
 on)
 
 **Seat**:
-One of the pavilion's four buttons that offers a mercenary; researching it musters that mercenary.
+One of the four buttons every pavilion in the scenario shows, each offering a mercenary;
+researching it at any pavilion musters that mercenary.
 _Avoid_: camp
 
 ### Economy
