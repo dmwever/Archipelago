@@ -52,8 +52,11 @@ class ScenarioBuildingLogic:
         if building is Age2BuildingData.TOWN_CENTER:
             return (Has(Age2ItemData.TOWN_CENTER_WOOD.item_name)
                     & Has(Age2ItemData.TOWN_CENTER_STONE.item_name))
-        rule = (self.scenario.economy.can_pay(building.cost)
-                & self.scenario.ages.can_advance(building.age))
+        if self.scenario.is_seeded(building):
+            price = self.scenario.economy.can_pay(building.cost) | self.scenario.can_pay_with_seed(building)
+        else:
+            price = self.scenario.economy.can_pay_some(building.cost)
+        rule = price & self.scenario.ages.can_advance(building.age)
         prerequisite = self.buildings.prerequisite(building)
         if prerequisite is not None:
             rule = rule & self.scenario.has_building(prerequisite)

@@ -17,7 +17,7 @@ class UnitEntranceKind:
     train = "train"              # you built something that turns them out
     startup = "startup"          # the scenario handed it over before you touched anything
     trigger = "trigger"          # a trigger hands it over during play
-    town_center = "town_center"
+    town_center = "town_center"  # build a TC to spawn this unit
 
 class UnitEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, kind: str,
