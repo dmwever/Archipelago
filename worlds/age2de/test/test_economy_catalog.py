@@ -298,12 +298,11 @@ class TestMarketTradeSeededByWoodAtScale(ToyScenarioBase):
         state = self.state(SCENARIO_WOOD, building(B.MARKET), MARKET_SEED)
         self.assertTrue(self.easy(Resource.STONE, state))
 
-    def test_easy_gold_and_raw_food_alone_do_not(self):
+    def test_wood_buys_the_market_without_its_seed_item(self):
         self.toy(self.MAP, market_trade=MarketTrade.option_true)
         state = self.state(*self.FINITE_SOURCES, building(B.MARKET))
-        self.assertTrue(self.easy(Resource.GOLD, state))
-        self.assertTrue(self.easy(Resource.FOOD, state))
-        self.assertFalse(self.easy(Resource.STONE, state))
+        self.assertTrue(self.easy(Resource.WOOD, state))
+        self.assertTrue(self.easy(Resource.STONE, state))
 
 
 class TestFishingShipGold(ToyScenarioBase):

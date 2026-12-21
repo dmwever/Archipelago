@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from rule_builder.rules import False_, Has, Rule, True_
 
@@ -74,9 +74,9 @@ class ScenarioAgeLogic:
             return False_()
         return True_()
 
-    def has_standing_or_seeded_age_up_buildings(self, age: Age2AgeData) -> Rule:
+    def has_age_up_buildings(self, age: Age2AgeData, has: Callable[[Age2BuildingData], Rule]) -> Rule:
         return AgeUpRequirement.from_buildings(
-            self.scenario.buildings.has_standing_or_seeded,
+            has,
             age,
             list(AGE_UP_BUILDINGS[age]),
         )

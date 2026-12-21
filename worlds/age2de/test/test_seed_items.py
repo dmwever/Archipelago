@@ -201,11 +201,13 @@ class TestWithNoPartnerTradeTheDockIsFundedLikeAMill(ToyScenarioBase):
         state = self.state(unit(Age2UnitData.FISHING_SHIP), self.DOCK, SCENARIO_WOOD)
         self.assertTrue(self.easy(Resource.FOOD, state))
 
-    def test_with_partner_trade_fishermen_still_ask_for_the_dock_seed(self):
+    def test_with_partner_trade_some_wood_also_buys_the_fishermens_dock(self):
         self.toy({Tier.BASE: tier(shore_fish_count=500)})
-        self.assertFalse(self.some(Resource.FOOD, self.state(*self.FISHERMEN, *LUMBERJACKS)))
-        seeded = self.state(*self.FISHERMEN, *LUMBERJACKS, DOCK_SEED)
-        self.assertTrue(self.some(Resource.FOOD, seeded))
+        self.assertTrue(self.some(Resource.FOOD, self.state(*self.FISHERMEN, *LUMBERJACKS)))
+
+    def test_with_partner_trade_the_dock_seed_alone_buys_it(self):
+        self.toy({Tier.BASE: tier(shore_fish_count=500)})
+        self.assertTrue(self.some(Resource.FOOD, self.state(*self.FISHERMEN, DOCK_SEED)))
 
 class SeedPoolBase(bases.Age2RuleTestBase):
     campaigns = ["Attila the Hun"]

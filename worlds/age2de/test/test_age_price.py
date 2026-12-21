@@ -24,6 +24,10 @@ from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, Scen
 ALL_RESOURCES = (Resource.FOOD, Resource.WOOD, Resource.GOLD, Resource.STONE)
 BLEDAS_CAMP = Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name
 ATTILAS_CAMP = Age2ItemData.AP_ATTILA_1_ATTILAS_CAMP.item_name
+BUILDING_SEED_ITEMS = tuple(
+    building.seed_item.item_name for building in Age2BuildingData
+        if building.seed_item is not None
+)
 FEUDAL_AGE_FOOD = Age2ItemData.FEUDAL_AGE_FOOD.item_name
 START_IN_DARK_AGE = {"existing_techs": ExistingTechs.option_start_in_dark_age}
 CASTLES = (
@@ -232,12 +236,18 @@ class TestBuildersAndRepairersPaySomeOfABuilding(AgePriceTestBase):
     def test_a_builder_with_nothing_to_pay_with_builds_nothing(self):
         self.build_starving(some=ALL_RESOURCES,
                             shuffle_villager=ShuffleVillager.option_include_professions)
-        self.assertFalse(self.job(Age2VillagerJobData.BUILDER_MALE, self.state_without()))
+        state = self.state_without(*BUILDING_SEED_ITEMS)
+        self.assertFalse(self.job(Age2VillagerJobData.BUILDER_MALE, state))
+
+    def test_a_seed_item_alone_gives_a_builder_something_to_build(self):
+        self.build_starving(some=ALL_RESOURCES,
+                            shuffle_villager=ShuffleVillager.option_include_professions)
+        self.assertTrue(self.job(Age2VillagerJobData.BUILDER_MALE, self.state_without()))
 
     def test_a_repairer_with_no_building_and_nothing_to_pay_with_mends_nothing(self):
         self.build_starving(some=ALL_RESOURCES,
                             shuffle_villager=ShuffleVillager.option_include_professions)
-        state = self.state_without(BLEDAS_CAMP, ATTILAS_CAMP)
+        state = self.state_without(BLEDAS_CAMP, ATTILAS_CAMP, *BUILDING_SEED_ITEMS)
         self.assertFalse(self.job(Age2VillagerJobData.REPAIRER_MALE, state))
 
     def test_a_repairer_with_a_standing_building_needs_nothing_paid(self):

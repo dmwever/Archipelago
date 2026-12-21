@@ -49,18 +49,18 @@ class TestADockBoughtWithSomeWoodTrainsFishingShips(BoughtWithSomeTestBase):
         self.assertTrue(self.can_reach("Build Dock", self.state))
 
 
-class TestASeededDockCostsItsEasyWoodOrItsSeedItem(BoughtWithSomeTestBase):
+class TestASeededDockCostsSomeWoodOrItsSeedItem(BoughtWithSomeTestBase):
     def setUp(self):
         self.attila_1 = self.build_attila_1(Resource.WOOD, partner_trade=PartnerTrade.option_allies)
 
     def test_the_dock_is_seeded(self):
         self.assertTrue(self.attila_1.is_seeded(Age2BuildingData.DOCK))
 
-    def test_some_wood_without_the_seed_item_buys_no_dock(self):
+    def test_some_wood_without_the_seed_item_buys_the_dock(self):
         state = self.state_without(DOCK_WOOD)
         self.assertTrue(self.holds(self.attila_1.economy.has_some_source(Resource.WOOD), state))
-        self.assertFalse(self.holds(self.attila_1.has_building(Age2BuildingData.DOCK), state))
-        self.assertFalse(self.can_reach("Build Dock", state))
+        self.assertTrue(self.holds(self.attila_1.has_building(Age2BuildingData.DOCK), state))
+        self.assertTrue(self.can_reach("Build Dock", state))
 
     def test_the_seed_item_buys_the_dock_without_easy_wood(self):
         state = self.state_without()

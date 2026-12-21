@@ -272,15 +272,16 @@ class ScenarioResourceLogic:
     def can_trade_at_market(self) -> Rule:
         if not self.world.options.market_trade:
             return False_()
-        return self.scenario.has_seeded_building(Age2BuildingData.MARKET)
+        return self.scenario.has_building_structurally(Age2BuildingData.MARKET)
 
     def can_earn_gold_by_partner_trade(self) -> Rule:
         """Trade carts to a trade partner's market, or trade cogs to its dock."""
-        return self.can_run_trade_carts() | self.can_run_trade_cogs()
+        dock = self.scenario.has_seeded_building(Age2BuildingData.DOCK)
+        return self.can_run_trade_carts() | self.can_run_trade_cogs(dock)
 
     def can_earn_wood_by_partner_trade(self) -> Rule:
         """Trade cogs to a trade partner's dock: a sea route brings wood home, a cart does not."""
-        return self.can_run_trade_cogs()
+        return self.can_run_trade_cogs(self.scenario.has_seeded_building(Age2BuildingData.DOCK))
 
     def can_run_trade_carts(self) -> Rule:
         partner_market = self.scenario.player_logic.can_reach_partner(Age2BuildingData.MARKET)
@@ -289,18 +290,18 @@ class ScenarioResourceLogic:
         return (
             partner_market
             & self.scenario.ages.has_reached(Age2AgeData.FEUDAL)
-            & self.scenario.has_seeded_building(Age2BuildingData.MARKET)
+            & self.scenario.has_building_structurally(Age2BuildingData.MARKET)
             & self.logic.units.has_unit_items(Age2UnitData.TRADE_CART)
         )
 
-    def can_run_trade_cogs(self) -> Rule:
+    def can_run_trade_cogs(self, dock: Rule) -> Rule:
         partner_dock = self.scenario.player_logic.can_reach_partner(Age2BuildingData.DOCK)
         if isinstance(partner_dock, False_):
             return False_()
         return (
             partner_dock
             & self.scenario.ages.has_reached(Age2AgeData.FEUDAL)
-            & self.scenario.has_seeded_building(Age2BuildingData.DOCK)
+            & dock
             & self.logic.units.has_unit_items(Age2UnitData.TRADE_COG)
         )
 

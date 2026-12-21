@@ -20,10 +20,13 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 - **Foragers at a built Folwark** is reachable in no scenario.
 - **Foragers at a standing Folwark** is reachable in no scenario.
 - **Gold Miners at a Mule Cart** is reachable in no scenario.
+- **Gold Miners at a built Mule Cart** is reachable in no scenario.
 - **Hunters at a Mule Cart** is reachable in no scenario.
 - **Hunters at a built Folwark** is reachable in no scenario.
+- **Hunters at a built Mule Cart** is reachable in no scenario.
 - **Hunters at a standing Folwark** is reachable in no scenario.
 - **Lumberjacks at a Mule Cart** is reachable in no scenario.
+- **Lumberjacks at a built Mule Cart** is reachable in no scenario.
 - **Oyster Gatherers at a Dock** is reachable in no scenario.
 - **Oyster Gatherers at a Town Center** is reachable in no scenario.
 - **Oyster Gatherers at a built Dock** is reachable in no scenario.
@@ -34,19 +37,23 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 - **Shepherds at a built Folwark** is reachable in no scenario.
 - **Shepherds at a standing Folwark** is reachable in no scenario.
 - **Stone Miners at a Mule Cart** is reachable in no scenario.
+- **Stone Miners at a built Mule Cart** is reachable in no scenario.
 - **Villagers gathering food with a Base at a Dock** is reachable in no scenario.
 - **Villagers gathering food with a Base at a Mule Cart** is reachable in no scenario.
 - **Villagers gathering food with a Base at a built Dock** is reachable in no scenario.
 - **Villagers gathering food with a Base at a built Folwark** is reachable in no scenario.
+- **Villagers gathering food with a Base at a built Mule Cart** is reachable in no scenario.
 - **Villagers gathering food with a Base at a standing Folwark** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a Dock** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a Mule Cart** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a built Dock** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a built Folwark** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a built Mill** is reachable in no scenario.
+- **Villagers gathering gold with a Base at a built Mule Cart** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a standing Folwark** is reachable in no scenario.
 - **Villagers gathering gold with a Base at a standing Mill** is reachable in no scenario.
 - **Villagers gathering stone with a Base at a Mule Cart** is reachable in no scenario.
+- **Villagers gathering stone with a Base at a built Mule Cart** is reachable in no scenario.
 - **a little of its own food** is reachable in no scenario.
 - **a little of its own gold** is reachable in no scenario.
 - **a little of its own stone** is reachable in no scenario.
@@ -56,27 +63,32 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 - **its own wood** is reachable in no scenario.
 
 
-## 122 routes - every scenario
+## 131 routes - every scenario
 
 | route | yields | needs | possible in |
 | --- | --- | --- | --- |
 | Lumberjacks at a Town Center | wood some | - | 15/18 |
 | Lumberjacks at a Lumber Camp | wood some | - | 15/18 |
+| Lumberjacks at a built Lumber Camp | wood some | wood some | 15/18 |
 | Lumberjacks at a Mule Cart | wood some | - | 0/18 |
+| Lumberjacks at a built Mule Cart | wood some | wood some, food some | 0/18 |
 | Gold Miners at a Town Center | gold some | - | 15/18 |
 | Gold Miners at a standing Mining Camp | gold some | - | 2/18 |
 | Gold Miners at a built Mining Camp | gold some | wood some | 15/18 |
 | Gold Miners at a Mule Cart | gold some | - | 0/18 |
+| Gold Miners at a built Mule Cart | gold some | wood some, food some | 0/18 |
 | Stone Miners at a Town Center | stone some | - | 15/18 |
 | Stone Miners at a standing Mining Camp | stone some | - | 2/18 |
 | Stone Miners at a built Mining Camp | stone some | wood some | 15/18 |
 | Stone Miners at a Mule Cart | stone some | - | 0/18 |
+| Stone Miners at a built Mule Cart | stone some | wood some, food some | 0/18 |
 | Hunters at a Town Center | food some | - | 12/18 |
 | Hunters at a standing Mill | food some | - | 5/18 |
 | Hunters at a built Mill | food some | wood some | 12/18 |
 | Hunters at a standing Folwark | food some | - | 0/18 |
 | Hunters at a built Folwark | food some | wood some | 0/18 |
 | Hunters at a Mule Cart | food some | - | 0/18 |
+| Hunters at a built Mule Cart | food some | wood some, food some | 0/18 |
 | Shepherds at a Town Center | food some | - | 10/18 |
 | Shepherds at a standing Mill | food some | - | 4/18 |
 | Shepherds at a built Mill | food some | wood some | 10/18 |
@@ -102,6 +114,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Oyster Gatherers at a Dock | gold some | - | 0/18 |
 | Oyster Gatherers at a built Dock | gold some | wood some | 0/18 |
 | Lumberjacks with a Base | wood at scale | food some, housing at scale | 15/18 |
+| Lumberjacks with a Base at a built Lumber Camp or Mule Cart | wood at scale | wood some, food some, housing at scale | 15/18 |
 | Lumberjacks with a Base at a second Town Center, started in Castle | wood at scale | wood some, food some, stone some, housing at scale | 10/18 |
 | Lumberjacks with a Base at a second Town Center, advanced to Castle | wood at scale | wood some, food at scale, gold some, stone some, housing at scale | 15/18 |
 | Relics at a standing Monastery, started in Castle | gold some | housing some | 1/18 |
@@ -156,6 +169,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Villagers gathering food with a Base at a standing Folwark | food at scale | food some, housing at scale | 0/18 |
 | Villagers gathering food with a Base at a built Folwark | food at scale | wood some, food some, housing at scale | 0/18 |
 | Villagers gathering food with a Base at a Mule Cart | food at scale | food some, housing at scale | 0/18 |
+| Villagers gathering food with a Base at a built Mule Cart | food at scale | wood some, food some, housing at scale | 0/18 |
 | Villagers gathering food with a Base at a Dock | food at scale | food some, housing at scale | 0/18 |
 | Villagers gathering food with a Base at a built Dock | food at scale | wood some, food some, housing at scale | 0/18 |
 | Villagers gathering gold with a Base at a second Town Center, started in Castle | gold at scale | wood some, food some, stone some, housing at scale | 10/18 |
@@ -163,6 +177,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Villagers gathering gold with a Base at a standing Mining Camp | gold at scale | food some, housing at scale | 2/18 |
 | Villagers gathering gold with a Base at a built Mining Camp | gold at scale | wood some, food some, housing at scale | 15/18 |
 | Villagers gathering gold with a Base at a Mule Cart | gold at scale | food some, housing at scale | 0/18 |
+| Villagers gathering gold with a Base at a built Mule Cart | gold at scale | wood some, food some, housing at scale | 0/18 |
 | Villagers gathering gold with a Base at a standing Mill | gold at scale | food some, housing at scale | 0/18 |
 | Villagers gathering gold with a Base at a built Mill | gold at scale | wood some, food some, housing at scale | 0/18 |
 | Villagers gathering gold with a Base at a standing Folwark | gold at scale | food some, housing at scale | 0/18 |
@@ -174,6 +189,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Villagers gathering stone with a Base at a standing Mining Camp | stone at scale | food some, housing at scale | 2/18 |
 | Villagers gathering stone with a Base at a built Mining Camp | stone at scale | wood some, food some, housing at scale | 15/18 |
 | Villagers gathering stone with a Base at a Mule Cart | stone at scale | food some, housing at scale | 0/18 |
+| Villagers gathering stone with a Base at a built Mule Cart | stone at scale | wood some, food some, housing at scale | 0/18 |
 | Fishing Ships gathering food | food at scale | wood at scale, housing at scale | 1/18 |
 | Fishing Ships gathering gold | gold at scale | wood at scale, housing at scale | 0/18 |
 | Villagers and Fishing Ships gathering food | food at scale | wood at scale, food some, housing at scale | 3/18 |
@@ -187,21 +203,21 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 
 | scenario | routes | possible |
 | --- | --- | --- |
-| AP_ATTILA_1 | 122 | 48 |
-| AP_ATTILA_2 | 122 | 50 |
-| AP_ATTILA_3 | 122 | 57 |
-| AP_ATTILA_4 | 122 | 35 |
-| AP_ATTILA_5 | 122 | 42 |
-| AP_ATTILA_6 | 122 | 54 |
-| AP_GENGHIS_1 | 122 | 0 |
-| AP_GENGHIS_2 | 122 | 29 |
-| AP_GENGHIS_3 | 122 | 50 |
-| AP_GENGHIS_4 | 122 | 51 |
-| AP_GENGHIS_5 | 122 | 47 |
-| AP_GENGHIS_6 | 122 | 28 |
-| AP_JOAN_1 | 122 | 0 |
-| AP_JOAN_2 | 122 | 37 |
-| AP_JOAN_3 | 122 | 50 |
-| AP_JOAN_4 | 122 | 60 |
-| AP_JOAN_5 | 122 | 0 |
-| AP_JOAN_6 | 122 | 51 |
+| AP_ATTILA_1 | 131 | 50 |
+| AP_ATTILA_2 | 131 | 52 |
+| AP_ATTILA_3 | 131 | 59 |
+| AP_ATTILA_4 | 131 | 37 |
+| AP_ATTILA_5 | 131 | 44 |
+| AP_ATTILA_6 | 131 | 56 |
+| AP_GENGHIS_1 | 131 | 0 |
+| AP_GENGHIS_2 | 131 | 31 |
+| AP_GENGHIS_3 | 131 | 52 |
+| AP_GENGHIS_4 | 131 | 53 |
+| AP_GENGHIS_5 | 131 | 49 |
+| AP_GENGHIS_6 | 131 | 30 |
+| AP_JOAN_1 | 131 | 0 |
+| AP_JOAN_2 | 131 | 39 |
+| AP_JOAN_3 | 131 | 52 |
+| AP_JOAN_4 | 131 | 62 |
+| AP_JOAN_5 | 131 | 0 |
+| AP_JOAN_6 | 131 | 53 |

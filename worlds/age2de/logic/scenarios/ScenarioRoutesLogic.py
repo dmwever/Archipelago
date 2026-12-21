@@ -213,6 +213,18 @@ class ScenarioRoutesLogic:
                 ),
             ),
             EconomyRoute(
+                name="Lumberjacks at a built Lumber Camp",
+                yields={Resource.WOOD: Strength.SOME},
+                leaf=(
+                    self.economy.chops_some_at(
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.LUMBER_CAMP),
+                    )
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                },
+            ),
+            EconomyRoute(
                 name="Lumberjacks at a Mule Cart",
                 yields={Resource.WOOD: Strength.SOME},
                 leaf=(
@@ -220,6 +232,19 @@ class ScenarioRoutesLogic:
                         self.scenario.has_seeded_building(Age2BuildingData.MULE_CART),
                     )
                 ),
+            ),
+            EconomyRoute(
+                name="Lumberjacks at a built Mule Cart",
+                yields={Resource.WOOD: Strength.SOME},
+                leaf=(
+                    self.economy.chops_some_at(
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                    )
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                },
             ),
             EconomyRoute(
                 name="Gold Miners at a Town Center",
@@ -267,6 +292,21 @@ class ScenarioRoutesLogic:
                 ),
             ),
             EconomyRoute(
+                name="Gold Miners at a built Mule Cart",
+                yields={Resource.GOLD: Strength.SOME},
+                leaf=(
+                    self.economy.gathers_some_at(
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        Job.GOLD_MINER_MALE,
+                        "gold_count",
+                    )
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                },
+            ),
+            EconomyRoute(
                 name="Stone Miners at a Town Center",
                 yields={Resource.STONE: Strength.SOME},
                 leaf=(
@@ -310,6 +350,21 @@ class ScenarioRoutesLogic:
                         "stone_count",
                     )
                 ),
+            ),
+            EconomyRoute(
+                name="Stone Miners at a built Mule Cart",
+                yields={Resource.STONE: Strength.SOME},
+                leaf=(
+                    self.economy.gathers_some_at(
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        Job.STONE_MINER_MALE,
+                        "stone_count",
+                    )
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                },
             ),
             EconomyRoute(
                 name="Hunters at a Town Center",
@@ -378,6 +433,21 @@ class ScenarioRoutesLogic:
                         "hunt_count",
                     )
                 ),
+            ),
+            EconomyRoute(
+                name="Hunters at a built Mule Cart",
+                yields={Resource.FOOD: Strength.SOME},
+                leaf=(
+                    self.economy.gathers_some_at(
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        Job.HUNTER_MALE,
+                        "hunt_count",
+                    )
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                },
             ),
             EconomyRoute(
                 name="Shepherds at a Town Center",
@@ -669,6 +739,21 @@ class ScenarioRoutesLogic:
                 needs={Resource.FOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
             EconomyRoute(
+                name="Lumberjacks with a Base at a built Lumber Camp or Mule Cart",
+                yields={Resource.WOOD: Strength.AT_SCALE},
+                leaf=(
+                    self.scenario.has_vils()
+                    & self.economy.has_job(Job.LUMBERJACK_MALE)
+                    & self.scenario.has_base()
+                    & self.scenario.buildings.can_build_wood_camp()
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                    RouteResource.HOUSING: Strength.AT_SCALE,
+                },
+            ),
+            EconomyRoute(
                 name="Lumberjacks with a Base at a second Town Center, started in Castle",
                 yields={Resource.WOOD: Strength.AT_SCALE},
                 leaf=(
@@ -839,6 +924,26 @@ class ScenarioRoutesLogic:
                 needs={Resource.FOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
             EconomyRoute(
+                name="Villagers gathering food with a Base at a built Mule Cart",
+                yields={Resource.FOOD: Strength.AT_SCALE},
+                leaf=(
+                    SufficientRawResources(
+                        sources=self.economy.villager_food(
+                            Age2BuildingData.MULE_CART,
+                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        ),
+                        needed=self.economy.demand.food,
+                        resource="food",
+                    )
+                    & self.scenario.has_base()
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                    RouteResource.HOUSING: Strength.AT_SCALE,
+                },
+            ),
+            EconomyRoute(
                 name="Villagers gathering food with a Base at a Dock",
                 yields={Resource.FOOD: Strength.AT_SCALE},
                 leaf=(
@@ -969,6 +1074,26 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_base()
                 ),
                 needs={Resource.FOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
+            ),
+            EconomyRoute(
+                name="Villagers gathering gold with a Base at a built Mule Cart",
+                yields={Resource.GOLD: Strength.AT_SCALE},
+                leaf=(
+                    SufficientRawResources(
+                        sources=self.economy.villager_gold(
+                            Age2BuildingData.MULE_CART,
+                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        ),
+                        needed=self.economy.demand.gold,
+                        resource="gold",
+                    )
+                    & self.scenario.has_base()
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                    RouteResource.HOUSING: Strength.AT_SCALE,
+                },
             ),
             EconomyRoute(
                 name="Villagers gathering gold with a Base at a standing Mill",
@@ -1174,6 +1299,26 @@ class ScenarioRoutesLogic:
                 ),
                 needs={Resource.FOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
+            EconomyRoute(
+                name="Villagers gathering stone with a Base at a built Mule Cart",
+                yields={Resource.STONE: Strength.AT_SCALE},
+                leaf=(
+                    SufficientRawResources(
+                        sources=self.economy.villager_stone(
+                            Age2BuildingData.MULE_CART,
+                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        ),
+                        needed=self.economy.demand.stone,
+                        resource="stone",
+                    )
+                    & self.scenario.has_base()
+                ),
+                needs={
+                    Resource.WOOD: Strength.SOME,
+                    Resource.FOOD: Strength.SOME,
+                    RouteResource.HOUSING: Strength.AT_SCALE,
+                },
+            ),
         ]
 
     def boat_routes(self) -> list[EconomyRoute]:
@@ -1356,7 +1501,10 @@ class ScenarioRoutesLogic:
                     self.economy.can_work_fish_traps()
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
@@ -1370,7 +1518,8 @@ class ScenarioRoutesLogic:
             TRADE_SEED_WOOD_AT_SEA,
             excluding=dock_seed,
         )
-        cogs = self.economy.can_run_trade_cogs()
+        seeded_dock = self.economy.can_run_trade_cogs(self.scenario.has_seeded_building(Age2BuildingData.DOCK))
+        cogs = self.economy.can_run_trade_cogs(self.scenario.has_building_structurally(Age2BuildingData.DOCK))
         carts = self.economy.can_run_trade_carts()
         return [
             EconomyRoute(
@@ -1407,7 +1556,10 @@ class ScenarioRoutesLogic:
                     cogs
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={
                     Resource.WOOD: Strength.SOME,
@@ -1419,7 +1571,7 @@ class ScenarioRoutesLogic:
                 name="Trade Cogs on banked wood, started in Feudal",
                 yields={Resource.WOOD: Strength.AT_SCALE, Resource.GOLD: Strength.AT_SCALE},
                 leaf=(
-                    cogs
+                    seeded_dock
                     & banked_wood
                     & self.scenario.ages.has_started_in(Age2AgeData.FEUDAL)
                 ),
@@ -1444,11 +1596,14 @@ class ScenarioRoutesLogic:
                 name="Trade Cogs on banked wood, on Feudal Age Food",
                 yields={Resource.WOOD: Strength.AT_SCALE, Resource.GOLD: Strength.AT_SCALE},
                 leaf=(
-                    cogs
+                    seeded_dock
                     & banked_wood
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.buildings.has_standing_or_seeded,
+                    )
                 ),
                 needs={Resource.GOLD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
@@ -1484,7 +1639,10 @@ class ScenarioRoutesLogic:
                     & banked_gold
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={Resource.WOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
@@ -1492,7 +1650,7 @@ class ScenarioRoutesLogic:
                 name="Trade Cogs on banked wood and gold, started in Feudal",
                 yields={Resource.WOOD: Strength.AT_SCALE, Resource.GOLD: Strength.AT_SCALE},
                 leaf=(
-                    cogs
+                    seeded_dock
                     & banked_wood
                     & banked_gold
                     & self.scenario.ages.has_started_in(Age2AgeData.FEUDAL)
@@ -1518,12 +1676,15 @@ class ScenarioRoutesLogic:
                 name="Trade Cogs on banked wood and gold, on Feudal Age Food",
                 yields={Resource.WOOD: Strength.AT_SCALE, Resource.GOLD: Strength.AT_SCALE},
                 leaf=(
-                    cogs
+                    seeded_dock
                     & banked_wood
                     & banked_gold
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.buildings.has_standing_or_seeded,
+                    )
                 ),
                 needs={RouteResource.HOUSING: Strength.AT_SCALE},
             ),
@@ -1561,7 +1722,10 @@ class ScenarioRoutesLogic:
                     carts
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={
                     Resource.WOOD: Strength.AT_SCALE,
@@ -1601,7 +1765,10 @@ class ScenarioRoutesLogic:
                     & banked_gold
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
@@ -1641,7 +1808,10 @@ class ScenarioRoutesLogic:
                     market
                     & self.scenario.ages.has_seed_item(Age2AgeData.FEUDAL)
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-                    & self.scenario.ages.has_standing_or_seeded_age_up_buildings(Age2AgeData.FEUDAL)
+                    & self.scenario.ages.has_age_up_buildings(
+                        Age2AgeData.FEUDAL,
+                        self.scenario.has_building_structurally,
+                    )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE},
             ),

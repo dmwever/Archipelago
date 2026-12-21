@@ -141,7 +141,8 @@ class TestAGuardIsPaidInRoutesOfSome(GuardedDockTestBase):
         no_base = self.state_without(VILLAGER_FOOD)
         self.assertFalse(self.holds(scenario.has_base(), no_base))
         self.assertTrue(self.holds(scenario.player_logic.guards(OWNER, DOCK), no_base))
-        self.assertTrue(self.holds(scenario.economy.can_run_trade_cogs(), no_base))
+        dock = scenario.has_seeded_building(Age2BuildingData.DOCK)
+        self.assertTrue(self.holds(scenario.economy.can_run_trade_cogs(dock), no_base))
 
     def test_a_bank_alone_does_not_pay_a_guard(self):
         """The same wood and gold, held only as banked starting resources: villagers can neither

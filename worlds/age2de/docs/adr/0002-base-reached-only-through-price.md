@@ -41,15 +41,14 @@ would have to be unpicked one rule at a time.
   question inside the economy (dropsites, market), pays for nothing by itself, which keeps the easy
   sources from asking themselves; since #32 each one is paired with a payment where it is asked.~~
   Reversed by #341: a building P1 cannot afford counts towards nothing, inside the economy too.
-  Outside it, the paid form beside each structural one already pays for every building counted.
-  Inside it, a building counts only standing, seeded with its seed item paid, or unseeded and
-  bought with *some* of its cost (`has_in_economy`). The economy's advance and every route
-  advanced to an age on *some* wood ask two age-up buildings counted that way
-  (`has_age_up_buildings_in_economy`), so a buildable Lumber Camp no longer counts towards Feudal.
-  A route on wood at scale needs no such check: easy wood buys a seeded building in full. A
-  building paid for *some* in a defence, an army or the Builder's work costs its seed item or its
-  easy sources in full where it is seeded, as the Castle costs easy stone. The seed item alone now
-  pays for it, so this also opens: a seeded Dock on its seed item holds a shoreline.
+  Every building is had standing, or built with *some* of its cost; a seeded building can also be
+  built with its seed item alone. With *some* buying every building, each structural count is
+  paid by the *some* wood (or wood at scale) asked beside it: the paid advance outside the
+  economy, the economy's advance, and every route's `wood` need. A route that needs no wood
+  counts a seeded building only standing or seeded, and a twin route "at a built …" with a
+  `wood: some` need counts it built. In a defence or an army a building is paid by
+  `can_pay_some_for`, where the Castle costs easy stone, as before (#42); everywhere else, the
+  Builder's work included, `can_buy` pays it with *some* of its cost or its seed item.
 - A defence is never free, and pays for itself where it is asked (#23). A standing defence opens no
   gate: what it guards is already the base tier. A built defence (a wall with a tower, a
   strongpoint, a Dock holding a shoreline, more Town Centers) asks for *some* of each resource it
@@ -90,11 +89,12 @@ would have to be unpicked one rule at a time.
   where a route that would otherwise fund itself needs it; where it is not, the building falls
   back to the second kind, so a Dock with partner trade off is funded like a Mill.~~ Reversed by
   #340: a building costs the same everywhere, not only where an economy route stands on it. A
-  paid building (`has_building`), and its Build location, asks *some* of its cost. Where its seed
-  item is pooled it asks its easy sources in full or its seed item instead, so *some* wood never
-  buys a building that can open an economy from nothing. Inside the economy the funding is
-  unchanged: a seed item where one is pooled, else a `wood: some` need; a standing building is
-  free, so a funded camp is still two routes, standing and built (#30).
+  paid building (`has_building`), and its Build location, asks *some* of its cost. ~~Where its
+  seed item is pooled it asks its easy sources in full or its seed item instead, so *some* wood
+  never buys a building that can open an economy from nothing.~~ Reversed by #341: where its seed
+  item is pooled it asks *some* of its cost or its seed item. Inside the economy a seeded camp is
+  funded by its seed item or, in a route of its own, by a `wood: some` need; a standing building
+  is free, so a funded camp is still two routes, standing and built (#30).
 - The Town Center is paid for by the base, never by an easy source. A standing one is free; a built
   one is paid for by the Town Center items, which the location reaches through its own price.
 - A banked pile (`HasResourceAmount`) never pays for a building. It counts the Town Center items,

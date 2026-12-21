@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from rule_builder.rules import False_, Has, Or, Rule
 
@@ -146,35 +146,33 @@ class ScenarioBuildingLogic:
         return self._any_of(HUNT_DROPSITES)
 
     def has_wood_camp(self) -> Rule:
-        return Or(*[
-            self.has_standing_or_seeded(building) for building in WOOD_DROPSITES
-                if building is not B.TOWN_CENTER
-        ])
+        return self._camp_among(WOOD_DROPSITES, self.has_standing_or_seeded)
 
     def can_build_wood_camp(self) -> Rule:
-        return Or(*[
-            self.can_build_structurally(building) for building in WOOD_DROPSITES
-                if building is not B.TOWN_CENTER
-        ])
+        return self._camp_among(WOOD_DROPSITES, self.can_build_structurally)
 
     def has_gold_camp(self) -> Rule:
-        return self._camp_among(GOLD_DROPSITES)
+        return self._camp_among(GOLD_DROPSITES, self.scenario.has_building_structurally)
 
     def has_stone_camp(self) -> Rule:
-        return self._camp_among(STONE_DROPSITES)
+        return self._camp_among(STONE_DROPSITES, self.scenario.has_building_structurally)
 
     def has_hunt_camp(self) -> Rule:
-        return self._camp_among(HUNT_DROPSITES)
+        return self._camp_among(HUNT_DROPSITES, self.scenario.has_building_structurally)
 
     def has_food_camp(self) -> Rule:
-        return self._camp_among(FOOD_DROPSITES)
+        return self._camp_among(FOOD_DROPSITES, self.scenario.has_building_structurally)
 
     def has_fisherman_camp(self) -> Rule:
-        return self._camp_among(FISHERMAN_DROPSITES)
+        return self._camp_among(FISHERMAN_DROPSITES, self.scenario.has_building_structurally)
 
-    def _camp_among(self, dropsites: list[Age2BuildingData]) -> Rule:
+    def _camp_among(
+        self,
+        dropsites: list[Age2BuildingData],
+        has: Callable[[Age2BuildingData], Rule],
+    ) -> Rule:
         return Or(*[
-            self.scenario.has_building_structurally(building) for building in dropsites
+            has(building) for building in dropsites
                 if building is not B.TOWN_CENTER
         ])
 
