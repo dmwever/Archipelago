@@ -90,6 +90,9 @@ class Logic:
     def can_research_anywhere(self, tech: Age2TechData) -> Rule:
         return self._can_research[tech]
 
+    def hands_over_anywhere(self, tech: Age2TechData) -> bool:
+        return any(tech in scenario.starting_state.obtains_tech for scenario in self.scenarios)
+
     def starts_with_building_anywhere(self, building: Age2BuildingData) -> Rule:
         return Or(*[scenario.is_unlocked() & scenario.starting_state.starts_with_building[building]
                     for scenario in self.scenarios])
