@@ -66,7 +66,7 @@ would have to be unpicked one rule at a time.
   open ground at scale, for every resource there, beside a built defence, paying *some* of the
   line's own cost in the same expression. The base is still asked. A starting or granted army
   holds nothing: it is the scenario's own plan, not a garrison. An army does not hold a shoreline.
-- The buildings an economy route stands on are funded from outside the economy (#24), because a
+- ~~The buildings an economy route stands on are funded from outside the economy (#24), because a
   route's needs are its operating input, never its capital. A building which can open an economy
   from nothing - the Lumber Camp, Mule Cart, Dock and Market - is funded by a seed item, in the
   shape of the Town Center items. One which cannot - the Mining Camp, Mill, Folwark and Monastery -
@@ -78,7 +78,13 @@ would have to be unpicked one rule at a time.
   A funded camp is therefore two routes, standing and built, whose leaves are the two halves of
   `has_building_structurally`. A seed item is pooled only
   where a route that would otherwise fund itself needs it; where it is not, the building falls
-  back to the second kind, so a Dock with partner trade off is funded like a Mill.
+  back to the second kind, so a Dock with partner trade off is funded like a Mill.~~ Reversed by
+  #340: a building costs the same everywhere, not only where an economy route stands on it. A
+  paid building (`has_building`), and its Build location, asks *some* of its cost. Where its seed
+  item is pooled it asks its easy sources in full or its seed item instead, so *some* wood never
+  buys a building that can open an economy from nothing. Inside the economy the funding is
+  unchanged: a seed item where one is pooled, else a `wood: some` need; a standing building is
+  free, so a funded camp is still two routes, standing and built (#30).
 - The Town Center is paid for by the base, never by an easy source. A standing one is free; a built
   one is paid for by the Town Center items, which the location reaches through its own price.
 - A banked pile (`HasResourceAmount`) never pays for a building. It counts the Town Center items,

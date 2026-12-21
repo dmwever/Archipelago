@@ -1,6 +1,3 @@
-"""A building bought with *some* resources counts everywhere (#340, reversing ADR-0002 #24's
-limit of that price to the economy). Where the options pool its seed item, it costs its easy
-sources in full or its seed item. Its Build location asks the same price."""
 from BaseClasses import CollectionState
 from rule_builder.rules import Rule
 
@@ -20,20 +17,18 @@ class BoughtWithSomeTestBase(bases.Age2RuleTestBase):
     campaigns = ["Attila the Hun"]
     starting_campaigns = ["Attila the Hun"]
 
-    def build_starving_wood(self, **options) -> None:
-        with starving(Resource.WOOD):
+    def build_attila_1(self, *starved: Resource, **options) -> ScenarioLogic:
+        with starving(*starved):
             self.build(**options)
-        self.attila_1: ScenarioLogic = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        return self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
 
     def holds(self, rule: Rule, state: CollectionState) -> bool:
         return rule.resolve(self.world)(state)
 
 
 class TestADockBoughtWithSomeWoodTrainsFishingShips(BoughtWithSomeTestBase):
-    """Mix 177's example: no easy wood, but some wood buys the Dock, which trains a Fishing Ship."""
-
     def setUp(self):
-        self.build_starving_wood(partner_trade=PartnerTrade.option_none)
+        self.attila_1 = self.build_attila_1(Resource.WOOD, partner_trade=PartnerTrade.option_none)
         self.state = self.state_without()
 
     def test_the_dock_is_unseeded_and_easy_wood_is_starved(self):
@@ -47,15 +42,16 @@ class TestADockBoughtWithSomeWoodTrainsFishingShips(BoughtWithSomeTestBase):
     def test_the_dock_bought_with_some_wood_trains_a_fishing_ship(self):
         self.assertTrue(self.holds(self.attila_1.units.can_train(Age2UnitData.FISHING_SHIP), self.state))
 
+    def test_the_dock_bought_with_some_wood_opens_own_fishing_ship(self):
+        self.assertTrue(self.can_reach("Own Fishing Ship Line", self.state))
+
     def test_the_build_location_asks_the_some_price(self):
         self.assertTrue(self.can_reach("Build Dock", self.state))
 
 
 class TestASeededDockCostsItsEasyWoodOrItsSeedItem(BoughtWithSomeTestBase):
-    """With partner trade on, the Dock's wood is a seed item: some wood no longer buys it."""
-
     def setUp(self):
-        self.build_starving_wood(partner_trade=PartnerTrade.option_allies)
+        self.attila_1 = self.build_attila_1(Resource.WOOD, partner_trade=PartnerTrade.option_allies)
 
     def test_the_dock_is_seeded(self):
         self.assertTrue(self.attila_1.is_seeded(Age2BuildingData.DOCK))
@@ -74,11 +70,8 @@ class TestASeededDockCostsItsEasyWoodOrItsSeedItem(BoughtWithSomeTestBase):
 
 
 class TestASeededDockStillTakesItsFullPrice(BoughtWithSomeTestBase):
-    """Easy wood, the full amount, buys a seeded Dock without its seed item, as it does today."""
-
     def test_easy_wood_buys_the_dock_without_the_seed_item(self):
-        self.build(partner_trade=PartnerTrade.option_allies)
-        attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        attila_1 = self.build_attila_1(partner_trade=PartnerTrade.option_allies)
         state = self.state_without(DOCK_WOOD)
         self.assertTrue(self.holds(attila_1.economy.has_easy_source(Resource.WOOD), state))
         self.assertTrue(self.holds(attila_1.has_building(Age2BuildingData.DOCK), state))

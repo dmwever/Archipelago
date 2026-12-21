@@ -165,10 +165,10 @@ class ScenarioLogic:
     def _has_seeded_building(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building) & self.seed_payment(building))
+            | (self.buildings.can_build_structurally(building) & self.can_pay_with_seed(building))
         )
 
-    def seed_payment(self, building: Age2BuildingData) -> Rule:
+    def can_pay_with_seed(self, building: Age2BuildingData) -> Rule:
         seed = building.seed_item
         banked = {
             resource: amount for resource, amount in building.cost.items()
