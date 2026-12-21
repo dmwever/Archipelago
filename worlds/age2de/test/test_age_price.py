@@ -179,7 +179,7 @@ class TestTheCastleLocationsPayForTheCastle(AgePriceTestBase):
                                             self.state_without()))
 
     def test_attila_3_asks_the_castles_stone(self):
-        self.build_starving(easy=(Resource.STONE,))
+        self.build_starving(easy=(Resource.STONE,), some=(Resource.STONE,))
         self.assertFalse(self.location_holds(Age2ScenarioLocationData.ATT3_BUILD_CASTLE,
                                              self.state_without()))
 
@@ -216,11 +216,11 @@ class TestAUnitLocationPaysItsAgeAndItsBuilding(AgePriceTestBase):
         self.assertFalse(self.can_train(Age2UnitData.ARCHER, self.state_without(FEUDAL_AGE_FOOD)))
 
     def test_a_militia_with_no_wood_and_no_standing_barracks_is_not_trained(self):
-        self.build_starving(easy=(Resource.WOOD,))
+        self.build_starving(easy=(Resource.WOOD,), some=(Resource.WOOD,))
         self.assertFalse(self.can_train(Age2UnitData.MILITIA, self.state_without(BLEDAS_CAMP)))
 
     def test_a_militia_at_a_standing_barracks_needs_no_wood(self):
-        self.build_starving(easy=(Resource.WOOD,))
+        self.build_starving(easy=(Resource.WOOD,), some=(Resource.WOOD,))
         self.assertTrue(self.can_train(Age2UnitData.MILITIA, self.state_without()))
 
 

@@ -50,20 +50,28 @@ class TestNoMilitaryQuestionAsksABaseDirectly(unittest.TestCase):
                 self.assertNotIn("has_base", inspect.getsource(state.defeat_rules))
 
 
-class TestAttila3MonkWithoutVillagers(MilitaryThroughPriceTestBase):
-    def test_the_monk_is_not_fielded_in_the_castle_age(self):
-        for option in SHUFFLED_VILLAGERS:
-            with self.subTest(shuffle_villager=option):
-                self.build(shuffle_villager=option)
-                attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
-                state = self.state_without(*VILLAGER_ITEMS)
-                self.assertFalse(self.holds(attila_3.has_base(), state))
-                self.assertTrue(self.holds(attila_3.economy.has_easy_source(Resource.GOLD), state))
-                self.assertFalse(self.holds(attila_3.economy.has_easy_source(Resource.WOOD), state))
-                self.assertFalse(self.holds(attila_3.units.can_pay_for_training_building(Age2UnitData.MONK),
-                                            state))
-                monk = attila_3.units.can_field(Age2UnitLineData.MONK_LINE, Age2AgeData.CASTLE)
-                self.assertFalse(self.holds(monk, state))
+class TestAttila3MonkWithoutVillagerItems(MilitaryThroughPriceTestBase):
+    def attila_3_without_villager_items(self, option: int) -> tuple[ScenarioLogic, CollectionState]:
+        self.build(shuffle_villager=option)
+        attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
+        state = self.state_without(*VILLAGER_ITEMS)
+        self.assertFalse(self.holds(attila_3.has_base(), state))
+        self.assertTrue(self.holds(attila_3.economy.has_easy_source(Resource.GOLD), state))
+        self.assertFalse(self.holds(attila_3.economy.has_easy_source(Resource.WOOD), state))
+        return attila_3, state
+
+    def test_granted_villagers_buy_the_monastery_with_some_wood_and_field_the_monk(self):
+        attila_3, state = self.attila_3_without_villager_items(ShuffleVillager.option_yes)
+        self.assertTrue(self.holds(attila_3.economy.has_some_source(Resource.WOOD), state))
+        self.assertTrue(self.holds(attila_3.units.can_pay_for_training_building(Age2UnitData.MONK), state))
+        monk = attila_3.units.can_field(Age2UnitLineData.MONK_LINE, Age2AgeData.CASTLE)
+        self.assertTrue(self.holds(monk, state))
+
+    def test_without_the_builder_profession_the_monk_is_not_fielded(self):
+        attila_3, state = self.attila_3_without_villager_items(ShuffleVillager.option_include_professions)
+        self.assertFalse(self.holds(attila_3.units.can_pay_for_training_building(Age2UnitData.MONK), state))
+        monk = attila_3.units.can_field(Age2UnitLineData.MONK_LINE, Age2AgeData.CASTLE)
+        self.assertFalse(self.holds(monk, state))
 
 
 class TestAFoodUnitBringsTheBase(MilitaryThroughPriceTestBase):
