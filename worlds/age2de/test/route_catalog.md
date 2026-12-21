@@ -63,7 +63,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 - **its own wood** is reachable in no scenario.
 
 
-## 131 routes - every scenario
+## 132 routes - every scenario
 
 | route | yields | needs | possible in |
 | --- | --- | --- | --- |
@@ -147,6 +147,7 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 | Trade Carts on banked gold, started in Feudal | gold at scale | wood at scale, housing at scale | 11/18 |
 | Trade Carts on banked gold, advanced to Feudal | gold at scale | wood at scale, food some, housing at scale | 13/18 |
 | Trade Carts on banked gold, on Feudal Age Food | gold at scale | wood at scale, housing at scale | 13/18 |
+| Market Trade at a standing Market | wood at scale, food at scale, gold at scale, stone at scale | wood at scale | 3/18 |
 | Market Trade, started in Feudal | wood at scale, food at scale, gold at scale, stone at scale | wood at scale | 12/18 |
 | Market Trade, advanced to Feudal | wood at scale, food at scale, gold at scale, stone at scale | wood at scale, food some | 14/18 |
 | Market Trade, on Feudal Age Food | wood at scale, food at scale, gold at scale, stone at scale | wood at scale | 14/18 |
@@ -203,21 +204,21 @@ A route absent from every map (oysters, whales) or built by no civilisation in t
 
 | scenario | routes | possible |
 | --- | --- | --- |
-| AP_ATTILA_1 | 131 | 50 |
-| AP_ATTILA_2 | 131 | 52 |
-| AP_ATTILA_3 | 131 | 59 |
-| AP_ATTILA_4 | 131 | 37 |
-| AP_ATTILA_5 | 131 | 44 |
-| AP_ATTILA_6 | 131 | 56 |
-| AP_GENGHIS_1 | 131 | 0 |
-| AP_GENGHIS_2 | 131 | 31 |
-| AP_GENGHIS_3 | 131 | 52 |
-| AP_GENGHIS_4 | 131 | 53 |
-| AP_GENGHIS_5 | 131 | 49 |
-| AP_GENGHIS_6 | 131 | 30 |
-| AP_JOAN_1 | 131 | 0 |
-| AP_JOAN_2 | 131 | 39 |
-| AP_JOAN_3 | 131 | 52 |
-| AP_JOAN_4 | 131 | 62 |
-| AP_JOAN_5 | 131 | 0 |
-| AP_JOAN_6 | 131 | 53 |
+| AP_ATTILA_1 | 132 | 51 |
+| AP_ATTILA_2 | 132 | 52 |
+| AP_ATTILA_3 | 132 | 59 |
+| AP_ATTILA_4 | 132 | 37 |
+| AP_ATTILA_5 | 132 | 44 |
+| AP_ATTILA_6 | 132 | 56 |
+| AP_GENGHIS_1 | 132 | 0 |
+| AP_GENGHIS_2 | 132 | 31 |
+| AP_GENGHIS_3 | 132 | 52 |
+| AP_GENGHIS_4 | 132 | 54 |
+| AP_GENGHIS_5 | 132 | 49 |
+| AP_GENGHIS_6 | 132 | 30 |
+| AP_JOAN_1 | 132 | 0 |
+| AP_JOAN_2 | 132 | 40 |
+| AP_JOAN_3 | 132 | 52 |
+| AP_JOAN_4 | 132 | 62 |
+| AP_JOAN_5 | 132 | 0 |
+| AP_JOAN_6 | 132 | 53 |

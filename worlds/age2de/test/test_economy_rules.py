@@ -248,12 +248,18 @@ class TestMarketTrade(EconomyTestBase):
         self.build(market_trade=False)
         for scenario in self.world.rules.logic.scenarios:
             with self.subTest(scenario.scenario.name):
-                self.assertTrue(self.is_false(scenario.economy.can_trade_at_market()))
+                self.assertTrue(all(
+                    self.is_false(route.leaf) for route in scenario.routes.market_routes()
+                ))
 
     def test_on_market_trade_asks_for_a_market(self):
         self.build(market_trade=True)
-        attila_1 = self.economy(Age2ScenarioData.AP_ATTILA_1)
-        dependencies = set(self.resolved(attila_1.can_trade_at_market()).item_dependencies())
+        attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
+        dependencies = {
+            dependency
+            for route in attila_1.market_routes()
+            for dependency in self.resolved(route.leaf).item_dependencies()
+        }
         self.assertIn(Age2BuildingData.MARKET.item.item_name, dependencies)
 
     def test_on_market_trade_needs_something_to_sell(self):
@@ -264,16 +270,37 @@ class TestMarketTrade(EconomyTestBase):
         self.assertEqual(
             [
                 {Resource.WOOD: Strength.AT_SCALE},
+                {Resource.WOOD: Strength.AT_SCALE},
                 {Resource.WOOD: Strength.AT_SCALE, Resource.FOOD: Strength.SOME},
                 {Resource.WOOD: Strength.AT_SCALE},
             ],
             needs,
         )
 
+    def test_bledas_standing_market_trades_with_no_age_asked(self):
+        self.build(market_trade=True)
+        attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
+        state = self.state_with(Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name)
+        standing = next(
+            route for route in attila_1.market_routes()
+            if route.name == "Market Trade at a standing Market"
+        )
+        self.assertEqual({Resource.WOOD: Strength.AT_SCALE}, standing.needs)
+        self.assertTrue(standing.leaf.resolve(self.world)(state))
+
+    def test_a_market_p1_puts_up_still_needs_the_feudal_age(self):
+        self.build(market_trade=True)
+        attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
+        state = self.state_with(Age2BuildingData.MARKET.item.item_name)
+        self.assertFalse(any(
+            route.leaf.resolve(self.world)(state)
+            for route in attila_1.market_routes()
+        ))
+
     def test_on_market_trade_is_satisfiable_with_a_market(self):
         self.build(market_trade=True)
-        attila_1 = self.economy(Age2ScenarioData.AP_ATTILA_1)
-        self.assertFalse(self.is_false(attila_1.can_trade_at_market()))
+        attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
+        self.assertFalse(all(self.is_false(route.leaf) for route in attila_1.market_routes()))
 
     def test_the_market_rule_terminates_when_switched_on(self):
         """The market routes are resolved with every other route, so asking easy wood never

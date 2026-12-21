@@ -167,7 +167,7 @@ class TestNoItemYieldsHousing(HousingBase):
     def test_market_trade_yields_no_housing(self):
         self.build_shuffled(market_trade=MarketTrade.option_true)
         market = [route for route in self.scenario(Age2ScenarioData.AP_ATTILA_2).routes.market_routes()]
-        self.assertEqual(3, len(market))
+        self.assertEqual(4, len(market))
         self.assertEqual([], [route.name for route in market if HOUSING in route.yields])
 
     def test_every_route_resource_an_item_carries_is_an_item_resource(self):

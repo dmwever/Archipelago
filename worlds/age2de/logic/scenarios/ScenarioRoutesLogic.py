@@ -1781,8 +1781,18 @@ class ScenarioRoutesLogic:
             Resource.GOLD: Strength.AT_SCALE,
             Resource.STONE: Strength.AT_SCALE,
         }
-        market = self.economy.can_trade_at_market()
+        market = self.economy.can_trade_at_market(
+            self.scenario.has_building_structurally(Age2BuildingData.MARKET)
+        )
         return [
+            EconomyRoute(
+                name="Market Trade at a standing Market",
+                yields=every_resource_at_scale,
+                leaf=self.economy.can_trade_at_market(
+                    self.scenario.starting_state.starts_with_building[Age2BuildingData.MARKET]
+                ),
+                needs={Resource.WOOD: Strength.AT_SCALE},
+            ),
             EconomyRoute(
                 name="Market Trade, started in Feudal",
                 yields=every_resource_at_scale,

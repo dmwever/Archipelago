@@ -269,10 +269,10 @@ class ScenarioResourceLogic:
 
     # -- trade --------------------------------------------------------------------------------
 
-    def can_trade_at_market(self) -> Rule:
+    def can_trade_at_market(self, market: Rule) -> Rule:
         if not self.world.options.market_trade:
             return False_()
-        return self.scenario.has_building_structurally(Age2BuildingData.MARKET)
+        return market
 
     def can_earn_gold_by_partner_trade(self) -> Rule:
         """Trade carts to a trade partner's market, or trade cogs to its dock."""
