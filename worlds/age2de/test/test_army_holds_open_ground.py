@@ -26,6 +26,7 @@ from .test_defence_pays import (
 from .test_economy_catalog import (
     BASE,
     BASE_SWITCHES,
+    DOCK_SEED,
     FISHING_SHIPS,
     MARKET_SEED,
     SCENARIO_WOOD,
@@ -177,8 +178,14 @@ class TestTheShorelineTakesNoArmy(ArmyToyBase):
     def test_a_dock_the_same_map_can_pay_for_does(self):
         self.toy(self.MAP)
         with_a_dock = self.state(*self.FISHERMEN, army(SCOUTS),
-                                 job(Job.LUMBERJACK_MALE), building(B.DOCK))
+                                 job(Job.LUMBERJACK_MALE), building(B.DOCK), DOCK_SEED)
         self.assertTrue(self.easy(Resource.FOOD, with_a_dock))
+
+    def test_a_seeded_dock_bought_with_some_wood_holds_nothing(self):
+        self.toy(self.MAP)
+        with_an_unpaid_dock = self.state(*self.FISHERMEN, army(SCOUTS),
+                                         job(Job.LUMBERJACK_MALE), building(B.DOCK))
+        self.assertFalse(self.easy(Resource.FOOD, with_an_unpaid_dock))
 
 
 class TestTheAfloatGateIgnoresALandArmy(ArmyToyBase):

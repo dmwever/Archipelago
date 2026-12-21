@@ -1,3 +1,4 @@
+import contextlib
 import inspect
 import unittest
 from unittest import mock
@@ -17,7 +18,11 @@ from ..locations.Techs import Age2TechData
 from ..locations.UnitLines import Age2UnitLineData
 from ..logic.ScenarioLogic import ScenarioLogic
 from ..locations.Units import Age2UnitData
-from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioQuestion
+from ..logic.custom_logic.ScenarioQuestions import (
+    ScenarioHasEasyResource,
+    ScenarioHasSomeResource,
+    ScenarioQuestion,
+)
 from ..rules.attila_rules.attila_4 import Attila4Rules
 
 TOWN_CENTER_ITEMS = (
@@ -25,6 +30,10 @@ TOWN_CENTER_ITEMS = (
     Age2ItemData.TOWN_CENTER_STONE.item_name,
 )
 BLEDAS_CAMP = Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name
+AGE_UP_SEED_ITEMS = (
+    Age2ItemData.LUMBER_CAMP_WOOD.item_name,
+    Age2ItemData.DOCK_WOOD.item_name,
+)
 ADVANCED_AGES = (Age2AgeData.FEUDAL, Age2AgeData.CASTLE, Age2AgeData.IMPERIAL)
 
 
@@ -37,6 +46,20 @@ def starving(*resources: Resource) -> mock._patch:
         return answer(question, scenario)
 
     return mock.patch.object(ScenarioHasEasyResource, "answer", starved_answer)
+
+
+def starving_entirely(*resources: Resource) -> contextlib.ExitStack:
+    answer = ScenarioHasSomeResource.answer
+
+    def starved_answer(question: ScenarioHasSomeResource, scenario: ScenarioLogic) -> Rule:
+        if question.resource in resources:
+            return False_()
+        return answer(question, scenario)
+
+    stack = contextlib.ExitStack()
+    stack.enter_context(starving(*resources))
+    stack.enter_context(mock.patch.object(ScenarioHasSomeResource, "answer", starved_answer))
+    return stack
 
 
 def asks_easy_stone(rule: Rule.Resolved, seen: dict[int, bool]) -> bool:
@@ -59,6 +82,10 @@ class BuildingsPaidTestBase(bases.Age2RuleTestBase):
         with starving(*resources):
             return self.build(**options)
 
+    def build_starving_entirely(self, *resources: Resource, **options) -> Age2World:
+        with starving_entirely(*resources):
+            return self.build(**options)
+
     def scenario_logic(self, scenario: Age2ScenarioData) -> ScenarioLogic:
         return self.world.rules.logic.for_scenario(scenario)
 
@@ -74,13 +101,13 @@ class BuildingsPaidTestBase(bases.Age2RuleTestBase):
 
 class TestAttila1PaysForItsAgeUpBuildings(BuildingsPaidTestBase):
     def setUp(self):
-        self.build_starving(Resource.WOOD)
+        self.build_starving_entirely(Resource.WOOD)
         self.attila_1 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
-        self.state = self.state_without(BLEDAS_CAMP)
+        self.state = self.state_without(BLEDAS_CAMP, *AGE_UP_SEED_ITEMS)
 
     def test_no_wood_is_no_paid_feudal_advance(self):
-        self.assertFalse(self.easy(Age2ScenarioData.AP_ATTILA_1, Resource.WOOD, self.state))
-        self.assertTrue(self.easy(Age2ScenarioData.AP_ATTILA_1, Resource.FOOD, self.state))
+        self.assertFalse(self.holds(self.attila_1.economy.has_some_source(Resource.WOOD), self.state))
+        self.assertTrue(self.holds(self.attila_1.ages.has_seed_item(Age2AgeData.FEUDAL), self.state))
         self.assertFalse(self.holds(self.attila_1.ages.can_reach(Age2AgeData.FEUDAL), self.state))
 
     def test_no_wood_is_no_forging(self):
@@ -122,7 +149,7 @@ class TestNoPaidAgeAsksStoneForATownCenter(BuildingsPaidTestBase):
 
 class TestAMilitiaNeedsAPaidBarracks(BuildingsPaidTestBase):
     def test_no_wood_and_no_standing_barracks_fields_no_militia(self):
-        self.build_starving(Resource.WOOD)
+        self.build_starving_entirely(Resource.WOOD)
         attila_1 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
         state = self.state_without(BLEDAS_CAMP)
         militia = Age2UnitLineData.MILITIA_LINE
@@ -158,12 +185,12 @@ class TestAttila4AlliesWithBurgundyAtAPaidCastle(BuildingsPaidTestBase):
         self.build_starving(Resource.GOLD, scenario_branching=ScenarioBranching.option_all)
         self.assertFalse(self.tribute(self.state_without()))
 
-    def test_no_easy_wood_is_no_alliance(self):
-        self.build_starving(Resource.WOOD, scenario_branching=ScenarioBranching.option_all)
+    def test_no_wood_is_no_alliance(self):
+        self.build_starving_entirely(Resource.WOOD, scenario_branching=ScenarioBranching.option_all)
         self.assertFalse(self.ally(self.state_without()))
 
-    def test_no_easy_stone_is_no_alliance(self):
-        self.build_starving(Resource.STONE, scenario_branching=ScenarioBranching.option_all)
+    def test_no_stone_is_no_alliance(self):
+        self.build_starving_entirely(Resource.STONE, scenario_branching=ScenarioBranching.option_all)
         self.assertFalse(self.ally(self.state_without()))
 
     def test_no_castle_in_attila_4_is_no_alliance(self):

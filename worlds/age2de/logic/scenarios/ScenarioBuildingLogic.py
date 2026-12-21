@@ -52,11 +52,7 @@ class ScenarioBuildingLogic:
         if building is Age2BuildingData.TOWN_CENTER:
             return (Has(Age2ItemData.TOWN_CENTER_WOOD.item_name)
                     & Has(Age2ItemData.TOWN_CENTER_STONE.item_name))
-        if self.scenario.is_seeded(building):
-            price = self.scenario.economy.can_pay(building.cost) | self.scenario.can_pay_with_seed(building)
-        else:
-            price = self.scenario.economy.can_pay_some(building.cost)
-        rule = price & self.scenario.ages.can_advance(building.age)
+        rule = self.scenario.can_buy(building) & self.scenario.ages.can_advance(building.age)
         prerequisite = self.buildings.prerequisite(building)
         if prerequisite is not None:
             rule = rule & self.scenario.has_building(prerequisite)
@@ -64,7 +60,7 @@ class ScenarioBuildingLogic:
 
     @built_once
     def can_build_anything(self) -> Rule:
-        return Or(*[self.can_build_structurally(building) & self.scenario.economy.can_pay_some(building.cost)
+        return Or(*[self.can_build_structurally(building) & self.scenario.can_buy(building)
                     & self.scenario.ages.can_advance(building.age)
                     for building in Age2BuildingData
                     if self.scenario.civilization.can_build(building)])
@@ -126,11 +122,7 @@ class ScenarioBuildingLogic:
         if isinstance(buildable, False_):
             return False_()
         advance = self.scenario.ages.can_advance_in_economy(building.age)
-        if building is B.CASTLE:
-            return (buildable
-                    & self.scenario.economy.has_ungated_easy_source(Resource.STONE)
-                    & advance)
-        return buildable & self.scenario.economy.can_pay_some(building.cost) & advance
+        return buildable & self.scenario.can_pay_some_for(building) & advance
 
     @built_once
     def can_hold_a_shoreline(self) -> Rule:
@@ -154,7 +146,16 @@ class ScenarioBuildingLogic:
         return self._any_of(HUNT_DROPSITES)
 
     def has_wood_camp(self) -> Rule:
-        return self._camp_among(WOOD_DROPSITES)
+        return Or(*[
+            self.has_standing_or_seeded(building) for building in WOOD_DROPSITES
+                if building is not B.TOWN_CENTER
+        ])
+
+    def can_build_wood_camp(self) -> Rule:
+        return Or(*[
+            self.can_build_structurally(building) for building in WOOD_DROPSITES
+                if building is not B.TOWN_CENTER
+        ])
 
     def has_gold_camp(self) -> Rule:
         return self._camp_among(GOLD_DROPSITES)
@@ -173,24 +174,14 @@ class ScenarioBuildingLogic:
 
     def _camp_among(self, dropsites: list[Age2BuildingData]) -> Rule:
         return Or(*[
-            self._camp(building) for building in dropsites
+            self.scenario.has_building_structurally(building) for building in dropsites
                 if building is not B.TOWN_CENTER
         ])
-
-    def _camp(self, building: Age2BuildingData) -> Rule:
-        if not self.scenario.is_seeded(building):
-            return self.scenario.has_building_structurally(building)
-        return self.scenario.has_seeded_building(building)
 
     def has_standing_or_seeded(self, building: Age2BuildingData) -> Rule:
         if not self.scenario.is_seeded(building):
             return self.scenario.starting_state.starts_with_building[building]
         return self.scenario.has_seeded_building(building)
-
-    def can_build_unseeded(self, building: Age2BuildingData) -> Rule:
-        if self.scenario.is_seeded(building):
-            return False_()
-        return self.can_build_structurally(building)
 
     def _any_of(self, buildings: list[Age2BuildingData]) -> Rule:
         return Or(*[self.scenario.has_building_structurally(building) for building in buildings])

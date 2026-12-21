@@ -196,14 +196,20 @@ class ScenarioLogic:
         )
 
     def _has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:
-        if building is Age2BuildingData.CASTLE:
-            paid = self.economy.has_ungated_easy_source(Resource.STONE)
-        else:
-            paid = self.economy.can_pay_some(building.cost)
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building) & paid)
+            | (self.buildings.can_build_structurally(building) & self.can_pay_some_for(building))
         )
+
+    def can_pay_some_for(self, building: Age2BuildingData) -> Rule:
+        if building is Age2BuildingData.CASTLE:
+            return self.economy.has_ungated_easy_source(Resource.STONE)
+        return self.can_buy(building)
+
+    def can_buy(self, building: Age2BuildingData) -> Rule:
+        if self.is_seeded(building):
+            return self.economy.can_pay_some(building.cost) | self.can_pay_with_seed(building)
+        return self.economy.can_pay_some(building.cost)
 
     def is_unlocked(self) -> Rule:
         return self.starting_state.is_unlocked

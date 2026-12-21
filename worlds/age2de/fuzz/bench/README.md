@@ -152,6 +152,8 @@ All on the current set, `../fuzz_output_3b3762449/yamls/`.
 | `replay_1a8002534.jsonl` | commit `1a8002534` | 100/100 ok - the baseline of #339 and #340 (`v0.4.0` plus the recorder, without #339's tuning), measured in a detached worktree with `host.yaml` copied in, `-j 18`, desktop otherwise idle. #340 measured it a second time at `-j 8` beside `replay_issue340-some-price`; that run's ok, spheres and sphere 1 matched this one on all 100 seeds, and only this one is kept. |
 | `replay_issue339-rule-tuning.jsonl` | #339, commit `d28896dae` | 100/100 ok - #339's fill gate, against `replay_1a8002534`, `-j 18`, run straight after it. **Spheres and sphere 1 identical on all 100 seeds.** Times valid: **14.8s -> 2.0s median, 14.7s -> 2.0s mean, faster on all 100 seeds.** |
 | `replay_issue340-some-price.jsonl` | #340, on `1a8002534` (uncommitted) | 100/100 ok - #340's fill gate, against `replay_1a8002534`. Spheres 26 up, 26 down, 48 same; sphere 1 11 up, 11 down, 78 same (biggest drop 359109370, 17 -> 5). Times void: the two runs shared the desktop at `-j 8` each. |
+| `replay_b02f85f12.jsonl` | commit `b02f85f12` | 100/100 ok - the baseline of #341 (`regions-rework`: #339's tuning merged with #340), measured in a detached worktree with `host.yaml` copied in, `-j 18`. |
+| `replay_issue341-unaffordable.jsonl` | #341, on `b02f85f12` (uncommitted) | 100/100 ok - #341's fill gate, against `replay_b02f85f12`, `-j 18`. Spheres 6 up, 1 down, 93 same; sphere 1 2 up, 2 down, 96 same (biggest drop 50382397, 17 -> 12). Times valid: 2.09s -> 2.11s median. |
 
 ## Retired sets
 

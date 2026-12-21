@@ -35,11 +35,21 @@ would have to be unpicked one rule at a time.
   through a route's needs or a bank, never through an easy source, so the economy still never asks
   itself. A test walks every rule of two maximal worlds and fails on a structural form with no
   payment beside it.
-- Buildings have the same paid and structural pair as ages, techs and units (#17):
+- ~~Buildings have the same paid and structural pair as ages, techs and units (#17):
   `has_building_structurally` (standing or buildable) never pays, and `has_building` (standing or
   paid for) does. A paid form pays for every building it leans on. A structural form, and every
   question inside the economy (dropsites, market), pays for nothing by itself, which keeps the easy
-  sources from asking themselves; since #32 each one is paired with a payment where it is asked.
+  sources from asking themselves; since #32 each one is paired with a payment where it is asked.~~
+  Reversed by #341: a building P1 cannot afford counts towards nothing, inside the economy too.
+  Outside it, the paid form beside each structural one already pays for every building counted.
+  Inside it, a building counts only standing, seeded with its seed item paid, or unseeded and
+  bought with *some* of its cost (`has_in_economy`). The economy's advance and every route
+  advanced to an age on *some* wood ask two age-up buildings counted that way
+  (`has_age_up_buildings_in_economy`), so a buildable Lumber Camp no longer counts towards Feudal.
+  A route on wood at scale needs no such check: easy wood buys a seeded building in full. A
+  building paid for *some* in a defence, an army or the Builder's work costs its seed item or its
+  easy sources in full where it is seeded, as the Castle costs easy stone. The seed item alone now
+  pays for it, so this also opens: a seeded Dock on its seed item holds a shoreline.
 - A defence is never free, and pays for itself where it is asked (#23). A standing defence opens no
   gate: what it guards is already the base tier. A built defence (a wall with a tower, a
   strongpoint, a Dock holding a shoreline, more Town Centers) asks for *some* of each resource it

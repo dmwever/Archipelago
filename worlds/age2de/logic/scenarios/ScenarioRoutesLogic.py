@@ -566,7 +566,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_unseeded(Age2BuildingData.DOCK),
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
                         Job.FISHERMAN_MALE,
                         "shore_fish_count",
                     )
@@ -646,7 +646,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_unseeded(Age2BuildingData.DOCK),
+                        self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
                         Job.OYSTER_GATHERER_MALE,
                         "oyster_count",
                     )
@@ -861,7 +861,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_food(
                             Age2BuildingData.DOCK,
-                            self.scenario.buildings.can_build_unseeded(Age2BuildingData.DOCK),
+                            self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
                         ),
                         needed=self.economy.demand.food,
                         resource="food",
@@ -1065,7 +1065,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.DOCK,
-                            self.scenario.buildings.can_build_unseeded(Age2BuildingData.DOCK),
+                            self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
