@@ -17,7 +17,7 @@ class UnitEntranceKind:
     train = "train"              # you built something that turns them out
     startup = "startup"          # the scenario handed it over before you touched anything
     trigger = "trigger"          # a trigger hands it over during play
-    town_center = "town_center"
+    town_center = "town_center"  # build a TC to spawn this unit
     conversion = "conversion"    # you took someone else's - a placeholder, closed by UnitRules
 
 class UnitEntrance(Entrance):
