@@ -324,9 +324,6 @@ class PartnerTrade(Choice):
     option_allies_and_enemies = 2
     default = option_allies
 
-    def needs_defeat_event(self, player: Age2PlayerData) -> bool:
-        return self.value == self.option_allies_and_enemies and player.can_trade_once_defeated
-
     def needs_guard_event(self, player: Age2PlayerData, building: Age2BuildingData) -> bool:
         return (self.value == self.option_allies_and_enemies
                 and player.trade_access(building) is TradeAccess.GUARDED)

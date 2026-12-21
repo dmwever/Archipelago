@@ -25,12 +25,25 @@ class ScenarioPlayerLogic:
 
     def defeats(self, player: Age2PlayerData) -> Rule:
         if self._defeats is None:
-            defeat_rules = self.scenario.starting_state.defeat_rules(self.scenario)
-            self._defeats = {
-                opponent: self.scenario.named(f"can defeat {opponent.player_name}", rule)
-                for opponent, rule in defeat_rules.items()
-            }
+            self._defeats = self._build_defeats()
         return self._defeats[player]
+
+    def _build_defeats(self) -> dict[Age2PlayerData, Rule]:
+        players = self.scenario.scenario.players
+        written = self.scenario.starting_state.defeat_rules(self.scenario)
+        mismatched = [player.name for player in players
+                      if player.defeatable != (player in written)]
+        if mismatched:
+            raise ValueError(f"{self.scenario.scenario.name}: defeatable in the players table "
+                             f"disagrees with the defeat rules written for {mismatched}")
+        defeats: dict[Age2PlayerData, Rule] = {}
+        for player in players:
+            if player in written:
+                defeats[player] = self.scenario.named(
+                    f"can defeat {player.player_name}", written[player])
+            else:
+                defeats[player] = False_()
+        return defeats
 
     def has_defeated(self, player: Age2PlayerData) -> Rule:
         return Has(player.defeat_event(self.scenario.scenario.scenario_name))

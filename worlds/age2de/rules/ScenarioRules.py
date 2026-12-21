@@ -40,7 +40,7 @@ class ScenarioRules:
     
     def set_defeat_event_rules(self):
         for player in self.scenario.players:
-            if not self.world.options.partner_trade.needs_defeat_event(player):
+            if not player.defeatable:
                 continue
             event_name = player.defeat_event(self.scenario.scenario_name)
             event = self.world.get_location(event_name)

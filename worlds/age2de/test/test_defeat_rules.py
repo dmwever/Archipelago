@@ -3,7 +3,7 @@
 from unittest import mock
 
 from BaseClasses import CollectionState
-from rule_builder.rules import True_
+from rule_builder.rules import Rule, True_
 
 from . import bases
 from ..Options import ExistingTechs, PartnerTrade
@@ -12,8 +12,17 @@ from ..locations.Buildings import Age2BuildingData
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Players import Age2PlayerData, Side
 from ..locations.connections.ScenarioPlayers import SCENARIO_TO_PLAYERS
+from ..logic.attila.attila_1 import Attila1StartingState
+from ..logic.attila.attila_2 import Attila2StartingState
 from ..logic.custom_logic.Named import Named
 from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioHasSomeResource
+
+PARTNER_TRADES = (
+    PartnerTrade.option_none,
+    PartnerTrade.option_allies,
+    PartnerTrade.option_allies_and_enemies,
+)
+
 
 class TestDefeatRules(bases.Age2RuleTestBase):
     campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
@@ -102,6 +111,100 @@ class TestDefeatRules(bases.Age2RuleTestBase):
         romans = scenario_logic.player_logic.defeats(Age2PlayerData.ATT4_WESTERN_ROMAN_EMPIRE)
         self.assertIs(orleans.child, romans.child)
         self.assertNotEqual(orleans.label, romans.label)
+
+
+class TestEveryDefeatIsAnEvent(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
+    starting_campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
+
+    def written_rules(self, scenario: Age2ScenarioData) -> dict[Age2PlayerData, Rule]:
+        scenario_logic = self.world.rules.logic.for_scenario(scenario)
+        return scenario_logic.starting_state.defeat_rules(scenario_logic)
+
+    def players_without_a_written_rule(self):
+        for scenario, players in SCENARIO_TO_PLAYERS.items():
+            written = self.written_rules(scenario)
+            for player in players:
+                if player not in written:
+                    yield scenario, player
+
+    def test_the_eastern_roman_empire_is_an_event_at_partner_trade_none(self):
+        self.build(partner_trade=PartnerTrade.option_none)
+        scenario = Age2ScenarioData.AP_ATTILA_1
+        romans = Age2PlayerData.ATT1_EASTERN_ROMAN_EMPIRE
+        event = self.world.get_location(romans.defeat_event(scenario.scenario_name))
+        scenario_logic = self.world.rules.logic.for_scenario(scenario)
+        self.assertEqual(scenario_logic.player_logic.defeats(romans).resolve(self.world),
+                         event.access_rule)
+
+    def test_every_written_defeat_is_an_event_in_every_setting(self):
+        for partner_trade in PARTNER_TRADES:
+            self.build(partner_trade=partner_trade)
+            for scenario in SCENARIO_TO_PLAYERS:
+                for player in self.written_rules(scenario):
+                    with self.subTest(partner_trade=partner_trade, player=player.name):
+                        self.world.get_location(player.defeat_event(scenario.scenario_name))
+
+    def test_a_player_no_rule_asks_about_has_no_event(self):
+        for partner_trade in PARTNER_TRADES:
+            self.build(partner_trade=partner_trade)
+            for scenario, player in self.players_without_a_written_rule():
+                with self.subTest(partner_trade=partner_trade, player=player.name):
+                    with self.assertRaises(KeyError):
+                        self.world.get_location(player.defeat_event(scenario.scenario_name))
+
+    def test_a_player_without_a_written_rule_cannot_be_defeated(self):
+        self.build()
+        for scenario, player in self.players_without_a_written_rule():
+            scenario_logic = self.world.rules.logic.for_scenario(scenario)
+            with self.subTest(player=player.name):
+                defeat = scenario_logic.player_logic.defeats(player).resolve(self.world)
+                self.assertTrue(defeat.always_false)
+
+
+class TestVictoryIsAnEvent(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
+    starting_campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
+
+    def test_victory_and_completion_are_events_in_every_setting(self):
+        for partner_trade in PARTNER_TRADES:
+            self.build(partner_trade=partner_trade)
+            with self.subTest(partner_trade=partner_trade):
+                self.world.get_location("Victory")
+            for scenario in SCENARIO_TO_PLAYERS:
+                with self.subTest(partner_trade=partner_trade, scenario=scenario.name):
+                    self.world.get_location("Complete " + scenario.scenario_name)
+
+
+class TestADefeatRuleMatchesItsPlayer(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun"]
+    starting_campaigns = ["Attila the Hun"]
+
+    def test_a_rule_for_a_player_the_table_leaves_out_fails(self):
+        shipped = Attila2StartingState.defeat_rules
+        self.enterContext(mock.patch.object(
+            Attila2StartingState,
+            "defeat_rules",
+            lambda _self, scenario_logic: {
+                **shipped(_self, scenario_logic),
+                Age2PlayerData.ATT2_SOFIA: True_(),
+            },
+        ))
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_a_player_the_table_names_without_a_rule_fails(self):
+        shipped = Attila1StartingState.defeat_rules
+        self.enterContext(mock.patch.object(
+            Attila1StartingState,
+            "defeat_rules",
+            lambda _self, scenario_logic: {
+                player: rule for player, rule in shipped(_self, scenario_logic).items()
+                    if player is not Age2PlayerData.ATT1_EASTERN_ROMAN_EMPIRE
+            },
+        ))
+        with self.assertRaises(ValueError):
+            self.build()
 
 
 class TestDefeatAndTradeTerminate(bases.Age2RuleTestBase):

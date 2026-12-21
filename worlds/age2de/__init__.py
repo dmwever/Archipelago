@@ -322,7 +322,7 @@ class Age2World(CachedRuleBuilderWorld):
                                  scenario.scenario_name + ": Unlock Next Scenario",
                                  show_in_spoiler=False)
         for player in scenario.players:
-            if self.options.partner_trade.needs_defeat_event(player):
+            if player.defeatable:
                 new_region.add_event(
                     player.defeat_event(scenario.scenario_name),
                     show_in_spoiler=False,

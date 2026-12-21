@@ -29,10 +29,14 @@ that both the victory rules and the trade logic read.
 
 - Partner trade never reads a defeat rule directly. A defeat asks for an army, the army asks the
   economy, and the economy asks trade, so any defeat that costs resources would loop back into the
-  scenario's own economy questions, not only one that trades with its own player. Instead, at
-  `allies_and_enemies`, each enemy whose market or dock opens once defeated gets an event location
+  scenario's own economy questions, not only one that trades with its own player. Instead, ~~at
+  `allies_and_enemies`, each enemy whose market or dock opens once defeated~~ every player a rule
+  asks to defeat, in every option setting (Reversed by #343), gets an event location
   ("<scenario>: Can Defeat <player>") whose rule is `defeats(player)`, and trade asks for the event
   item. The sweep settles the cycle. A test builds every defeat and trade rule to guard this.
+  The events exist before the logic does, so the players table's `defeatable` column names
+  those players, and building the defeat rules fails if a scenario's written rules disagree with
+  it. A player with no written rule cannot be defeated.
 - The move must preserve behaviour: every location rule is snapshotted on `v0.3.0` before it and
   compared after each campaign moves; the snapshot is deleted once the move is complete. A logic
   move now uses the standing reachability recorder instead of a throwaway snapshot: see

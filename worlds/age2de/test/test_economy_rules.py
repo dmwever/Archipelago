@@ -419,15 +419,6 @@ class TestPartnerTradeWithEnemies(EconomyTestBase):
             with self.subTest(scenario.scenario.name):
                 self.assertEqual(set(), self.defeats_waited_on(scenario.scenario))
 
-    def test_allies_creates_no_defeat_events(self):
-        self.build(partner_trade=PartnerTrade.option_allies)
-        for scenario in self.world.rules.logic.scenarios:
-            scenario_name = scenario.scenario.scenario_name
-            for player in scenario.scenario.players:
-                with self.subTest(player=player.name):
-                    with self.assertRaises(KeyError):
-                        self.world.get_location(player.defeat_event(scenario_name))
-
     def test_allies_and_enemies_waits_on_exactly_the_defended_buildings_owners(self):
         self.build(partner_trade=PartnerTrade.option_allies_and_enemies)
         for scenario in self.world.rules.logic.scenarios:
