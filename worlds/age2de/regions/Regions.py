@@ -9,10 +9,11 @@ from ..locations.Buildings import Age2BuildingData
 from .BuildingRegions import BuildingRegions
 from .ScenarioRegions import ScenarioRegions
 from .TechRegions import TechRegions
-from .UnitRegions import UnitRegions
+from .UnitRegions import UnitRegion, UnitRegions
 
 if TYPE_CHECKING:
     from .. import Age2World
+    from ..locations.UnitLocations import UnitLocation
 
 
 class Regions:
@@ -30,16 +31,16 @@ class Regions:
         for campaign in self.world.pool.campaigns.enabled:
             source = self.origin
             for scenario in self.world.pool.scenarios.in_campaign(campaign):
-                source = self.scenarios.create_region(scenario, source)
+                source = self.scenarios.add_scenario_region(scenario, source)
         self.create_ages()
         for building in Age2BuildingData:
             if self.world.pool.buildings.hosts_locations(building):
-                self.buildings.create_region(building)
+                self.buildings.add_building_region(building)
         for building in self.world.pool.buildings.locations:
-            self.buildings.create_built_region(building)
+            self.buildings.add_built_region(building)
         self.buildings.link_shared_techs()
         for tech in self.world.pool.techs.shuffled:
-            self.techs.create_region(tech)
+            self.techs.add_tech_region(tech)
         self.units.create()
 
     def create_ages(self) -> None:
@@ -50,7 +51,7 @@ class Regions:
 
     def set_rules(self) -> None:
         for scenario in self.scenarios.scenario_regions:
-            self.scenarios.set_region(scenario, self.world.rules.logic)
+            self.scenarios.set_rules(scenario, self.world.rules.logic)
 
     def explain_entrance_rules(self, region_name: str) -> Or.Resolved:
         if region_name not in self._entrance_rules:
@@ -70,7 +71,13 @@ class Regions:
         return rules
 
     def add_region(self, name: str) -> Region:
-        region: Region = Region(name, self.world.player, self.world.multiworld)
+        region = Region(name, self.world.player, self.world.multiworld)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_unit_region(self, name: str, target: UnitLocation,
+                        unit_locations: list[UnitLocation]) -> UnitRegion:
+        region = UnitRegion(name, self.world.player, self.world.multiworld, target, unit_locations)
         self.world.multiworld.regions.append(region)
         return region
 

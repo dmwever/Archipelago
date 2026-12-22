@@ -34,7 +34,7 @@ class ScenarioRegions:
         self.scenario_regions: dict[Age2ScenarioData, Region] = {}
         self.buildings = ScenarioBuildingRegions(regions)
 
-    def create_region(self, scenario: Age2ScenarioData, source: Region) -> Region:
+    def add_scenario_region(self, scenario: Age2ScenarioData, source: Region) -> Region:
         region = self.regions.add_region(scenario.scenario_name)
         self.add_scenario_start_entrance(scenario, source, region)
         self.scenario_regions[scenario] = region
@@ -46,15 +46,17 @@ class ScenarioRegions:
 
     def add_scenario_start_entrance(self, scenario: Age2ScenarioData, source: Region,
                                     region: Region) -> None:
-        self.regions.add_entrance(ScenarioEntrance(self.world.player, scenario.scenario_name, source,
-                                                   scenario, ScenarioEntranceKind.start), region)
+        name = scenario.scenario_name
+        entrance = ScenarioEntrance(self.world.player, name, source, scenario,
+                                    ScenarioEntranceKind.start)
+        self.regions.add_entrance(entrance, region)
 
-    def set_region(self, scenario: Age2ScenarioData, logic: Logic) -> None:
+    def set_rules(self, scenario: Age2ScenarioData, logic: Logic) -> None:
         scenario_logic = logic.for_scenario(scenario)
         region = self.scenario_regions[scenario]
         for building in Age2BuildingData:
-            self.buildings.set_region(scenario_logic, region, building)
-        self.regions.techs.set_obtains_tech(scenario_logic, region)
+            self.buildings.add_building_regions(scenario_logic, region, building)
+        self.regions.techs.add_scenario_entrances(scenario_logic, region)
 
     def _add_player_events(self, scenario: Age2ScenarioData, region: Region):
         for player in scenario.players:

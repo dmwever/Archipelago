@@ -35,31 +35,33 @@ class TechRegions:
     def __init__(self, regions: Regions) -> None:
         self.regions = regions
         self.world = regions.world
-        self.by_tech: dict[Age2TechData, Region] = {}
+        self.tech_regions: dict[Age2TechData, Region] = {}
 
-    def create_region(self, tech: Age2TechData) -> None:
+    def add_tech_region(self, tech: Age2TechData) -> None:
         techs = self.world.pool.techs
         region = self.regions.add_region(f"{tech_name(tech)} researched")
         self.regions.add_location(region, tech.location_name, tech.id)
-        self.by_tech[tech] = region
-        for building, source in self.regions.buildings.globals.items():
+        self.tech_regions[tech] = region
+        for building, source in self.regions.buildings.building_regions.items():
             if tech in techs.by_building(building):
                 self.add_building_entrance(tech, building, source, region)
 
-    def set_obtains_tech(self, scenario_logic: ScenarioLogic, scenario_region: Region) -> None:
+    def add_scenario_entrances(self, scenario_logic: ScenarioLogic, scenario_region: Region) -> None:
         scenario = scenario_logic.scenario
         for tech in scenario_logic.starting_state.obtains_tech:
-            if tech in self.by_tech:
-                self.add_scenario_entrance(tech, scenario, scenario_region, self.by_tech[tech])
+            if tech in self.tech_regions:
+                self.add_scenario_entrance(tech, scenario, scenario_region, self.tech_regions[tech])
 
     def add_building_entrance(self, tech: Age2TechData, building: Age2BuildingData,
-                                 source: Region, region: Region) -> None:
+                              source: Region, region: Region) -> None:
         name = f"{tech_name(tech)} at {building.item.item_name}"
-        self.regions.add_entrance(TechEntrance(self.world.player, name, source, tech,
-                                               TechEntranceKind.at_building, building), region)
+        entrance = TechEntrance(self.world.player, name, source, tech,
+                                TechEntranceKind.at_building, building)
+        self.regions.add_entrance(entrance, region)
 
     def add_scenario_entrance(self, tech: Age2TechData, scenario: Age2ScenarioData,
-                                 source: Region, region: Region) -> None:
+                              source: Region, region: Region) -> None:
         name = f"{tech_name(tech)} in {scenario.scenario_name}"
-        self.regions.add_entrance(TechEntrance(self.world.player, name, source, tech,
-                                               TechEntranceKind.in_scenario, scenario), region)
+        entrance = TechEntrance(self.world.player, name, source, tech,
+                                TechEntranceKind.in_scenario, scenario)
+        self.regions.add_entrance(entrance, region)
