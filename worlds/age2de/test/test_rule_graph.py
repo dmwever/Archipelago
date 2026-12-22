@@ -4,7 +4,7 @@ from BaseClasses import CollectionState
 
 from ..Options import IncludeUniqueUnits, Techsanity, Unitsanity
 from ..items.Items import Resource
-from ..regions.scenarios.ScenarioBuildingRegions import scenario_building
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 from .bases import Age2RuleTestBase
 from . import bases
@@ -95,7 +95,7 @@ class TestRegionReachClearsAnswers(RuleGraphTestBase):
 
     def test_a_rule_asking_a_building_region_is_cleared_when_that_region_is_reached(self):
         world = self.build(**EVERYTHING)
-        building_regions = {scenario_building(scenario, building)
+        building_regions = {ScenarioBuildingRegion.region_name(scenario, building)
                             for scenario, building in bases.building_entrances(world, ScenarioBuildingEntranceKind.standing)}
         self.assertTrue(building_regions & set(world.rule_region_dependencies))
 

@@ -16,7 +16,7 @@ from .custom_logic.EconomyRoutes import Strength
 from .custom_logic.Named import Named
 from .custom_logic.ScenarioQuestions import a_or_an
 from ..locations.Players import Age2PlayerData
-from ..regions.scenarios.ScenarioBuildingRegions import scenario_building
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 
 if TYPE_CHECKING:
     from ..locations.Scenarios import Age2ScenarioData
@@ -191,7 +191,7 @@ class ScenarioLogic:
     def has_building(self, building: Age2BuildingData) -> Rule:
         name = building.building_name
         return Named(
-            CanReachRegion(scenario_building(self.scenario, building)),
+            CanReachRegion(ScenarioBuildingRegion.region_name(self.scenario, building)),
             label=f"{self.scenario.scenario_name} has {a_or_an(name)} {name}, standing or paid for",
         )
 

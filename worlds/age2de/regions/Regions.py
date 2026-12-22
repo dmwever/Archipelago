@@ -5,14 +5,17 @@ from typing import TYPE_CHECKING
 from BaseClasses import Entrance, Location, Region
 from rule_builder.rules import Or, Rule
 
-from ..locations.Buildings import Age2BuildingData
-from .BuildingRegions import BuildingRegions
-from .ScenarioRegions import ScenarioRegions
-from .TechRegions import TechRegions
+from .BuildingRegions import BuildingRegion, BuildingRegions, BuiltRegion
+from .ScenarioRegions import ScenarioRegion, ScenarioRegions
+from .TechRegions import TechRegion, TechRegions
 from .UnitRegions import UnitRegion, UnitRegions
+from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion, ScenarioBuiltRegion
 
 if TYPE_CHECKING:
     from .. import Age2World
+    from ..locations.Buildings import Age2BuildingData
+    from ..locations.Scenarios import Age2ScenarioData
+    from ..locations.Techs import Age2TechData
     from ..locations.UnitLocations import UnitLocation
 
 
@@ -28,16 +31,11 @@ class Regions:
         self.units = UnitRegions(self)
 
     def create(self) -> None:
-        for campaign in self.world.pool.campaigns.enabled:
-            source = self.origin
-            for scenario in self.world.pool.scenarios.in_campaign(campaign):
-                source = self.scenarios.add_scenario_region(scenario, source)
+        self.scenarios.create()
         self.create_ages()
-
         self.buildings.create()
         self.buildings.link_shared_techs()
-        for tech in self.world.pool.techs.shuffled:
-            self.techs.add_tech_region(tech)
+        self.techs.create()
         self.units.create()
 
     def create_ages(self) -> None:
@@ -69,6 +67,38 @@ class Regions:
 
     def add_region(self, name: str) -> Region:
         region = Region(name, self.world.player, self.world.multiworld)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_region(self, scenario: Age2ScenarioData) -> ScenarioRegion:
+        region = ScenarioRegion(self.world.player, self.world.multiworld, scenario)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_building_region(self, building: Age2BuildingData) -> BuildingRegion:
+        region = BuildingRegion(self.world.player, self.world.multiworld, building)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_built_region(self, building: Age2BuildingData) -> BuiltRegion:
+        region = BuiltRegion(self.world.player, self.world.multiworld, building)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_building_region(self, scenario: Age2ScenarioData,
+                                     building: Age2BuildingData) -> ScenarioBuildingRegion:
+        region = ScenarioBuildingRegion(self.world.player, self.world.multiworld, scenario, building)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_built_region(self, scenario: Age2ScenarioData,
+                                  building: Age2BuildingData) -> ScenarioBuiltRegion:
+        region = ScenarioBuiltRegion(self.world.player, self.world.multiworld, scenario, building)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_tech_region(self, tech: Age2TechData) -> TechRegion:
+        region = TechRegion(self.world.player, self.world.multiworld, tech)
         self.world.multiworld.regions.append(region)
         return region
 

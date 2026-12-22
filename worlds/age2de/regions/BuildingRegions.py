@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import Entrance, Region
+from BaseClasses import Entrance, MultiWorld, Region
 
 from ..locations.Buildings import Age2BuildingData
 
@@ -10,8 +10,16 @@ if TYPE_CHECKING:
     from .Regions import Regions
 
 
-def built(building: Age2BuildingData) -> str:
-    return f"Built {building.item.item_name}"
+class BuildingRegion(Region):
+    def __init__(self, player: int, multiworld: MultiWorld, building: Age2BuildingData) -> None:
+        super().__init__(building.item.item_name, player, multiworld)
+        self.building = building
+
+
+class BuiltRegion(Region):
+    def __init__(self, player: int, multiworld: MultiWorld, building: Age2BuildingData) -> None:
+        super().__init__(f"Built {building.item.item_name}", player, multiworld)
+        self.building = building
 
 
 class BuildingEntranceKind:
@@ -30,26 +38,25 @@ class BuildingRegions:
     def __init__(self, regions: Regions) -> None:
         self.regions = regions
         self.world = regions.world
-        self.building_regions: dict[Age2BuildingData, Region] = {}
-        self.built_regions: dict[Age2BuildingData, Region] = {}
+        self.building_regions: dict[Age2BuildingData, BuildingRegion] = {}
+        self.built_regions: dict[Age2BuildingData, BuiltRegion] = {}
 
     def create(self) -> None:
         for building in Age2BuildingData:
             if self.world.pool.buildings.hosts_locations(building):
-                self.add_building_region(building)
-        
+                self.create_building_region(building)
         for building in self.world.pool.buildings.locations:
-            self.add_built_region(building)
+            self.create_built_region(building)
 
-    def add_building_region(self, building: Age2BuildingData) -> None:
-        self.building_regions[building] = self.regions.add_region(building.item.item_name)
+    def create_building_region(self, building: Age2BuildingData) -> None:
+        self.building_regions[building] = self.regions.add_building_region(building)
 
-    def add_built_region(self, building: Age2BuildingData) -> None:
-        region = self.regions.add_region(built(building))
+    def create_built_region(self, building: Age2BuildingData) -> None:
+        region = self.regions.add_built_region(building)
         self.regions.add_location(region, building.location_name, building.id)
         self.built_regions[building] = region
         if building in self.building_regions:
-            self.add_built_entrance(building, region, self.building_regions[building])
+            self.add_built_entrance(region, self.building_regions[building])
 
     def link_shared_techs(self) -> None:
         techs = self.world.pool.techs
@@ -63,8 +70,8 @@ class BuildingRegions:
                 name = f"{region.name} to {host.name} Techs"
                 self.regions.add_entrance(Entrance(self.world.player, name, region), host)
 
-    def add_built_entrance(self, building: Age2BuildingData, source: Region, region: Region) -> None:
-        name = f"{building.item.item_name} built"
-        entrance = BuildingEntrance(self.world.player, name, source, building,
+    def add_built_entrance(self, source: BuiltRegion, target: BuildingRegion) -> None:
+        name = f"{target.name} built"
+        entrance = BuildingEntrance(self.world.player, name, source, target.building,
                                     BuildingEntranceKind.built)
-        self.regions.add_entrance(entrance, region)
+        self.regions.add_entrance(entrance, target)

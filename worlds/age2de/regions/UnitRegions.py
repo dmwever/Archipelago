@@ -11,7 +11,9 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.UnitLines import Age2UnitLineData
 
 if TYPE_CHECKING:
+    from .BuildingRegions import BuildingRegion
     from .Regions import Regions
+    from .ScenarioRegions import ScenarioRegion
 
 class UnitEntranceKind:
     train = "train"              # you built something that turns them out
@@ -47,13 +49,13 @@ class UnitRegions:
 
     def create(self) -> None:
         for line, locations in self.world.pool.units.line_locations.items():
-            region = self.add_line_region(line, locations)
+            region = self.create_line_region(line, locations)
             if region is not None:
                 self.unit_regions.append(region)
         for special in self.world.pool.units.special_units:
-            self.unit_regions.append(self.add_special_region(special))
+            self.unit_regions.append(self.create_special_region(special))
 
-    def add_line_region(self, line: Age2UnitLineData,
+    def create_line_region(self, line: Age2UnitLineData,
                         locations: list[UnitLocation]) -> UnitRegion | None:
         units = self.world.pool.units
         trainable = [building for building in units.root_unit_data(line).logic_buildings
@@ -71,52 +73,47 @@ class UnitRegions:
             self.record(location, trainable)
 
         for building in trainable:
-            self.add_building_entrance(line, region, building)
-        for scenario, scenario_region in self.regions.scenarios.scenario_regions.items():
-            self.add_scenario_start_entrance(line.line_name, region, scenario, scenario_region)
-            self.add_scenario_trigger_entrance(line.line_name, region, scenario, scenario_region)
+            self.add_building_entrance(self.regions.buildings.building_regions[building], region)
+        for source in self.regions.scenarios.scenario_regions.values():
+            self.add_scenario_start_entrance(source, region)
+            self.add_scenario_trigger_entrance(source, region)
         return region
 
-    def add_special_region(self, special: UnitLocation) -> UnitRegion:
+    def create_special_region(self, special: UnitLocation) -> UnitRegion:
         label = getattr(special, "hero_name", None) or special.escort_name
         region = self.regions.add_unit_region(label, special, [special])
         self.regions.add_location(region, special.location_name, special.id)
-        for scenario, scenario_region in self.regions.scenarios.scenario_regions.items():
-            self.add_scenario_start_entrance(label, region, scenario, scenario_region)
-            self.add_scenario_trigger_entrance(label, region, scenario, scenario_region)
-            self.add_scenario_town_center_entrance(label, region, scenario, scenario_region)
+        for source in self.regions.scenarios.scenario_regions.values():
+            self.add_scenario_start_entrance(source, region)
+            self.add_scenario_trigger_entrance(source, region)
+            self.add_scenario_town_center_entrance(source, region)
         return region
 
-    def add_building_entrance(self, line: Age2UnitLineData, region: UnitRegion,
-                              building: Age2BuildingData) -> None:
-        source = self.regions.buildings.building_regions[building]
-        name = f"Train {line.line_name} at {building.item.item_name}"
-        entrance = UnitEntrance(self.world.player, name, source, building, UnitEntranceKind.train)
-        self.regions.add_entrance(entrance, region)
+    def add_building_entrance(self, source: BuildingRegion, target: UnitRegion) -> None:
+        name = f"Train {target.name} at {source.name}"
+        entrance = UnitEntrance(self.world.player, name, source, source.building, UnitEntranceKind.train)
+        self.regions.add_entrance(entrance, target)
 
-    def add_scenario_start_entrance(self, label: str, region: UnitRegion,
-                                    scenario: Age2ScenarioData, source: Region) -> None:
-        if self.world.pool.units.startup_grants(scenario, region.target):
-            name = f"{label} at {scenario.scenario_name} Start"
-            entrance = UnitEntrance(self.world.player, name, source,
-                                    scenario, UnitEntranceKind.startup)
-            self.regions.add_entrance(entrance, region)
+    def add_scenario_start_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
+        if self.world.pool.units.startup_grants(source.scenario, target.target):
+            name = f"{target.name} at {source.name} Start"
+            entrance = UnitEntrance(self.world.player, name, source, source.scenario,
+                                    UnitEntranceKind.startup)
+            self.regions.add_entrance(entrance, target)
 
-    def add_scenario_trigger_entrance(self, label: str, region: UnitRegion,
-                                      scenario: Age2ScenarioData, source: Region) -> None:
-        if self.world.pool.units.trigger_grants(scenario, region.target):
-            name = f"{label} by {scenario.scenario_name} Trigger"
-            entrance = UnitEntrance(self.world.player, name, source,
-                                    scenario, UnitEntranceKind.trigger)
-            self.regions.add_entrance(entrance, region)
+    def add_scenario_trigger_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
+        if self.world.pool.units.trigger_grants(source.scenario, target.target):
+            name = f"{target.name} by {source.name} Trigger"
+            entrance = UnitEntrance(self.world.player, name, source, source.scenario,
+                                    UnitEntranceKind.trigger)
+            self.regions.add_entrance(entrance, target)
 
-    def add_scenario_town_center_entrance(self, label: str, region: UnitRegion,
-                                          scenario: Age2ScenarioData, source: Region) -> None:
-        if self.world.pool.units.town_center_grants(scenario, region.target):
-            name = f"{label} by {scenario.scenario_name} Town Center"
-            entrance = UnitEntrance(self.world.player, name, source,
-                                    scenario, UnitEntranceKind.town_center)
-            self.regions.add_entrance(entrance, region)
+    def add_scenario_town_center_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
+        if self.world.pool.units.town_center_grants(source.scenario, target.target):
+            name = f"{target.name} by {source.name} Town Center"
+            entrance = UnitEntrance(self.world.player, name, source, source.scenario,
+                                    UnitEntranceKind.town_center)
+            self.regions.add_entrance(entrance, target)
 
     def record(self, location: UnitLocation,
                producers: list[Age2BuildingData]) -> None:
