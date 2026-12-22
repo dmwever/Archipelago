@@ -16,6 +16,7 @@ from ..locations.Techs import Age2TechData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
+from ..logic.custom_logic.EconomyRoutes import Strength
 from .Lookup import Explained
 
 if TYPE_CHECKING:
@@ -157,14 +158,13 @@ def _job(world: Age2World, job: Age2VillagerJobData) -> Route:
 # -- units ----------------------------------------------------------------------------------------
 
 def _villager(world: Age2World) -> Route:
-    """Any villager location: one villager, priced at the food that staffs a base."""
     food = Age2ItemData.STARTING_VILLAGER_FOOD.type
     villager = Age2UnitData.VILLAGER_MALE
     buildings = villager.logic_buildings
     return Route(
         "Trains it", "can't train",
         lambda sl: [Way(sl.units.can_train_structurally(villager),
-                        sl.economy.can_pay(food.resources))],
+                        sl.economy.can_pay_some(food.resources) & sl.economy.has_housing(Strength.SOME))],
         requires=(world.rules.logic.units.has_villager_item(), any_building_item(world, buildings)),
         at=tuple(buildings),
         age=villager.age,
@@ -182,7 +182,8 @@ def _trained(world: Age2World, tiers: list[Age2UnitData]) -> list[Route]:
     tech = first.upgrade_tech
     return [Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_structurally(unit), sl.economy.can_pay(unit.cost))
+        lambda sl: [Way(sl.units.can_train_structurally(unit),
+                        sl.economy.can_pay_some(unit.cost) & sl.economy.has_housing(Strength.SOME))
                     for unit in trainable],
         requires=(
             logic.units.has_unit_items(first),
