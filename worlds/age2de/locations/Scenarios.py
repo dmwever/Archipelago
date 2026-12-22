@@ -46,6 +46,7 @@ class Age2ScenarioData(enum.IntEnum):
         self.startup_units: list[ScenarioUnit] = []
         self.trigger_units: list[ScenarioUnit] = []
         self.trigger_techs: list['Age2TechData'] = []
+        self.starting_buildings: list['Age2BuildingData'] = []
         self.caveman_exempt_units: list['Age2UnitData'] = []
         self.excluded_buildings: list['Age2BuildingData'] = []
         self.excluded_units: list['Age2UnitData'] = []

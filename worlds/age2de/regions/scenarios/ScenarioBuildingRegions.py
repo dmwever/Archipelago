@@ -118,6 +118,7 @@ class ScenarioBuildingRegions:
         self.world = regions.world
 
     def create(self) -> None:
-        for scenario_region in self.regions.scenarios.scenario_regions.values():
+        for scenario, scenario_region in self.regions.scenarios.scenario_regions.items():
             for building in Age2BuildingData:
-                ScenarioBuilding(self.regions, scenario_region, building).create()
+                if self.world.pool.buildings.can_stand(scenario, building):
+                    ScenarioBuilding(self.regions, scenario_region, building).create()

@@ -36,6 +36,49 @@ def resolve(world: 'Age2World', rule: Rule) -> Rule.Resolved:
 def satisfied(target: Target, state: CollectionState) -> bool:
     return target.can_reach(state) if isinstance(target, Location) else target(state)
 
+def items_behind(world: 'Age2World', target: Target, beyond: frozenset[str] = frozenset()) -> set[str]:
+    multiworld, player = world.multiworld, world.player
+    events: dict[str, list[Location]] = {}
+    for location in multiworld.get_locations(player):
+        if location.address is None and location.item is not None:
+            events.setdefault(location.item.name, []).append(location)
+    items: set[str] = set()
+    regions: list[str] = []
+    seen_regions: set[str] = set()
+    seen_events: set[str] = set()
+
+    def read(rule: object) -> None:
+        if not isinstance(rule, Rule.Resolved):
+            return
+        for name in rule.item_dependencies():
+            if name not in events:
+                items.add(name)
+                continue
+            if name in seen_events:
+                continue
+            seen_events.add(name)
+            for location in events[name]:
+                if location.parent_region.name in beyond:
+                    continue
+                read(location.access_rule)
+                regions.append(location.parent_region.name)
+        regions.extend(rule.region_dependencies())
+
+    if isinstance(target, Location):
+        read(target.access_rule)
+        regions.append(target.parent_region.name)
+    else:
+        read(target)
+    while regions:
+        name = regions.pop()
+        if name in seen_regions or name in beyond:
+            continue
+        seen_regions.add(name)
+        for entrance in multiworld.get_region(name, player).entrances:
+            read(entrance.access_rule)
+            regions.append(entrance.parent_region.name)
+    return items
+
 def state_with(world: 'Age2World', base_state: CollectionState, item_names: list[str]) -> CollectionState:
     player = world.player
     state = CollectionState.__new__(CollectionState)
@@ -70,9 +113,8 @@ def solve(
     chosen = list(candidates)
     world.random.shuffle(chosen)
 
-    rule = target if isinstance(target, Rule.Resolved) else getattr(target, "access_rule", None)
-    depends_on = rule.item_dependencies().keys() if isinstance(rule, Rule.Resolved) else None
-    narrowed = [name for name in chosen if name in depends_on] if depends_on is not None else chosen
+    depends_on = items_behind(world, target)
+    narrowed = [name for name in chosen if name in depends_on]
 
     if len(narrowed) < len(chosen) and satisfied(target, state_with(world, base_state, narrowed)):
         chosen = narrowed
@@ -114,7 +156,8 @@ def scenario_base_rule(world: 'Age2World', scenario: Age2ScenarioData) -> Rule:
     # The composed question, not the standing Town Center alone: reading that directly forced
     # Bleda's Camp rather than letting "or build one" count.
     has_base = scenario_logic(world, scenario).has_base()
-    return True_() if resolve(world, has_base).always_false else has_base
+    every_item = state_with(world, world.multiworld.state, own_itempool_names(world))
+    return has_base if resolve(world, has_base)(every_item) else True_()
 
 def base_target(world: 'Age2World', scenario: Age2ScenarioData) -> Rule:
     """The item half of a base: a town centre and the seed items that pay for it and its first

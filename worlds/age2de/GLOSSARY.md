@@ -78,7 +78,7 @@ _Avoid_: no-economy scenario, army scenario
 **Completed**:
 A scenario P1 has beaten in game. Only winning the scenario completes it: a checked **Victory
 location** does not, whoever checked it. Completed is set once and never undone. It opens the
-door to the next scenario, counts toward the goal, and lets every later run of that scenario
+next scenario, counts toward the goal, and lets every later run of that scenario
 declare victory. Only a scenario is completed; a location is **checked**.
 _Avoid_: beaten (as a status), won, done, finished
 

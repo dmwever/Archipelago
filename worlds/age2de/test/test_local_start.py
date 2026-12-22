@@ -7,11 +7,12 @@ will work against. Placement is not exercised here.
 import logging
 import random
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
 from Options import OptionError
 from test.general import setup_solo_multiworld
-from rule_builder.rules import False_, Has, HasAll, True_
+from rule_builder.rules import CanReachRegion, False_, Has, HasAll, True_
 
 from ..generation.pools.CampaignPool import CampaignPool
 from ..generation.pools.ScenarioPool import ScenarioPool
@@ -302,6 +303,13 @@ class TestBaseItemsJoan(Age2TestBase):
     def test_joan_1_has_no_base_of_its_own(self) -> None:
         # No Town Center stands, so it must contribute nothing rather than poison the target.
         rule = scenario_base_rule(self.world, Age2ScenarioData.AP_JOAN_1)
+        self.assertTrue(resolve(self.world, rule).always_true)
+
+    def test_a_base_no_item_can_make_contributes_nothing(self) -> None:
+        nowhere = self.world.regions.add_region("Nowhere")
+        rising = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_JOAN_4)
+        with mock.patch.object(rising, "has_base", lambda: CanReachRegion(nowhere.name)):
+            rule = scenario_base_rule(self.world, Age2ScenarioData.AP_JOAN_4)
         self.assertTrue(resolve(self.world, rule).always_true)
 
     def test_the_base_set_pays_for_a_town_centre(self) -> None:

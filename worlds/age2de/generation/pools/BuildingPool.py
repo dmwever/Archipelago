@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ...locations.Buildings import Age2BuildingData, BuildingOption
+from ...locations.Scenarios import Age2ScenarioData
 from ...locations.Techs import BUILDING_TO_TECHS
 from ...locations.connections.UnitBuildings import BUILDING_TO_UNITS
 
@@ -23,6 +24,14 @@ class BuildingPool:
     @property
     def locations(self) -> list[Age2BuildingData]:
         return self.shuffled
+
+    def can_stand(self, scenario: Age2ScenarioData, building: Age2BuildingData) -> bool:
+        if building in scenario.starting_buildings:
+            return True
+        return (self._civs.civilization(scenario).builds(building)
+                and building not in scenario.excluded_buildings
+                and not scenario.fixed_force
+                and building.age <= scenario.max_age)
 
     def hosts_locations(self, building: Age2BuildingData) -> bool:
         return (self._civs.builds(building)

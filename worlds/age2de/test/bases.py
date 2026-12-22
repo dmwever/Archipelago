@@ -11,6 +11,7 @@ from test.general import setup_solo_multiworld
 
 from .. import Age2World, AGE2_DE
 from ..explain.Layout import SAYS
+from ..generation import LocalStart
 from ..items.Items import Resource
 from ..logic.custom_logic.EconomyRoutes import EconomyRoutesYield, Strength
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
@@ -144,15 +145,17 @@ class Age2RuleTestBase(unittest.TestCase):
         return self.multiworld.get_location(location_name, self.world.player).access_rule
 
     def item_requirements(self, location_name: str) -> set[str]:
-        """The item names a location's resolved rule asks for.
+        """The item names a location asks for, up to its scenario's region.
 
         Introspection alone is not enough to trust: Has() never validates a name,
         so a typo yields a rule nothing can satisfy and an empty-looking set. The
         tests that matter pair this with a real reachability check.
         """
-        rule = self.multiworld.get_location(location_name, self.world.player).access_rule
-        dependencies = getattr(rule, "item_dependencies", None)
-        return set(dependencies()) if dependencies else set()
+        location = self.multiworld.get_location(location_name, self.world.player)
+        return LocalStart.items_behind(self.world, location, self.scenario_region_names())
 
     def rule_items(self, rule: Rule) -> set[str]:
-        return set(rule.resolve(self.world).item_dependencies())
+        return LocalStart.items_behind(self.world, rule.resolve(self.world), self.scenario_region_names())
+
+    def scenario_region_names(self) -> frozenset[str]:
+        return frozenset(region.name for region in self.world.regions.scenarios.scenario_regions.values())

@@ -190,10 +190,10 @@ class ScenarioLogic:
     @built_once
     def has_building(self, building: Age2BuildingData) -> Rule:
         name = building.building_name
-        return Named(
-            CanReachRegion(ScenarioBuildingRegion.region_name(self.scenario, building)),
-            label=f"{self.scenario.scenario_name} has {a_or_an(name)} {name}, standing or paid for",
-        )
+        label = f"{self.scenario.scenario_name} has {a_or_an(name)} {name}, standing or paid for"
+        if not self.logic.world.pool.buildings.can_stand(self.scenario, building):
+            return Named(False_(), label=label)
+        return Named(CanReachRegion(ScenarioBuildingRegion.region_name(self.scenario, building)), label=label)
 
     @built_once
     def has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:

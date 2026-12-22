@@ -50,6 +50,7 @@ from .locations.connections import (
     ScenarioExclusions as ScenarioExclusions,
     ScenarioPlayers as ScenarioPlayers,
     ScenarioResources as ScenarioResources,
+    ScenarioStartingBuildings as ScenarioStartingBuildings,
     ScenarioStartupUnits as ScenarioStartupUnits,
     ScenarioTriggerTechs as ScenarioTriggerTechs,
     ScenarioTriggerUnits as ScenarioTriggerUnits,

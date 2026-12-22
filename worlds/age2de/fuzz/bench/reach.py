@@ -69,6 +69,10 @@ class Tally:
         return Tally(self.opened + other.opened, self.closed + other.closed, self.generations + 1)
 
 
+def never(state: CollectionState) -> bool:
+    return False
+
+
 class Kind(enum.Enum):
     REGION = "region"
     LOCATION = "location"
@@ -76,6 +80,8 @@ class Kind(enum.Enum):
 
     def answerer(self, recorder: Recorder, name: str) -> Callable[[CollectionState], bool] | None:
         if self is Kind.REGION:
+            if name not in recorder.multiworld.regions.region_cache[recorder.player]:
+                return never
             return recorder.multiworld.get_region(name, recorder.player).can_reach
         if self is Kind.LOCATION:
             return recorder.multiworld.get_location(name, recorder.player).can_reach

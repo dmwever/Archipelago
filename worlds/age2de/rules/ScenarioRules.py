@@ -7,6 +7,7 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Locations import SCENARIO_TO_SCENARIO_LOCATIONS, Age2ScenarioLocationData
 from ..locations.Players import TRADE_BUILDINGS
 from ..logic.ScenarioLogic import ScenarioLogic
+from ..regions.ScenarioRegions import ScenarioEntrance
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -29,7 +30,10 @@ class ScenarioRules:
         self.world = rules.world
         self.scenario = scenario
         self.scenario_logic = rules.logic.for_scenario(scenario)
-        self.entrance = self.world.get_entrance(scenario.scenario_name)
+        self.entrance = next(
+            entrance for entrance in self.world.multiworld.get_entrances(self.world.player)
+                if isinstance(entrance, ScenarioEntrance) and entrance.scenario is scenario
+        )
         for location in SCENARIO_TO_SCENARIO_LOCATIONS[scenario]:
             if not self.world.pool.scenarios.includes_location(location):
                 continue

@@ -1,8 +1,10 @@
 from BaseClasses import CollectionState, Entrance
-from rule_builder.rules import Has
+from rule_builder.rules import False_, Has
 
 from . import bases
+from ..generation.LocalStart import items_behind
 from ..locations.Buildings import Age2BuildingData
+from ..locations.Campaigns import Age2CampaignData
 from ..locations.Scenarios import Age2ScenarioData
 from ..Options import Techsanity
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
@@ -76,3 +78,60 @@ class TestTheBuilderLessons(bases.Age2RuleTestBase):
         self.assertFalse(location.access_rule(state))
         state.collect(self.world.create_item("Stable"), prevent_sweep=True)
         self.assertTrue(location.access_rule(state))
+
+
+class TestCompleteOpensTheNextScenario(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun"]
+
+    def test_each_later_scenario_is_entered_by_completing_the_one_before(self):
+        self.build()
+        attila = self.world.pool.scenarios.in_campaign(Age2CampaignData.ATTILA)
+        regions = self.world.regions.scenarios.scenario_regions
+        self.assertEqual([attila[0].scenario_name],
+                         [entrance.name for entrance in regions[attila[0]].entrances])
+        for before, after in zip(attila, attila[1:]):
+            with self.subTest(after.scenario_name):
+                entrance, = regions[after].entrances
+                self.assertEqual(f"Complete {before.scenario_name}", entrance.name)
+                self.assertEqual(before.scenario_name, entrance.parent_region.name)
+
+    def test_rules_have_no_doors(self):
+        self.build()
+        self.assertFalse(hasattr(self.world.rules, "doors"))
+
+
+class TestLocalStartWalksBackOverRegions(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun"]
+
+    def test_a_build_location_with_no_rule_of_its_own_finds_its_building_item(self):
+        self.build(shuffle_buildings={"Economy", "Tech", "Military"})
+        location = self.world.get_location(Age2BuildingData.BARRACKS.location_name)
+        self.assertIn(Age2BuildingData.BARRACKS.item.item_name, items_behind(self.world, location))
+
+
+class TestABuildingThatCannotStandHasNoRegion(bases.Age2RuleTestBase):
+    campaigns = [campaign.campaign_name for campaign in Age2CampaignData]
+
+    def test_the_logic_starts_with_exactly_the_buildings_the_scenario_starts_with(self):
+        self.build()
+        for scenario in self.world.rules.logic.scenarios:
+            with self.subTest(scenario.scenario.scenario_name):
+                authored = {building for building, rule in scenario.starting_state.starts_with_building.items()
+                            if not isinstance(rule, False_)}
+                self.assertEqual(set(scenario.scenario.starting_buildings), authored)
+
+    def test_the_rising_has_no_donjon_region_and_its_has_building_is_false(self):
+        self.build()
+        rising = Age2ScenarioData.AP_JOAN_4
+        names = {region.name for region in self.multiworld.get_regions(self.world.player)}
+        self.assertNotIn(f"{rising.scenario_name}: Donjon", names)
+        self.assertIn(f"{rising.scenario_name}: Barracks", names)
+        has_donjon = self.world.rules.logic.for_scenario(rising).has_building(Age2BuildingData.DONJON)
+        self.assertTrue(has_donjon.resolve(self.world).always_false)
+
+    def test_a_fixed_force_scenario_has_no_building_regions(self):
+        self.build()
+        messiah = Age2ScenarioData.AP_JOAN_1
+        prefix = f"{messiah.scenario_name}: "
+        self.assertEqual([], [region.name for region in self.multiworld.get_regions(self.world.player)
+                              if region.name.startswith(prefix)])

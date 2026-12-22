@@ -14,7 +14,8 @@ built one, `Attila 1: Built Barracks`, by `Attila 1: Barracks paid for` and, whe
 it, `Attila 1: Barracks seeded`. Global `Barracks` and `Built Barracks` sit above them for the
 locations that mean "anywhere": a Build location sits in its global built region, a Research
 location in its own `<Tech> researched` region, entered from the building that researches it and,
-for a handed-over tech, from the scenario that hands it over.
+for a handed-over tech, from the scenario that hands it over. One scenario opens the next through
+`Complete <Scenario>`.
 
 ## Considered Options
 

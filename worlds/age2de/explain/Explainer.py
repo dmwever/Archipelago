@@ -122,10 +122,10 @@ class Explainer:
         """Each resolved part's depth, by identity: resolved rules live as long as the world."""
 
     def explain_rule(self, typed: str, state: CollectionState) -> list[JSONMessagePart] | None:
-        door = self._typed_door(typed)
-        if door is not None:
+        completion = self._typed_completion(typed)
+        if completion is not None:
             self._entries = []
-            return self._completed_view(door, state).parts()
+            return self._completed_view(completion, state).parts()
         scoped = self._scoped(typed)
         if scoped is not None:
             return scoped(state)
@@ -145,27 +145,27 @@ class Explainer:
             self._route(lines, name, route, state)
         return lines.parts()
 
-    # -- the door to the next scenario: completed, in the tracker -------------------------------
+    # -- a scenario completed, in the tracker -------------------------------
 
     @functools.cached_property
-    def _doors(self) -> dict[str, Age2ScenarioData]:
+    def _completions(self) -> dict[str, Age2ScenarioData]:
         if not self.world.tracks_completion:
             return {}
-        return {door: scenario for scenario, door in self.world.rules.doors().items()}
+        return {completion: scenario for scenario, completion in self.world.rules.completable_scenarios().items()}
 
-    def _door(self, item_name: str) -> Age2ScenarioData | None:
-        if item_name not in self._doors:
+    def _completion(self, item_name: str) -> Age2ScenarioData | None:
+        if item_name not in self._completions:
             return None
-        return self._doors[item_name]
+        return self._completions[item_name]
 
-    def _typed_door(self, typed: str) -> Age2ScenarioData | None:
+    def _typed_completion(self, typed: str) -> Age2ScenarioData | None:
         wanted = typed.strip().lower()
-        for door, scenario in self._doors.items():
-            if wanted in (door.lower(), f"complete {scenario.scenario_name}".lower()):
+        for completion, scenario in self._completions.items():
+            if wanted in (completion.lower(), f"complete {scenario.scenario_name}".lower()):
                 return scenario
         return None
 
-    def _door_line(self, scenario: Age2ScenarioData, held: bool) -> Item:
+    def _completion_line(self, scenario: Age2ScenarioData, held: bool) -> Item:
         completed = str(ScenarioCompleted(scenario))
         if held:
             return Item([colored(completed, True)], True)
@@ -173,7 +173,7 @@ class Explainer:
         return Item([colored(completed, False)], False, (marker,))
 
     def _completed_view(self, scenario: Age2ScenarioData, state: CollectionState) -> Lines:
-        held = state.has(self.world.rules.doors()[scenario], self.world.player)
+        held = state.has(self.world.rules.completable_scenarios()[scenario], self.world.player)
         lines = Lines()
         lines.add(0, colored(str(ScenarioCompleted(scenario)), held), *_says(held))
         if held:
@@ -693,9 +693,9 @@ class Explainer:
         lose its name."""
         def item(name: str, count: int = 1) -> Item:
             have = state.count(name, self.world.player) if state is not None else 0
-            door = self._door(name) if state is not None else None
-            if door is not None:
-                return self._door_line(door, have > 0)
+            completion = self._completion(name) if state is not None else None
+            if completion is not None:
+                return self._completion_line(completion, have > 0)
             shown = (name.split(own, 1)[-1] if own else name) + (f" x{count}" if count > 1 else "")
             parts = [text("Has "), colored(shown, have >= count)]
             if count > 1:

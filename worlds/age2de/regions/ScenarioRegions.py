@@ -21,6 +21,7 @@ class ScenarioRegion(Region):
 
 class ScenarioEntranceKind:
     start = "start"
+    complete = "complete"
 
 
 class ScenarioEntrance(Entrance):
@@ -47,7 +48,10 @@ class ScenarioRegions:
 
     def create_scenario_region(self, scenario: Age2ScenarioData, source: Region) -> ScenarioRegion:
         region = self.regions.add_scenario_region(scenario)
-        self.add_scenario_start_entrance(source, region)
+        if isinstance(source, ScenarioRegion):
+            self.add_scenario_complete_entrance(source, region)
+        else:
+            self.add_scenario_start_entrance(source, region)
         self.scenario_regions[scenario] = region
         self._add_scenario_locations(region)
         self._add_victory_event(region)
@@ -57,6 +61,12 @@ class ScenarioRegions:
     def add_scenario_start_entrance(self, source: Region, target: ScenarioRegion) -> None:
         entrance = ScenarioEntrance(self.world.player, target.name, source, target.scenario,
                                     ScenarioEntranceKind.start)
+        self.regions.add_entrance(entrance, target)
+
+    def add_scenario_complete_entrance(self, source: ScenarioRegion, target: ScenarioRegion) -> None:
+        name = f"Complete {source.name}"
+        entrance = ScenarioEntrance(self.world.player, name, source, target.scenario,
+                                    ScenarioEntranceKind.complete)
         self.regions.add_entrance(entrance, target)
 
     def _add_player_events(self, region: ScenarioRegion) -> None:

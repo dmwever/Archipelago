@@ -21,8 +21,7 @@ class TestFishTrapBuilder(bases.Age2RuleTestBase):
     starting_campaigns = ["Attila the Hun"]
 
     def build_fish_trap_dependencies(self) -> set[str]:
-        rule = self.world.rules.logic.can_build_anywhere(Age2BuildingData.FISH_TRAP)
-        return set(rule.resolve(self.world).item_dependencies())
+        return self.item_requirements(BUILD_FISH_TRAP)
 
     def test_a_fish_trap_needs_a_fishing_ship(self):
         self.build()

@@ -57,7 +57,7 @@ class Rules:
             scenario.set_defeat_event_rules()
             scenario.set_guard_event_rules()
         if self.world.tracks_completion:
-            self.set_completed_doors()
+            self.set_completed_events()
                 
         self.age_rules.set_rules()
         self.building_rules.set_rules()
@@ -67,12 +67,12 @@ class Rules:
         # Last: a milestone rule may lean on any of the above.
         self.filler_rules.set_rules()
 
-    def doors(self) -> dict[Age2ScenarioData, str]:
+    def completable_scenarios(self) -> dict[Age2ScenarioData, str]:
         return {scenario: f"{scenario.scenario_name}: Unlock Next Scenario"
                 for scenario in self.world.pool.scenarios.included
                 if scenario.scenario_name in VICTORY_SCENARIO_LOCATIONS}
 
-    def set_completed_doors(self) -> None:
-        for scenario in self.doors():
+    def set_completed_events(self) -> None:
+        for scenario in self.completable_scenarios():
             self.set_rule(self.world.get_location(f"Complete {scenario.scenario_name}"),
                           ScenarioCompleted(scenario))

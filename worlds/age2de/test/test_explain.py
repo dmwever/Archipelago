@@ -344,8 +344,8 @@ class TestMetRequirementsAreShown(CompletedGateTestBase):
         into_china = self.chapter(self.genghis, 3)
         view = self.chapter_view("Build Barracks", into_china,
                                  self.state_without("Progressive Genghis Khan Scenario"))
-        door = next(line for line in view if line.startswith("A Life of Revenge completed"))
-        self.assertTrue(door.startswith("A Life of Revenge completed -> False"), door)
+        completed = next(line for line in view if line.startswith("A Life of Revenge completed"))
+        self.assertTrue(completed.startswith("A Life of Revenge completed -> False"), completed)
         progressive = next(line for line in view if line.startswith("Has Progressive Genghis Khan Scenario x2 "))
         self.assertTrue(progressive.endswith(" -> False"), progressive)
 
