@@ -173,7 +173,9 @@ class ScenarioLogic:
     def _has_seeded_building(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building) & self.can_pay_with_seed(building))
+            | (self.buildings.can_build_structurally(building)
+               & self.can_pay_with_seed(building)
+               & self.ages.can_advance(building.age))
         )
 
     def can_pay_with_seed(self, building: Age2BuildingData) -> Rule:
@@ -198,7 +200,9 @@ class ScenarioLogic:
     def _has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building) & self.can_pay_some_for(building))
+            | (self.buildings.can_build_structurally(building)
+               & self.can_pay_some_for(building)
+               & self.ages.can_advance_in_economy(building.age))
         )
 
     def can_pay_some_for(self, building: Age2BuildingData) -> Rule:

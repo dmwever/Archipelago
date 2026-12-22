@@ -33,6 +33,15 @@ WITHOUT_BLEDAS_CAMP = (
     Age2BuildingData.PALISADE_WALL.item.item_name,
     Age2BuildingData.WATCH_TOWER.item.item_name,
 )
+MARKET_BY_SEED = (
+    Age2BuildingData.MARKET.item.item_name,
+    Age2BuildingData.MARKET.seed_item.item_name,
+    Age2BuildingData.MILL.item.item_name,
+)
+ARCHERY_RANGE_ITEMS = (
+    Age2BuildingData.ARCHERY_RANGE.item.item_name,
+    Age2BuildingData.BARRACKS.item.item_name,
+)
 SHUFFLED_BUILDINGS = {
     BuildingOption.base,
     BuildingOption.economy,
@@ -99,6 +108,85 @@ class TestWithNoWoodAndNoSeedItemTheyCountForNothing(Attila1WithoutBledasCampBas
 
     def test_no_watch_tower_fortifies_attila_1(self):
         self.assertFalse(self.holds(self.attila_1().buildings.is_fortified(), self.state))
+
+
+class TestASeededBuildingAsksItsAge(Attila1WithoutBledasCampBase):
+    def setUp(self):
+        self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
+
+    def without(self, item: str) -> tuple[str, ...]:
+        return tuple(name for name in WITHOUT_BLEDAS_CAMP if name != item)
+
+    def test_the_market_is_seeded(self):
+        self.assertTrue(self.attila_1().is_seeded(Age2BuildingData.MARKET))
+
+    def test_its_seed_is_no_market_before_feudal(self):
+        state = self.state_with(*self.without(Age2ItemData.FEUDAL_AGE.item_name), *MARKET_BY_SEED)
+        market = self.attila_1().has_seeded_building(Age2BuildingData.MARKET)
+        self.assertFalse(self.holds(market, state))
+
+    def test_its_seed_is_a_market_once_feudal_is_paid_for(self):
+        state = self.state_with(*WITHOUT_BLEDAS_CAMP, *MARKET_BY_SEED)
+        market = self.attila_1().has_seeded_building(Age2BuildingData.MARKET)
+        self.assertTrue(self.holds(market, state))
+
+
+class TestASeededBuildingPaysItsAdvance(Attila1WithoutBledasCampBase):
+    def setUp(self):
+        with starving_entirely(Resource.FOOD):
+            self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
+        self.state = self.state_with(*WITHOUT_BLEDAS_CAMP, *MARKET_BY_SEED)
+
+    def test_feudal_is_reached_but_not_paid_for(self):
+        ages = self.attila_1().ages
+        self.assertTrue(self.holds(ages.has_reached(Age2AgeData.FEUDAL), self.state))
+        self.assertFalse(self.holds(ages.can_advance(Age2AgeData.FEUDAL), self.state))
+
+    def test_its_seed_is_no_market(self):
+        market = self.attila_1().has_seeded_building(Age2BuildingData.MARKET)
+        self.assertFalse(self.holds(market, self.state))
+
+    def test_a_standing_market_asks_no_age(self):
+        state = self.state_with(Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name)
+        market = self.attila_1().has_seeded_building(Age2BuildingData.MARKET)
+        self.assertTrue(self.holds(market, state))
+
+
+class TestABuildingBoughtWithSomePaysItsAge(Attila1WithoutBledasCampBase):
+    def setUp(self):
+        with starving_entirely(Resource.FOOD):
+            self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
+
+    def range_with(self, *items: str) -> bool:
+        archery_range = self.attila_1().has_building_paid_for_some(Age2BuildingData.ARCHERY_RANGE)
+        return self.holds(archery_range, self.state_with(*items))
+
+    def test_feudal_is_reached_but_its_advance_unpaid(self):
+        state = self.state_with(*WITHOUT_BLEDAS_CAMP)
+        ages = self.attila_1().ages
+        self.assertTrue(self.holds(ages.has_reached(Age2AgeData.FEUDAL), state))
+        self.assertFalse(self.holds(ages.can_advance_in_economy(Age2AgeData.FEUDAL), state))
+
+    def test_some_wood_buys_no_archery_range_before_its_age_is_paid(self):
+        self.assertFalse(self.range_with(*WITHOUT_BLEDAS_CAMP, *ARCHERY_RANGE_ITEMS))
+
+    def test_a_standing_archery_range_asks_no_age(self):
+        self.assertTrue(self.range_with(Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name))
+
+
+class TestASeededBuildingInItsStartingAgeIsFree(bases.Age2RuleTestBase):
+    campaigns = ["Attila the Hun"]
+    starting_campaigns = ["Attila the Hun"]
+
+    def test_attila_2s_seed_is_a_market_with_no_food(self):
+        with starving_entirely(Resource.FOOD):
+            self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
+        attila_2 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_2)
+        villagers = Age2ItemData.AP_ATTILA_2_VILLAGERS.item_name
+        state = self.state_with(villagers, *MARKET_BY_SEED)
+        self.assertTrue(attila_2.is_seeded(Age2BuildingData.MARKET))
+        market = attila_2.has_seeded_building(Age2BuildingData.MARKET)
+        self.assertTrue(market.resolve(self.world)(state))
 
 
 class SeededCampToyBase(ToyScenarioBase):
