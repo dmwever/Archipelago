@@ -15,7 +15,7 @@ class ScenarioCivilizationLogic:
     def __init__(self, scenario: 'ScenarioLogic'):
         self.scenario = scenario
         self.world = scenario.logic.world
-        self.civ = scenario.scenario.civ
+        self.civ = self.world.pool.civs.civilization(scenario.scenario)
 
     def can_build(self, building: Age2BuildingData) -> bool:
         return self.civ.builds(building)

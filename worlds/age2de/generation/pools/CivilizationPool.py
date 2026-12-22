@@ -15,8 +15,12 @@ if TYPE_CHECKING:
 
 class CivilizationPool:
     def __init__(self, scenarios: Iterable['Age2ScenarioData']) -> None:
-        self.included: list['Age2CivData'] = list(dict.fromkeys(
-            scenario.civ for scenario in scenarios))
+        self._by_scenario: dict['Age2ScenarioData', 'Age2CivData'] = {
+            scenario: scenario.civ for scenario in scenarios}
+        self.included: list['Age2CivData'] = list(dict.fromkeys(self._by_scenario.values()))
+
+    def civilization(self, scenario: 'Age2ScenarioData') -> 'Age2CivData':
+        return self._by_scenario[scenario]
 
     def builds(self, building: 'Age2BuildingData') -> bool:
         return any(civ.builds(building) for civ in self.included)

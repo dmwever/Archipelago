@@ -6,6 +6,7 @@ from typing import Callable, Iterable
 from .FolderHandler import FolderHandler
 
 from ...generation import Identity, SlotData
+from ...generation.pools.CivilizationPool import CivilizationPool
 from ...items.Items import Age2ItemData
 from ...Options import ExistingTechs, ScenarioBranching, Techsanity, Unitsanity
 from ...campaign import CampaignWriter, ScenarioParser
@@ -82,7 +83,7 @@ class InstallHandler(FolderHandler):
         self._slot_data = dict(slot_data or {})
         self._scenarios = [scenario for campaign in campaigns
                            for scenario in CAMPAIGN_TO_SCENARIOS[campaign]]
-        self._civs = list(dict.fromkeys(scenario.civ for scenario in self._scenarios))
+        self._civs = CivilizationPool(self._scenarios).included
         self._techs = [Age2TechData(id) for id in location_ids
                                 if id in Age2TechData]
         self._unit_places = [place for place in map(unit_location, location_ids)

@@ -14,6 +14,7 @@ from ...Options import PartnerTrade
 
 if TYPE_CHECKING:
     from ... import Age2World
+    from .CivilizationPool import CivilizationPool
     from ...locations.Scenarios import Age2ScenarioData
     from ...Options import Age2Options
     from .AgePool import AgePool
@@ -40,13 +41,14 @@ MAX_ITEM_POOL_PERCENT = 0.5
 
 class ResourcePool:
     def __init__(self, options: 'Age2Options', world: 'Age2World',
-                 scenarios: Iterable['Age2ScenarioData'], ages: 'AgePool') -> None:
+                 scenarios: Iterable['Age2ScenarioData'], ages: 'AgePool',
+                 civs: 'CivilizationPool') -> None:
         self._world = world
         self.totals: dict[Resource, int] = {resource: 0 for resource in Resource}
         scenarios = list(scenarios)
         self.seeds: list[Age2ItemData] = [
             item for item in Items.CATEGORY_TO_ITEMS[Items.SeedResources]
-            if self.is_economy_route_shuffled(item.type.seeds, options, scenarios, ages)
+            if self.is_economy_route_shuffled(item.type.seeds, options, scenarios, ages, civs)
         ]
         seed_wood = sum(
             item.type.resources[Resource.WOOD] for item in self.seeds
@@ -57,7 +59,7 @@ class ResourcePool:
     @staticmethod
     def is_economy_route_shuffled(seeds: Age2BuildingData | Age2AgeData,
                                   options: 'Age2Options', scenarios: list['Age2ScenarioData'],
-                                  ages: 'AgePool') -> bool:
+                                  ages: 'AgePool', civs: 'CivilizationPool') -> bool:
         partner_trade = options.partner_trade.value
         if seeds is Age2AgeData.FEUDAL:
             return any(
@@ -66,7 +68,7 @@ class ResourcePool:
                 and (
                     any(
                         on_water
-                        and scenario.civ.builds(building)
+                        and civs.civilization(scenario).builds(building)
                         and building not in scenario.excluded_buildings
                         and unit not in scenario.excluded_units
                         and any(
@@ -83,11 +85,11 @@ class ResourcePool:
                         )
                     )
                     or (scenario.has_water_access
-                        and scenario.civ.builds(Age2BuildingData.FISH_TRAP)
+                        and civs.civilization(scenario).builds(Age2BuildingData.FISH_TRAP)
                         and Age2BuildingData.FISH_TRAP not in scenario.excluded_buildings
                         and Age2UnitData.FISHING_SHIP not in scenario.excluded_units)
                     or (options.market_trade
-                        and scenario.civ.builds(Age2BuildingData.MARKET)
+                        and civs.civilization(scenario).builds(Age2BuildingData.MARKET)
                         and Age2BuildingData.MARKET not in scenario.excluded_buildings)
                 )
                 for scenario in scenarios
@@ -97,7 +99,7 @@ class ResourcePool:
         if seeds is Age2BuildingData.MARKET:
             return bool(options.market_trade) or partner_trade != PartnerTrade.option_none
         if seeds is Age2BuildingData.MULE_CART:
-            return bool(any(scenario.civ.builds(Age2BuildingData.MULE_CART) for scenario in scenarios))
+            return bool(any(civs.civilization(scenario).builds(Age2BuildingData.MULE_CART) for scenario in scenarios))
         return True
 
     def plan(self, locations_to_fill: int) -> list[Age2ItemData]:

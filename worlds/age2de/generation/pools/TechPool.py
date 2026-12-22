@@ -30,7 +30,7 @@ class TechPool:
         # does not withhold it, and the scenario reaches its age. A fixed force researches nothing.
         self._researchable = {
             tech for scenario in scenarios if not scenario.fixed_force
-                for tech in CIV_TO_TECHS[scenario.civ]
+                for tech in CIV_TO_TECHS[civs.civilization(scenario)]
                     if self._researchable_in(scenario, tech)
         }
 
@@ -42,7 +42,7 @@ class TechPool:
         return True
 
     def is_bonus_tech(self, scenario: Age2ScenarioData, tech: Age2TechData) -> bool:
-        return not scenario.fixed_force and tech in scenario.civ.bonus_techs
+        return not scenario.fixed_force and tech in self._civs.civilization(scenario).bonus_techs
 
     def researched_at_start(self, scenario: Age2ScenarioData, tech: Age2TechData) -> bool:
         if self.is_bonus_tech(scenario, tech):

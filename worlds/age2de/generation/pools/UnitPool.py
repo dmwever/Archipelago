@@ -40,7 +40,7 @@ class UnitPool:
         self._granted = {grant
                          for scenario in self._scenarios
                          for grant in [*scenario.startup_units, *scenario.trigger_units,
-                                       *scenario.civ.town_center_units]}
+                                       *civs.civilization(scenario).town_center_units]}
 
 
     def is_villager(self, unit: Age2UnitData) -> bool:
@@ -188,7 +188,7 @@ class UnitPool:
 
 
     def town_center_grants(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
-        return target in scenario.civ.town_center_units
+        return target in self._civs.civilization(scenario).town_center_units
 
 
     def items(self, lines: Iterable[Age2UnitLineData], units: Iterable[Age2UnitData],
