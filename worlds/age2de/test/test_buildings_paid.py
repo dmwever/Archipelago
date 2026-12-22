@@ -23,6 +23,7 @@ from ..logic.custom_logic.ScenarioQuestions import (
     ScenarioHasSomeResource,
     ScenarioQuestion,
 )
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion, ScenarioBuiltRegion
 from ..rules.attila_rules.attila_4 import Attila4Rules
 
 TOWN_CENTER_ITEMS = (
@@ -153,8 +154,8 @@ class TestAMilitiaNeedsAPaidBarracks(BuildingsPaidTestBase):
         attila_1 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
         state = self.state_without(BLEDAS_CAMP)
         militia = Age2UnitLineData.MILITIA_LINE
-        self.assertFalse(self.holds(attila_1.starting_state.starts_with_building[Age2BuildingData.BARRACKS],
-                                    state))
+        barracks = ScenarioBuildingRegion.region_name(Age2ScenarioData.AP_ATTILA_1, Age2BuildingData.BARRACKS)
+        self.assertFalse(self.can_reach_region(barracks, state))
         self.assertFalse(self.holds(attila_1.units.can_field(militia, Age2AgeData.DARK), state))
         self.assertTrue(self.holds(attila_1.units.can_field_unpaid(militia, Age2AgeData.DARK),
                                    state))
@@ -165,12 +166,10 @@ class TestAttila4AlliesWithBurgundyAtAPaidCastle(BuildingsPaidTestBase):
     starting_campaigns = ["Attila the Hun"]
 
     def ally(self, state: CollectionState) -> bool:
-        location = Age2ScenarioLocationData.ATT4_CASTLE_BURGUNDY_ALL
-        return self.world.get_location(location.global_name()).access_rule(state)
+        return self.can_reach(Age2ScenarioLocationData.ATT4_CASTLE_BURGUNDY_ALL.global_name(), state)
 
     def tribute(self, state: CollectionState) -> bool:
-        location = Age2ScenarioLocationData.ATT4_TRIBUTE_BURGUNDY_ALL
-        return self.world.get_location(location.global_name()).access_rule(state)
+        return self.can_reach(Age2ScenarioLocationData.ATT4_TRIBUTE_BURGUNDY_ALL.global_name(), state)
 
     def test_burgundy_is_allied_with_everything(self):
         self.build(scenario_branching=ScenarioBranching.option_all)
@@ -229,12 +228,12 @@ class TestATownCenterIsPaidByItsItems(BuildingsPaidTestBase):
                 self.assertFalse(self.build_town_center(self.state_without(withheld)))
 
     def test_a_standing_town_center_still_needs_the_items_for_another(self):
-        attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
-        build = attila_3.buildings.can_build(Age2BuildingData.TOWN_CENTER)
-        self.assertTrue(self.holds(build, self.state_without()))
+        built = ScenarioBuiltRegion(self.world.player, self.multiworld, Age2ScenarioData.AP_ATTILA_3,
+                                    Age2BuildingData.TOWN_CENTER).name
+        self.assertTrue(self.can_reach_region(built, self.state_without()))
         for withheld in TOWN_CENTER_ITEMS:
             with self.subTest(withheld=withheld):
-                self.assertFalse(self.holds(build, self.state_without(withheld)))
+                self.assertFalse(self.can_reach_region(built, self.state_without(withheld)))
 
     def test_a_base_without_a_standing_town_center_needs_both_town_center_items(self):
         for withheld in TOWN_CENTER_ITEMS:

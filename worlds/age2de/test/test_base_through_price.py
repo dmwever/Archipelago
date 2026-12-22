@@ -132,9 +132,11 @@ class TestJoan3ClimbsOnlyAcrossTheWater(BaseThroughPriceTestBase):
 class TestAttila2RaisesATownCenterWithItsItems(BaseThroughPriceTestBase):
     def location_holds(self, location: Age2ScenarioLocationData, *item_names: str) -> bool:
         state = CollectionState(self.multiworld)
-        for item_name in item_names:
+        completed = self.world.get_location(f"Complete {Age2ScenarioData.AP_ATTILA_1.scenario_name}")
+        state.collect(completed.item, prevent_sweep=True)
+        for item_name in ("Attila the Hun Campaign", "Progressive Attila Scenario", *item_names):
             state.collect(self.world.create_item(item_name), prevent_sweep=True)
-        return self.world.get_location(location.global_name()).access_rule(state)
+        return self.can_reach(location.global_name(), state)
 
     def test_the_builder_and_the_town_center_items_are_all_it_takes(self):
         self.build(shuffle_villager=ShuffleVillager.option_include_professions)

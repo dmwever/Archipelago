@@ -136,6 +136,11 @@ class Age2RuleTestBase(unittest.TestCase):
             state = self.state_without()
         return state.can_reach_location(location_name, self.world.player)
 
+    def can_reach_region(self, region_name: str, state: CollectionState = None) -> bool:
+        if state is None:
+            state = self.state_without()
+        return state.can_reach_region(region_name, self.world.player)
+
     def location_names(self) -> set[str]:
         return {location.name for location in self.multiworld.get_locations(self.world.player)}
 
