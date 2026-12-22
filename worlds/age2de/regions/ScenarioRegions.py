@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Entrance, MultiWorld, Region
 
 from ..locations import Locations
+from ..locations.Campaigns import Age2CampaignData
 from ..locations.Players import TRADE_BUILDINGS
 from ..locations.Scenarios import Age2ScenarioData
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegions
@@ -20,15 +21,16 @@ class ScenarioRegion(Region):
 
 
 class ScenarioEntranceKind:
-    start = "start"
+    unlock_campaign = "unlock campaign"
     complete = "complete"
 
 
 class ScenarioEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, scenario: Age2ScenarioData,
-                 kind: str) -> None:
+                 via: Age2CampaignData | Age2ScenarioData, kind: str) -> None:
         super().__init__(player, name, parent)
         self.scenario = scenario
+        self.via = via
         self.kind = kind
 
 
@@ -49,24 +51,24 @@ class ScenarioRegions:
     def create_scenario_region(self, scenario: Age2ScenarioData, source: Region) -> ScenarioRegion:
         region = self.regions.add_scenario_region(scenario)
         if isinstance(source, ScenarioRegion):
-            self.add_scenario_complete_entrance(source, region)
+            self.add_complete_entrance(source, region)
         else:
-            self.add_scenario_start_entrance(source, region)
+            self.add_unlock_campaign_entrance(source, region)
         self.scenario_regions[scenario] = region
         self._add_scenario_locations(region)
         self._add_victory_event(region)
         self._add_player_events(region)
         return region
 
-    def add_scenario_start_entrance(self, source: Region, target: ScenarioRegion) -> None:
+    def add_unlock_campaign_entrance(self, source: Region, target: ScenarioRegion) -> None:
         entrance = ScenarioEntrance(self.world.player, target.name, source, target.scenario,
-                                    ScenarioEntranceKind.start)
+                                    target.scenario.campaign, ScenarioEntranceKind.unlock_campaign)
         self.regions.add_entrance(entrance, target)
 
-    def add_scenario_complete_entrance(self, source: ScenarioRegion, target: ScenarioRegion) -> None:
+    def add_complete_entrance(self, source: ScenarioRegion, target: ScenarioRegion) -> None:
         name = f"Complete {source.name}"
         entrance = ScenarioEntrance(self.world.player, name, source, target.scenario,
-                                    ScenarioEntranceKind.complete)
+                                    source.scenario, ScenarioEntranceKind.complete)
         self.regions.add_entrance(entrance, target)
 
     def _add_player_events(self, region: ScenarioRegion) -> None:

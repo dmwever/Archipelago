@@ -45,10 +45,11 @@ class ScenarioBuildingEntranceKind:
 
 class ScenarioBuildingEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, scenario: Age2ScenarioData,
-                 building: Age2BuildingData, kind: str) -> None:
+                 building: Age2BuildingData, via: Age2ScenarioData | Age2BuildingData, kind: str) -> None:
         super().__init__(player, name, parent)
         self.scenario = scenario
         self.building = building
+        self.via = via
         self.kind = kind
 
 
@@ -78,37 +79,43 @@ class ScenarioBuilding:
     def add_standing_entrance(self) -> None:
         name = f"{self.region.name} standing"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.scenario_region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.standing)
+                                            self.building, self.scenario,
+                                            ScenarioBuildingEntranceKind.standing)
         self.regions.add_entrance(entrance, self.region)
 
     def add_built_entrance(self) -> None:
         name = f"{self.region.name} built"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.built_region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.built)
+                                            self.building, self.building,
+                                            ScenarioBuildingEntranceKind.built)
         self.regions.add_entrance(entrance, self.region)
 
     def add_paid_for_entrance(self) -> None:
         name = f"{self.region.name} paid for"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.scenario_region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.paid_for)
+                                            self.building, self.scenario,
+                                            ScenarioBuildingEntranceKind.paid_for)
         self.regions.add_entrance(entrance, self.built_region)
 
     def add_seeded_entrance(self) -> None:
         name = f"{self.region.name} seeded"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.scenario_region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.seeded)
+                                            self.building, self.scenario,
+                                            ScenarioBuildingEntranceKind.seeded)
         self.regions.add_entrance(entrance, self.built_region)
 
     def add_global_building_entrance(self, target: BuildingRegion) -> None:
         name = f"{target.name} in {self.scenario_region.name}"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.global_building)
+                                            self.building, self.scenario,
+                                            ScenarioBuildingEntranceKind.global_building)
         self.regions.add_entrance(entrance, target)
 
     def add_global_built_entrance(self, target: BuiltRegion) -> None:
         name = f"{target.name} in {self.scenario_region.name}"
         entrance = ScenarioBuildingEntrance(self.world.player, name, self.built_region, self.scenario,
-                                            self.building, ScenarioBuildingEntranceKind.global_built)
+                                            self.building, self.scenario,
+                                            ScenarioBuildingEntranceKind.global_built)
         self.regions.add_entrance(entrance, target)
 
 

@@ -28,9 +28,10 @@ class BuildingEntranceKind:
 
 class BuildingEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, building: Age2BuildingData,
-                 kind: str) -> None:
+                 via: Age2BuildingData, kind: str) -> None:
         super().__init__(player, name, parent)
         self.building = building
+        self.via = via
         self.kind = kind
 
 
@@ -60,6 +61,6 @@ class BuildingRegions:
 
     def add_built_entrance(self, source: BuiltRegion, target: BuildingRegion) -> None:
         name = f"{target.name} built"
-        entrance = BuildingEntrance(self.world.player, name, source, target.building,
+        entrance = BuildingEntrance(self.world.player, name, source, target.building, source.building,
                                     BuildingEntranceKind.built)
         self.regions.add_entrance(entrance, target)

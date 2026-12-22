@@ -2,10 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..regions.scenarios.ScenarioBuildingRegions import (
-    ScenarioBuildingEntrance,
-    ScenarioBuildingEntranceKind,
-)
+from ..regions.BuildingRegions import BuildingEntrance, BuildingEntranceKind
 
 if TYPE_CHECKING:
     from rule_builder.rules import Rule
@@ -13,29 +10,21 @@ if TYPE_CHECKING:
     from .Rules import Rules
 
 
-RULED = (
-    ScenarioBuildingEntranceKind.standing,
-    ScenarioBuildingEntranceKind.paid_for,
-    ScenarioBuildingEntranceKind.seeded,
-)
-
-
 class BuildingRules:
 
-    def __init__(self, rules: 'Rules'):
+    def __init__(self, rules: Rules) -> None:
         self.rules = rules
         self.world = rules.world
         self.logic = rules.logic
 
-    def set_rules(self):
+    def set_rules(self) -> None:
         for entrance in self.world.multiworld.get_entrances(self.world.player):
-            if isinstance(entrance, ScenarioBuildingEntrance) and entrance.kind in RULED:
-                self.world.set_rule(entrance, self.rule_for(entrance))
+            if isinstance(entrance, BuildingEntrance):
+                rule = self.rule_for(entrance)
+                if rule is not None:
+                    self.world.set_rule(entrance, rule)
 
-    def rule_for(self, entrance: ScenarioBuildingEntrance) -> Rule:
-        scenario = self.logic.for_scenario(entrance.scenario)
-        if entrance.kind == ScenarioBuildingEntranceKind.standing:
-            return scenario.starting_state.starts_with_building[entrance.building]
-        if entrance.kind == ScenarioBuildingEntranceKind.paid_for:
-            return scenario.buildings.can_build_paid_for(entrance.building)
-        return scenario.buildings.can_build_seeded(entrance.building)
+    def rule_for(self, entrance: BuildingEntrance) -> Rule | None:
+        if entrance.kind == BuildingEntranceKind.built:
+            return None
+        raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")

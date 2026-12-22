@@ -22,8 +22,8 @@ class TechRegion(Region):
 
 
 class TechEntranceKind:
-    at_building = "at"
-    in_scenario = "in"
+    building = "building"
+    scenario = "scenario"
 
 
 class TechEntrance(Entrance):
@@ -60,11 +60,11 @@ class TechRegions:
     def add_building_entrance(self, source: BuildingRegion, target: TechRegion) -> None:
         name = f"{target.tech_name} at {source.name}"
         entrance = TechEntrance(self.world.player, name, source, target.tech, source.building,
-                                TechEntranceKind.at_building)
+                                TechEntranceKind.building)
         self.regions.add_entrance(entrance, target)
 
     def add_scenario_entrance(self, source: ScenarioRegion, target: TechRegion) -> None:
         name = f"{target.tech_name} in {source.name}"
         entrance = TechEntrance(self.world.player, name, source, target.tech, source.scenario,
-                                TechEntranceKind.in_scenario)
+                                TechEntranceKind.scenario)
         self.regions.add_entrance(entrance, target)

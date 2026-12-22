@@ -1,13 +1,13 @@
 import logging
 from typing import TYPE_CHECKING
 
-from BaseClasses import Entrance, Location
+from BaseClasses import Location
 from rule_builder.rules import Rule
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Locations import SCENARIO_TO_SCENARIO_LOCATIONS, Age2ScenarioLocationData
 from ..locations.Players import TRADE_BUILDINGS
 from ..logic.ScenarioLogic import ScenarioLogic
-from ..regions.ScenarioRegions import ScenarioEntrance
+from ..regions.ScenarioRegions import ScenarioEntrance, ScenarioEntranceKind
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -17,7 +17,6 @@ logger = logging.getLogger("Age2")
 
 
 class ScenarioRules:
-    entrance: Entrance
     scenario_logic: ScenarioLogic
     locations: dict[Age2ScenarioLocationData, Location]
 
@@ -30,10 +29,6 @@ class ScenarioRules:
         self.world = rules.world
         self.scenario = scenario
         self.scenario_logic = rules.logic.for_scenario(scenario)
-        self.entrance = next(
-            entrance for entrance in self.world.multiworld.get_entrances(self.world.player)
-                if isinstance(entrance, ScenarioEntrance) and entrance.scenario is scenario
-        )
         for location in SCENARIO_TO_SCENARIO_LOCATIONS[scenario]:
             if not self.world.pool.scenarios.includes_location(location):
                 continue
@@ -60,7 +55,18 @@ class ScenarioRules:
                 self.world.set_rule(
                     event, self.scenario_logic.player_logic.guards(player, building))
 
+    def set_entrance_rules(self) -> None:
+        for entrance in self.world.multiworld.get_entrances(self.world.player):
+            if isinstance(entrance, ScenarioEntrance) and entrance.scenario is self.scenario:
+                rule = self.rule_for(entrance)
+                if rule is not None:
+                    self.world.set_rule(entrance, rule)
+
+    def rule_for(self, entrance: ScenarioEntrance) -> Rule | None:
+        if entrance.kind in (ScenarioEntranceKind.unlock_campaign, ScenarioEntranceKind.complete):
+            return self.scenario_logic.is_unlocked()
+        raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")
+
     def set_rules(self):
-        self.world.set_rule(self.entrance, self.scenario_logic.is_unlocked())
         self.has_navy: Rule = self.scenario_logic.military.has_navy()
         self.has_military: Rule = self.scenario_logic.military.has_military()
