@@ -50,7 +50,7 @@ class TestScenarioQuestionsAnswerTheSameThing(Age2RuleTestBase):
             for age in Age2AgeData:
                 with self.subTest(scenario=scenario.scenario.name, age=age.name):
                     asked = ScenarioHasReached(scenario=scenario.scenario, age=age).resolve(world)
-                    direct = (scenario.ages.can_reach_structurally(age)
+                    direct = (scenario.ages.can_reach_unpaid(age)
                               | scenario.ages.start_past(age)).resolve(world)
                     self.assertIs(self.behind(asked), direct)
 
@@ -80,7 +80,7 @@ class TestScenarioQuestionsAnswerTheSameThing(Age2RuleTestBase):
         world = self.build(**EVERYTHING)
         huns = [s for s in world.rules.logic.scenarios if s.scenario.name == "AP_ATTILA_1"][0]
         # The Huns build no houses, so this is False before anything else is asked.
-        resolved = huns.buildings.can_build_structurally(Age2BuildingData.HOUSE).resolve(world)
+        resolved = huns.buildings.can_build_unpaid(Age2BuildingData.HOUSE).resolve(world)
         self.assertTrue(resolved.always_false)
 
     def test_the_cache_belongs_to_the_world(self):

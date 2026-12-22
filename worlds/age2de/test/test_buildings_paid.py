@@ -114,8 +114,8 @@ class TestAttila1PaysForItsAgeUpBuildings(BuildingsPaidTestBase):
         forging = self.attila_1.techs.can_research(Age2TechData.FORGING)
         self.assertFalse(self.holds(forging, self.state))
 
-    def test_the_structural_advance_is_unchanged(self):
-        self.assertTrue(self.holds(self.attila_1.ages.can_reach_structurally(Age2AgeData.FEUDAL),
+    def test_the_unpaid_advance_is_unchanged(self):
+        self.assertTrue(self.holds(self.attila_1.ages.can_reach_unpaid(Age2AgeData.FEUDAL),
                                    self.state))
 
 
@@ -156,7 +156,7 @@ class TestAMilitiaNeedsAPaidBarracks(BuildingsPaidTestBase):
         self.assertFalse(self.holds(attila_1.starting_state.starts_with_building[Age2BuildingData.BARRACKS],
                                     state))
         self.assertFalse(self.holds(attila_1.units.can_field(militia, Age2AgeData.DARK), state))
-        self.assertTrue(self.holds(attila_1.units.can_field_structurally(militia, Age2AgeData.DARK),
+        self.assertTrue(self.holds(attila_1.units.can_field_unpaid(militia, Age2AgeData.DARK),
                                    state))
 
 
@@ -255,9 +255,9 @@ class TestATownCenterIsPaidByItsItems(BuildingsPaidTestBase):
         for scenario in self.world.rules.logic.scenarios:
             rules = {
                 "has_building": scenario.has_building(town_center),
-                "has_building_structurally": scenario.has_building_structurally(town_center),
+                "has_building_unpaid": scenario.has_building_unpaid(town_center),
                 "can_build": scenario.buildings.can_build(town_center),
-                "can_build_structurally": scenario.buildings.can_build_structurally(town_center),
+                "can_build_unpaid": scenario.buildings.can_build_unpaid(town_center),
             }
             for name, rule in rules.items():
                 with self.subTest(scenario=scenario.scenario.name, rule=name):
@@ -268,33 +268,33 @@ class TestNothingUnpaidAsksEasyStone(BuildingsPaidTestBase):
     campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
     starting_campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
 
-    def structural_rules(self, scenario: ScenarioLogic) -> dict[str, Rule]:
+    def unpaid_rules(self, scenario: ScenarioLogic) -> dict[str, Rule]:
         rules: dict[str, Rule] = {
             "has_base": scenario.has_base(),
         }
         for age in Age2AgeData:
-            rules[f"can_reach_structurally {age.name}"] = scenario.ages.can_reach_structurally(age)
+            rules[f"can_reach_unpaid {age.name}"] = scenario.ages.can_reach_unpaid(age)
         for building in Age2BuildingData:
-            rules[f"can_build_structurally {building.name}"] = scenario.buildings.can_build_structurally(building)
-            rules[f"has_building_structurally {building.name}"] = scenario.has_building_structurally(building)
+            rules[f"can_build_unpaid {building.name}"] = scenario.buildings.can_build_unpaid(building)
+            rules[f"has_building_unpaid {building.name}"] = scenario.has_building_unpaid(building)
         for tech in Age2TechData:
-            rules[f"can_research_structurally {tech.name}"] = scenario.techs.can_research_structurally(tech)
+            rules[f"can_research_unpaid {tech.name}"] = scenario.techs.can_research_unpaid(tech)
         for unit in Age2UnitData:
-            rules[f"can_train_structurally {unit.name}"] = scenario.units.can_train_structurally(unit)
+            rules[f"can_train_unpaid {unit.name}"] = scenario.units.can_train_unpaid(unit)
         for line in Age2UnitLineData:
-            rules[f"can_field_structurally {line.name}"] = scenario.units.can_field_structurally(line)
+            rules[f"can_field_unpaid {line.name}"] = scenario.units.can_field_unpaid(line)
             for age in Age2AgeData:
-                rules[f"can_field_structurally {line.name} {age.name}"] = (
-                    scenario.units.can_field_structurally(line, age))
+                rules[f"can_field_unpaid {line.name} {age.name}"] = (
+                    scenario.units.can_field_unpaid(line, age))
         return rules
 
-    def test_no_base_or_structural_form_asks_easy_stone(self):
+    def test_no_base_or_unpaid_form_asks_easy_stone(self):
         self.build()
         seen: dict[int, bool] = {}
         stone = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1).economy.has_easy_source(Resource.STONE)
         self.assertTrue(self.asks_easy_stone(stone, seen))
         for scenario in self.world.rules.logic.scenarios:
-            stony = [name for name, rule in self.structural_rules(scenario).items()
+            stony = [name for name, rule in self.unpaid_rules(scenario).items()
                      if self.asks_easy_stone(rule, seen)]
             with self.subTest(scenario=scenario.scenario.name):
                 self.assertEqual([], stony)

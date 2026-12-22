@@ -130,7 +130,7 @@ class TestAttila1BuildsItsFirstTownCenter(HunnicHorseTestBase):
         ways = route.ways(self.scenario_logic(Age2ScenarioData.AP_ATTILA_1))
         self.assertTrue(ways)
         for way in ways:
-            self.assertIn(repr(HasAny(*ATTILA_1_BUILDERS)), repr(way.structural))
+            self.assertIn(repr(HasAny(*ATTILA_1_BUILDERS)), repr(way.unpaid))
 
 
 class TestNoTownCenterNoHorse(HunnicHorseTestBase):

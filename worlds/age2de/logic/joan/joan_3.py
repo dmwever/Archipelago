@@ -38,7 +38,7 @@ class Joan3StartingState(ScenarioStartingState):
         can_cross_ocean: Rule = (
             self.restorable_boats |
             (
-                scenario_logic.units.can_train_structurally(transport) &
+                scenario_logic.units.can_train_unpaid(transport) &
                 scenario_logic.economy.can_pay(transport.cost)
             )
         )

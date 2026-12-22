@@ -224,7 +224,7 @@ class ScenarioResourceLogic:
         if not self.counts.relic_count:
             return False_()
         if monastery is None:
-            monastery = self.scenario.has_building_structurally(Age2BuildingData.MONASTERY)
+            monastery = self.scenario.has_building_unpaid(Age2BuildingData.MONASTERY)
         if monk is None:
             monk = self.trained_monk() | self.standing_monk()
         return (
@@ -252,7 +252,7 @@ class ScenarioResourceLogic:
     def _farm(self) -> Rule:
         return (
             self.scenario.has_base()
-            & Or(*[self.scenario.has_building_structurally(building) & self.has_job(job)
+            & Or(*[self.scenario.has_building_unpaid(building) & self.has_job(job)
                    for building, job in RENEWABLE_FOOD])
         )
 
@@ -264,7 +264,7 @@ class ScenarioResourceLogic:
         return (
             self.has_fishing_ships()
             & self.scenario.buildings.has_fishing_boat_dropsite()
-            & self.scenario.has_building_structurally(Age2BuildingData.FISH_TRAP)
+            & self.scenario.has_building_unpaid(Age2BuildingData.FISH_TRAP)
         )
 
     # -- trade --------------------------------------------------------------------------------
@@ -290,7 +290,7 @@ class ScenarioResourceLogic:
         return (
             partner_market
             & self.scenario.ages.has_reached(Age2AgeData.FEUDAL)
-            & self.scenario.has_building_structurally(Age2BuildingData.MARKET)
+            & self.scenario.has_building_unpaid(Age2BuildingData.MARKET)
             & self.logic.units.has_unit_items(Age2UnitData.TRADE_CART)
         )
 

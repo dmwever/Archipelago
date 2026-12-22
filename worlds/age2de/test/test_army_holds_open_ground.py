@@ -131,7 +131,7 @@ class TestTheArmyPaysPerLine(ArmyToyBase):
 
 
 class TestAGrantedArmyHoldsNothing(ArmyToyBase):
-    """`can_field_structurally` asks what P1 can train and never `obtains_unit`. Soldiers the
+    """`can_field_unpaid` asks what P1 can train and never `obtains_unit`. Soldiers the
     scenario hands over are its own plan, not a garrison."""
 
     MAP = {Tier.OPEN: tier(gold_count=2000), Tier.BASE: A_LITTLE_HUNT}

@@ -83,7 +83,7 @@ class UnitLogic:
         villager, food = Age2UnitData.VILLAGER_MALE, Age2ItemData.STARTING_VILLAGER_FOOD.type
         rules: list[Rule] = []
         for scenario in self.logic.scenarios:
-            answer = scenario.units.can_train_structurally(villager)
+            answer = scenario.units.can_train_unpaid(villager)
             if isinstance(answer, False_):
                 continue
             rules.append(scenario.is_unlocked() & answer

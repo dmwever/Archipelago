@@ -19,7 +19,7 @@ class ScenarioTechLogic:
 
     def can_research(self, tech: Age2TechData) -> Rule:
         return (self.scenario.obtains_tech(tech)
-                | (self.can_research_structurally(tech) & self.can_pay_for(tech)))
+                | (self.can_research_unpaid(tech) & self.can_pay_for(tech)))
 
     def can_pay_for(self, tech: Age2TechData) -> Rule:
         if self.world.pool.techs.is_bonus_tech(self.scenario.scenario, tech):
@@ -30,7 +30,7 @@ class ScenarioTechLogic:
                                for building in tech.buildings])
         return rule
 
-    def can_research_structurally(self, tech: Age2TechData) -> Rule:
+    def can_research_unpaid(self, tech: Age2TechData) -> Rule:
         """Everything researching it asks for except paying for it."""
         if not self.scenario.civilization.researches(tech):
             return False_()
@@ -39,14 +39,14 @@ class ScenarioTechLogic:
         pool = self.world.pool
         if pool.techs.is_bonus_tech(self.scenario.scenario, tech):
             if pool.ages.starts_before(self.scenario.scenario, tech.age):
-                return self.scenario.ages.can_reach_structurally(tech.age)
+                return self.scenario.ages.can_reach_unpaid(tech.age)
             return False_()
         return ScenarioCanResearch(scenario=self.scenario.scenario, tech=tech)
 
     def has_researched(self, tech: Age2TechData) -> Rule:
         return self._has_researched(tech, paid=True)
 
-    def has_researched_structurally(self, tech: Age2TechData) -> Rule:
+    def has_researched_unpaid(self, tech: Age2TechData) -> Rule:
         return self._has_researched(tech, paid=False)
 
     def _has_researched(self, tech: Age2TechData, paid: bool) -> Rule:
@@ -57,7 +57,7 @@ class ScenarioTechLogic:
         if self.world.pool.techs.researched_at_start(self.scenario.scenario, tech):
             return True_()
         rule = (self.can_research(tech) if paid
-                else self.scenario.obtains_tech(tech) | self.can_research_structurally(tech))
+                else self.scenario.obtains_tech(tech) | self.can_research_unpaid(tech))
         if self.world.pool.techs.includes(tech):
             rule = rule & Has(tech.item.item_name)
         return rule
@@ -72,6 +72,6 @@ class ScenarioTechLogic:
             return False_()   # the scenario forbids it
         rule = age
         if tech.buildings:
-            rule = rule & Or(*[self.scenario.has_building_structurally(building)
+            rule = rule & Or(*[self.scenario.has_building_unpaid(building)
                                for building in tech.buildings])
         return rule

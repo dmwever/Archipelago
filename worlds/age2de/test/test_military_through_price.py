@@ -85,7 +85,7 @@ class TestAFoodUnitBringsTheBase(MilitaryThroughPriceTestBase):
                 self.assertFalse(self.holds(attila_3.economy.has_easy_source(Resource.FOOD), state))
                 scouts = Age2UnitLineData.SCOUT_CAVALRY_LINE
                 tiers = attila_3.units.fieldable_tiers(scouts, Age2AgeData.CASTLE)
-                self.assertTrue(any(self.holds(attila_3.units.can_train_structurally(tier), state)
+                self.assertTrue(any(self.holds(attila_3.units.can_train_unpaid(tier), state)
                                     for tier in tiers))
                 self.assertFalse(self.holds(attila_3.units.can_field(scouts, Age2AgeData.CASTLE), state))
 

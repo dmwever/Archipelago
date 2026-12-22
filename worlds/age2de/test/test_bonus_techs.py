@@ -32,16 +32,16 @@ class BonusTechTestBase(Age2RuleTestBase):
         techs = logic.for_scenario(scenario).techs
         self.assertFalse(self.world.pool.techs.researched_at_start(scenario, tech))
         self.assertTrue(logic.is_impossible(techs.can_research(tech)))
-        self.assertTrue(logic.is_impossible(techs.can_research_structurally(tech)))
+        self.assertTrue(logic.is_impossible(techs.can_research_unpaid(tech)))
         self.assertTrue(logic.is_impossible(techs.has_researched(tech)))
-        self.assertTrue(logic.is_impossible(techs.has_researched_structurally(tech)))
+        self.assertTrue(logic.is_impossible(techs.has_researched_unpaid(tech)))
 
     def assert_obtained_by_advancing(self, scenario: Age2ScenarioData, tech: Age2TechData):
         scenario_logic = self.world.rules.logic.for_scenario(scenario)
         self.assertFalse(self.world.pool.techs.researched_at_start(scenario, tech))
         self.assertEqual(
-            scenario_logic.ages.can_reach_structurally(tech.age),
-            scenario_logic.techs.can_research_structurally(tech),
+            scenario_logic.ages.can_reach_unpaid(tech.age),
+            scenario_logic.techs.can_research_unpaid(tech),
         )
         self.assertEqual(
             scenario_logic.ages.can_research(tech.age),
@@ -140,7 +140,7 @@ class TestHunsResearchHorseCollarAtAMill(BonusTechTestBase):
                         scenario=Age2ScenarioData.AP_ATTILA_1,
                         tech=Age2TechData.HORSE_COLLAR,
                     ),
-                    attila_1.techs.can_research_structurally(Age2TechData.HORSE_COLLAR),
+                    attila_1.techs.can_research_unpaid(Age2TechData.HORSE_COLLAR),
                 )
                 self.assertNotEqual(
                     attila_1.ages.can_research(Age2AgeData.FEUDAL),

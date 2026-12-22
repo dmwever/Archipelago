@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 class Way:
     """One way a scenario offers a route: what it asks of the scenario, less paying, and what it
     costs. None asks or costs nothing."""
-    structural: Rule | None = None
+    unpaid: Rule | None = None
     payment: Rule | None = None
 
 
@@ -109,7 +109,7 @@ def _building(world: Age2World, building: Age2BuildingData) -> Route:
     prerequisite = BUILDING_PREREQUISITE.get(building)
     return Route(
         "Builds it", "can't build",
-        lambda sl: [Way(sl.buildings.can_build_structurally(building),
+        lambda sl: [Way(sl.buildings.can_build_unpaid(building),
                         sl.buildings.can_pay_for(building))],
         requires=(
             logic.buildings.has_building_item(building),
@@ -126,7 +126,7 @@ def _tech(world: Age2World, tech: Age2TechData) -> Route:
     logic = world.rules.logic
     return Route(
         "Researches it", "can't research",
-        lambda sl: [Way(sl.techs.can_research_structurally(tech), sl.techs.can_pay_for(tech))],
+        lambda sl: [Way(sl.techs.can_research_unpaid(tech), sl.techs.can_pay_for(tech))],
         requires=(any_building_item(world, tech.buildings), logic.ages.has_age(tech.age)),
         at=tuple(tech.buildings),
         age=tech.age,
@@ -163,7 +163,7 @@ def _villager(world: Age2World) -> Route:
     buildings = villager.logic_buildings
     return Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_structurally(villager),
+        lambda sl: [Way(sl.units.can_train_unpaid(villager),
                         sl.economy.can_pay_some(food.resources) & sl.economy.has_housing(Strength.SOME))],
         requires=(world.rules.logic.units.has_villager_item(), any_building_item(world, buildings)),
         at=tuple(buildings),
@@ -182,7 +182,7 @@ def _trained(world: Age2World, tiers: list[Age2UnitData]) -> list[Route]:
     tech = first.upgrade_tech
     return [Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_structurally(unit),
+        lambda sl: [Way(sl.units.can_train_unpaid(unit),
                         sl.economy.can_pay_some(unit.cost) & sl.economy.has_housing(Strength.SOME))
                     for unit in trainable],
         requires=(
@@ -223,7 +223,7 @@ def _granted(world: Age2World, target, grants: list) -> list[Route]:
     def town_center_built(sl: ScenarioLogic) -> list[Way]:
         if not units.town_center_grants(sl.scenario, target):
             return []
-        return [Way(structural=sl.builds_first_tc())]
+        return [Way(unpaid=sl.builds_first_tc())]
 
     return [
         Route("Starts with it", "needs restoring", started, requires=requires),

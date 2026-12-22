@@ -35,9 +35,9 @@ class ScenarioAgeLogic:
         return self.scenario.named(label, self.can_advance(age))
 
     @built_once
-    def can_reach_structurally(self, age: Age2AgeData) -> Rule:
+    def can_reach_unpaid(self, age: Age2AgeData) -> Rule:
         """Advance to it here, less paying for it."""
-        return self._can_reach_structurally(age)
+        return self._can_reach_unpaid(age)
 
     @functools.cached_property
     def start_age(self) -> Age2AgeData:
@@ -111,13 +111,13 @@ class ScenarioAgeLogic:
             return False_()
         return self.can_advance(age)
 
-    # -- what the scenario questions resolve to, and the memo behind can_reach_structurally
+    # -- what the scenario questions resolve to, and the memo behind can_reach_unpaid
 
-    def _can_reach_structurally(self, age: Age2AgeData) -> Rule:
+    def _can_reach_unpaid(self, age: Age2AgeData) -> Rule:
         if self.scenario.scenario.fixed_force or age > self.scenario.scenario.max_age:
             return False_()
         opens_at = self.world.pool.ages.starts_in(self.scenario.scenario)
-        advance = self._structural_advance_rule(age)
+        advance = self._advance_rule_unpaid(age)
         if age < opens_at:
             # Below the age it opens in, so it is only advanced into when the start is pulled back.
             return advance & DARK_START
@@ -127,21 +127,21 @@ class ScenarioAgeLogic:
             return advance | VANILLA_AGE_START
         return advance
 
-    def _structural_advance_rule(self, age: Age2AgeData) -> Rule:
+    def _advance_rule_unpaid(self, age: Age2AgeData) -> Rule:
         if age is Age2AgeData.DARK:
             return True_()   # nowhere to advance from
         rule = (self.logic.ages.has_age(age)
-                & self.scenario.has_building_structurally(Age2BuildingData.TOWN_CENTER)
-                & self._age_up_requirement_structurally(age))
+                & self.scenario.has_building_unpaid(Age2BuildingData.TOWN_CENTER)
+                & self._age_up_requirement_unpaid(age))
         before = Age2AgeData(age.value - 1)
         if before is not Age2AgeData.DARK:
             rule = rule & self.has_reached(before)
         return rule
 
-    def _age_up_requirement_structurally(self, age: Age2AgeData) -> AgeUpRequirement:
+    def _age_up_requirement_unpaid(self, age: Age2AgeData) -> AgeUpRequirement:
         single = Age2BuildingData.CASTLE if age is Age2AgeData.IMPERIAL else None
         return AgeUpRequirement.from_buildings(
-            self.scenario.has_building_structurally,
+            self.scenario.has_building_unpaid,
             age,
             list(AGE_UP_BUILDINGS[age]),
             single,

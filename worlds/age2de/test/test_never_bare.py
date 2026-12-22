@@ -336,7 +336,7 @@ class TestNothingIsAskedBare(unittest.TestCase):
         self.assertEqual(
             ([], []),
             (unlisted, stale),
-            "The first list is structural questions asked with nothing paying for them: pay for "
+            "The first list is unpaid questions asked with nothing paying for them: pay for "
             "each beside the question. The second is sites now paid for: delete them from "
             "never_bare_allowlist.txt.",
         )
@@ -345,7 +345,7 @@ class TestNothingIsAskedBare(unittest.TestCase):
         world = maximal_world(ExistingTechs.option_vanilla)
         location = world.get_location(Age2BuildingData.BARRACKS.location_name)
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
-        bare = scourge.buildings.can_build_structurally(Age2BuildingData.UNIVERSITY)
+        bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY)
         added = (
             f"{location.name}: The Scourge of God can build a University "
             "(unpaid: food, gold, stone)"
@@ -447,7 +447,7 @@ class TestTheWalkCostsTheBuildingItIsTrainedOrResearchedAt(unittest.TestCase):
 
     def army_defence(self) -> Rule:
         scourge = self.scourge()
-        return (scourge.units.can_field_structurally(Age2UnitLineData.MILITIA_LINE)
+        return (scourge.units.can_field_unpaid(Age2UnitLineData.MILITIA_LINE)
                 & scourge.economy.can_pay_some([Resource.FOOD, Resource.GOLD]))
 
     def test_an_army_defence_paying_no_training_building_is_flagged(self):
@@ -460,7 +460,7 @@ class TestTheWalkCostsTheBuildingItIsTrainedOrResearchedAt(unittest.TestCase):
 
     def test_a_tech_paying_no_research_building_is_flagged(self):
         scourge = self.scourge()
-        loom = (scourge.techs.can_research_structurally(Age2TechData.LOOM)
+        loom = (scourge.techs.can_research_unpaid(Age2TechData.LOOM)
                 & scourge.economy.can_pay_some([Resource.GOLD]))
         self.assertEqual({"The Scourge of God can research Loom (unpaid: stone, wood)"},
                          self.bare_asks_in(loom))

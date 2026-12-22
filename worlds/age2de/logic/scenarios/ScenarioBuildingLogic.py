@@ -38,7 +38,7 @@ class ScenarioBuildingLogic:
         self.world = scenario.logic.world
         self.buildings: BuildingLogic = scenario.logic.buildings
 
-    def can_build_structurally(self, building: Age2BuildingData) -> Rule:
+    def can_build_unpaid(self, building: Age2BuildingData) -> Rule:
         if not self.scenario.civilization.can_build(building):
             return False_()   # not this civilisation's to put up, and that is free to answer
         if building in self.scenario.scenario.excluded_buildings:
@@ -46,7 +46,7 @@ class ScenarioBuildingLogic:
         return ScenarioCanBuild(scenario=self.scenario.scenario, building=building)
 
     def can_build(self, building: Age2BuildingData) -> Rule:
-        return self.can_build_structurally(building) & self.can_pay_for(building)
+        return self.can_build_unpaid(building) & self.can_pay_for(building)
 
     def can_pay_for(self, building: Age2BuildingData) -> Rule:
         if building is Age2BuildingData.TOWN_CENTER:
@@ -60,7 +60,7 @@ class ScenarioBuildingLogic:
 
     @built_once
     def can_build_anything(self) -> Rule:
-        return Or(*[self.can_build_structurally(building) & self.scenario.can_buy(building)
+        return Or(*[self.can_build_unpaid(building) & self.scenario.can_buy(building)
                     & self.scenario.ages.can_advance(building.age)
                     for building in Age2BuildingData
                     if self.scenario.civilization.can_build(building)])
@@ -88,7 +88,7 @@ class ScenarioBuildingLogic:
         )
 
     def _tc_as_camp(self) -> Rule:
-        return (self.can_build_structurally(B.TOWN_CENTER)
+        return (self.can_build_unpaid(B.TOWN_CENTER)
                 & self.scenario.ages.has_reached(Age2AgeData.CASTLE))
 
     @built_once
@@ -99,7 +99,7 @@ class ScenarioBuildingLogic:
         )
 
     def _castle_of_some_stone(self) -> Rule:
-        buildable = self.can_build_structurally(B.CASTLE)
+        buildable = self.can_build_unpaid(B.CASTLE)
         if isinstance(buildable, False_):
             return False_()
         return (buildable
@@ -118,7 +118,7 @@ class ScenarioBuildingLogic:
         return Or(*[self._can_defend_with(building) for building in buildings])
 
     def _can_defend_with(self, building: Age2BuildingData) -> Rule:
-        buildable = self.can_build_structurally(building)
+        buildable = self.can_build_unpaid(building)
         if isinstance(buildable, False_):
             return False_()
         advance = self.scenario.ages.can_advance_in_economy(building.age)
@@ -149,22 +149,22 @@ class ScenarioBuildingLogic:
         return self._camp_among(WOOD_DROPSITES, self.has_standing_or_seeded)
 
     def can_build_wood_camp(self) -> Rule:
-        return self._camp_among(WOOD_DROPSITES, self.can_build_structurally)
+        return self._camp_among(WOOD_DROPSITES, self.can_build_unpaid)
 
     def has_gold_camp(self) -> Rule:
-        return self._camp_among(GOLD_DROPSITES, self.scenario.has_building_structurally)
+        return self._camp_among(GOLD_DROPSITES, self.scenario.has_building_unpaid)
 
     def has_stone_camp(self) -> Rule:
-        return self._camp_among(STONE_DROPSITES, self.scenario.has_building_structurally)
+        return self._camp_among(STONE_DROPSITES, self.scenario.has_building_unpaid)
 
     def has_hunt_camp(self) -> Rule:
-        return self._camp_among(HUNT_DROPSITES, self.scenario.has_building_structurally)
+        return self._camp_among(HUNT_DROPSITES, self.scenario.has_building_unpaid)
 
     def has_food_camp(self) -> Rule:
-        return self._camp_among(FOOD_DROPSITES, self.scenario.has_building_structurally)
+        return self._camp_among(FOOD_DROPSITES, self.scenario.has_building_unpaid)
 
     def has_fisherman_camp(self) -> Rule:
-        return self._camp_among(FISHERMAN_DROPSITES, self.scenario.has_building_structurally)
+        return self._camp_among(FISHERMAN_DROPSITES, self.scenario.has_building_unpaid)
 
     def _camp_among(
         self,
@@ -182,7 +182,7 @@ class ScenarioBuildingLogic:
         return self.scenario.has_seeded_building(building)
 
     def _any_of(self, buildings: list[Age2BuildingData]) -> Rule:
-        return Or(*[self.scenario.has_building_structurally(building) for building in buildings])
+        return Or(*[self.scenario.has_building_unpaid(building) for building in buildings])
 
     def has_fishing_boat_dropsite(self) -> Rule:
         return self._any_of(FISHING_BOAT_DROPSITES)

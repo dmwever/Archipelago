@@ -152,14 +152,14 @@ class ScenarioLogic:
         return False_()
 
     @built_once
-    def has_building_structurally(self, building: Age2BuildingData) -> Rule:
+    def has_building_unpaid(self, building: Age2BuildingData) -> Rule:
         return self.named(f"has {a_or_an(building.building_name)} {building.building_name}, "
                           "standing or buildable",
-                          self._has_building_structurally(building))
+                          self._has_building_unpaid(building))
 
-    def _has_building_structurally(self, building: Age2BuildingData) -> Rule:
+    def _has_building_unpaid(self, building: Age2BuildingData) -> Rule:
         return (self.starting_state.starts_with_building[building]
-                | self.buildings.can_build_structurally(building))
+                | self.buildings.can_build_unpaid(building))
 
     def is_seeded(self, building: Age2BuildingData) -> bool:
         return building.seed_item in self.logic.world.pool.resources.seeds
@@ -173,7 +173,7 @@ class ScenarioLogic:
     def _has_seeded_building(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building)
+            | (self.buildings.can_build_unpaid(building)
                & self.can_pay_with_seed(building)
                & self.ages.can_advance(building.age))
         )
@@ -200,7 +200,7 @@ class ScenarioLogic:
     def _has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_structurally(building)
+            | (self.buildings.can_build_unpaid(building)
                & self.can_pay_some_for(building)
                & self.ages.can_advance_in_economy(building.age))
         )

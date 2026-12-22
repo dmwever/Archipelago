@@ -48,7 +48,7 @@ class ScenarioUnitLogic:
     # -- training ----------------------------------------------------------------------------
 
     @built_once
-    def can_train_structurally(self, unit: Age2UnitData) -> Rule:
+    def can_train_unpaid(self, unit: Age2UnitData) -> Rule:
         """Everything training it asks for except paying for it."""
         if not unit.logic_buildings or not self.scenario.civilization.trains(unit):
             return False_()   # this scenario's civilisation does not have it
@@ -59,7 +59,7 @@ class ScenarioUnitLogic:
         return ScenarioCanTrain(scenario=self.scenario.scenario, unit=unit)
 
     def can_train(self, unit: Age2UnitData) -> Rule:
-        return (self.can_train_structurally(unit) & self.scenario.economy.can_pay_some(unit.cost)
+        return (self.can_train_unpaid(unit) & self.scenario.economy.can_pay_some(unit.cost)
                 & self.scenario.economy.has_housing(Strength.SOME)
                 & self.scenario.ages.can_advance(unit.age)
                 & self.can_pay_for_training_building(unit))
@@ -97,7 +97,7 @@ class ScenarioUnitLogic:
         when = f" in the {age.location_name.removeprefix('Reach ')}" if age not in (None, Age2AgeData.DARK) else ""
         return self.scenario.named(f"can field the {line.line_name}{when}", rule)
 
-    def can_field_structurally(self, line: Age2UnitLineData,
+    def can_field_unpaid(self, line: Age2UnitLineData,
                                age: Age2AgeData | None = None) -> Rule:
         return self._field(line, age, paid=False)
 
@@ -106,9 +106,9 @@ class ScenarioUnitLogic:
         if not tiers:
             return False_()
         if not paid:
-            return Or(*[self.can_train_structurally(unit) for unit in tiers])
+            return Or(*[self.can_train_unpaid(unit) for unit in tiers])
         trained = [
-            self.can_train_structurally(unit) & self.scenario.ages.can_advance(unit.age)
+            self.can_train_unpaid(unit) & self.scenario.ages.can_advance(unit.age)
             & self.can_pay_for_training_building(unit)
             for unit in tiers
         ]
@@ -152,13 +152,13 @@ class ScenarioUnitLogic:
     def can_counter(self, target: Age2UnitLineData, age: Age2AgeData) -> Rule:
         return self._counter(target, age, paid=True)
 
-    def can_counter_structurally(self, target: Age2UnitLineData, age: Age2AgeData) -> Rule:
+    def can_counter_unpaid(self, target: Age2UnitLineData, age: Age2AgeData) -> Rule:
         return self._counter(target, age, paid=False)
 
     def _counter(self, target: Age2UnitLineData, age: Age2AgeData, paid: bool) -> Rule:
-        field = self.can_field if paid else self.can_field_structurally
+        field = self.can_field if paid else self.can_field_unpaid
         researched = (self.scenario.techs.has_researched if paid
-                      else self.scenario.techs.has_researched_structurally)
+                      else self.scenario.techs.has_researched_unpaid)
         rules: list[Rule] = []
         for line in target.countered_by:
             rule = field(line, age)
@@ -185,7 +185,7 @@ class ScenarioUnitLogic:
         return self._sponge(age, paid=True)
 
     def _sponge(self, age: Age2AgeData, paid: bool) -> Rule:
-        field = self.can_field if paid else self.can_field_structurally
+        field = self.can_field if paid else self.can_field_unpaid
         rams = [field(line, age) for line in RAM_LINES]
         escorts: list[Rule] = []
         for line in ROLE_TO_LINES[UnitRole.military]:
@@ -252,7 +252,7 @@ class ScenarioUnitLogic:
         if job.building is not None:
             return (
                 self.scenario.starting_state.job_site_provided[job]
-                | self.scenario.buildings.can_build_structurally(job.building)
+                | self.scenario.buildings.can_build_unpaid(job.building)
             ) & gender
         if not scenario_has_job_resource(self.scenario.scenario, job):
             return False_()   # nothing on this map for the job to work

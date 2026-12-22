@@ -129,15 +129,15 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
 
         switch(scenario, "has_base", lambda: Has(BASE))
         switch(scenario, "has_vils", lambda: Has(VILLAGERS))
-        switch(scenario, "has_building_structurally",
+        switch(scenario, "has_building_unpaid",
                lambda which: Has(building(which)) | Has(standing(which)))
         switch(scenario, "obtains_unit", lambda which: Has(granted(which)))
         switch(scenario, "has_water_access", lambda: True_())
-        switch(scenario.buildings, "can_build_structurally", lambda which: Has(building(which)))
+        switch(scenario.buildings, "can_build_unpaid", lambda which: Has(building(which)))
         switch(scenario.buildings, "can_build_tc", lambda: Has(building(B.TOWN_CENTER)))
         switch(scenario.ages, "has_reached", lambda age: True_())
         switch(scenario.player_logic, "can_reach_partner", lambda which: Has(partner(which)))
-        switch(scenario.units, "can_field_structurally",
+        switch(scenario.units, "can_field_unpaid",
                lambda line: (Has(self.line_switch(line)) if line in self.fieldable_lines()
                              else False_()))
         switch(scenario.units, "resources_to_train",

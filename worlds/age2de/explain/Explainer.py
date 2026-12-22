@@ -391,9 +391,9 @@ class Explainer:
         for gate in route.gates:
             self._breakdown(lines, gate, 2, sl, state, OPENED - 1)
         if len(ways) == 1:
-            parts = [ways[0].structural, ways[0].payment]
+            parts = [ways[0].unpaid, ways[0].payment]
         else:
-            parts = [Or(*[rule for rule in (And(*[part for part in (way.structural, way.payment) if part is not None])
+            parts = [Or(*[rule for rule in (And(*[part for part in (way.unpaid, way.payment) if part is not None])
                                             for way in ways)])] if ways else []
         for rule in parts:
             if rule is None:
@@ -807,7 +807,7 @@ class Explainer:
         """Where the scenario stands on the route, or None if it doesn't offer it."""
         sl = self.world.rules.logic.for_scenario(scenario)
         ways = [way for way in route.ways(sl)
-                if way.structural is None or not self._resolved(way.structural).always_false]
+                if way.unpaid is None or not self._resolved(way.unpaid).always_false]
         if not ways:
             return None
         if not self._ever(route, ways):
@@ -818,7 +818,7 @@ class Explainer:
             return Status.SHORT   # item rules outside the scenario's own check
         best = Status.SHORT
         for way in ways:
-            if way.structural is not None and not self._holds(way.structural, state):
+            if way.unpaid is not None and not self._holds(way.unpaid, state):
                 continue
             if way.payment is not None and not self._holds(way.payment, state):
                 best = min(best, Status.CANT_AFFORD)
@@ -839,7 +839,7 @@ class Explainer:
         """Whether every item in the pool would open one of the ways."""
         everything = self._everything
         return (all(self._holds(rule, everything) for rule in route.gates)
-                and any(way.structural is None or self._holds(way.structural, everything)
+                and any(way.unpaid is None or self._holds(way.unpaid, everything)
                         for way in ways))
 
     def _resolved(self, rule: Rule | Rule.Resolved) -> Rule.Resolved:

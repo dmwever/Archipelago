@@ -111,7 +111,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.can_collect_relics(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MONASTERY),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MONASTERY),
                         self.economy.trained_monk(),
                     )
                     & self.scenario.ages.has_started_in(Age2AgeData.CASTLE)
@@ -123,7 +123,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.can_collect_relics(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MONASTERY),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MONASTERY),
                         self.economy.trained_monk(),
                     )
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
@@ -167,7 +167,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.can_collect_relics(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MONASTERY),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MONASTERY),
                         self.economy.standing_monk(),
                     )
                     & self.scenario.ages.has_started_in(Age2AgeData.CASTLE)
@@ -179,7 +179,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.can_collect_relics(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MONASTERY),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MONASTERY),
                         self.economy.standing_monk(),
                     )
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
@@ -217,7 +217,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.WOOD: Strength.SOME},
                 leaf=(
                     self.economy.chops_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.LUMBER_CAMP),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.LUMBER_CAMP),
                     )
                 ),
                 needs={
@@ -238,7 +238,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.WOOD: Strength.SOME},
                 leaf=(
                     self.economy.chops_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                     )
                 ),
                 needs={
@@ -273,7 +273,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MINING_CAMP),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MINING_CAMP),
                         Job.GOLD_MINER_MALE,
                         "gold_count",
                     )
@@ -296,7 +296,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         Job.GOLD_MINER_MALE,
                         "gold_count",
                     )
@@ -333,7 +333,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.STONE: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MINING_CAMP),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MINING_CAMP),
                         Job.STONE_MINER_MALE,
                         "stone_count",
                     )
@@ -356,7 +356,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.STONE: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         Job.STONE_MINER_MALE,
                         "stone_count",
                     )
@@ -393,7 +393,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         Job.HUNTER_MALE,
                         "hunt_count",
                     )
@@ -416,7 +416,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         Job.HUNTER_MALE,
                         "hunt_count",
                     )
@@ -439,7 +439,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         Job.HUNTER_MALE,
                         "hunt_count",
                     )
@@ -476,7 +476,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         Job.SHEPHERD_MALE,
                         "herd_count",
                     )
@@ -499,7 +499,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         Job.SHEPHERD_MALE,
                         "herd_count",
                     )
@@ -533,7 +533,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         Job.FORAGER_MALE,
                         "bush_count",
                     )
@@ -556,7 +556,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         Job.FORAGER_MALE,
                         "bush_count",
                     )
@@ -590,7 +590,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         Job.FISHERMAN_MALE,
                         "shore_fish_count",
                     )
@@ -613,7 +613,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         Job.FISHERMAN_MALE,
                         "shore_fish_count",
                     )
@@ -636,7 +636,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.FOOD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.DOCK),
                         Job.FISHERMAN_MALE,
                         "shore_fish_count",
                     )
@@ -670,7 +670,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         Job.OYSTER_GATHERER_MALE,
                         "oyster_count",
                     )
@@ -693,7 +693,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         Job.OYSTER_GATHERER_MALE,
                         "oyster_count",
                     )
@@ -716,7 +716,7 @@ class ScenarioRoutesLogic:
                 yields={Resource.GOLD: Strength.SOME},
                 leaf=(
                     self.economy.gathers_some_at(
-                        self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
+                        self.scenario.buildings.can_build_unpaid(Age2BuildingData.DOCK),
                         Job.OYSTER_GATHERER_MALE,
                         "oyster_count",
                     )
@@ -858,7 +858,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_food(
                             Age2BuildingData.MILL,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         ),
                         needed=self.economy.demand.food,
                         resource="food",
@@ -894,7 +894,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_food(
                             Age2BuildingData.FOLWARK,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         ),
                         needed=self.economy.demand.food,
                         resource="food",
@@ -930,7 +930,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_food(
                             Age2BuildingData.MULE_CART,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         ),
                         needed=self.economy.demand.food,
                         resource="food",
@@ -966,7 +966,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_food(
                             Age2BuildingData.DOCK,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.DOCK),
                         ),
                         needed=self.economy.demand.food,
                         resource="food",
@@ -1046,7 +1046,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.MINING_CAMP,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MINING_CAMP),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MINING_CAMP),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
@@ -1082,7 +1082,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.MULE_CART,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
@@ -1118,7 +1118,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.MILL,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MILL),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MILL),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
@@ -1154,7 +1154,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.FOLWARK,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.FOLWARK),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.FOLWARK),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
@@ -1190,7 +1190,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_gold(
                             Age2BuildingData.DOCK,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.DOCK),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.DOCK),
                         ),
                         needed=self.economy.demand.gold,
                         resource="gold",
@@ -1270,7 +1270,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_stone(
                             Age2BuildingData.MINING_CAMP,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MINING_CAMP),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MINING_CAMP),
                         ),
                         needed=self.economy.demand.stone,
                         resource="stone",
@@ -1306,7 +1306,7 @@ class ScenarioRoutesLogic:
                     SufficientRawResources(
                         sources=self.economy.villager_stone(
                             Age2BuildingData.MULE_CART,
-                            self.scenario.buildings.can_build_structurally(Age2BuildingData.MULE_CART),
+                            self.scenario.buildings.can_build_unpaid(Age2BuildingData.MULE_CART),
                         ),
                         needed=self.economy.demand.stone,
                         resource="stone",
@@ -1503,7 +1503,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE},
@@ -1519,7 +1519,7 @@ class ScenarioRoutesLogic:
             excluding=dock_seed,
         )
         seeded_dock = self.economy.can_run_trade_cogs(self.scenario.has_seeded_building(Age2BuildingData.DOCK))
-        cogs = self.economy.can_run_trade_cogs(self.scenario.has_building_structurally(Age2BuildingData.DOCK))
+        cogs = self.economy.can_run_trade_cogs(self.scenario.has_building_unpaid(Age2BuildingData.DOCK))
         carts = self.economy.can_run_trade_carts()
         return [
             EconomyRoute(
@@ -1558,7 +1558,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={
@@ -1641,7 +1641,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={Resource.WOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
@@ -1724,7 +1724,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={
@@ -1767,7 +1767,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE},
@@ -1782,7 +1782,7 @@ class ScenarioRoutesLogic:
             Resource.STONE: Strength.AT_SCALE,
         }
         market = self.economy.can_trade_at_market(
-            self.scenario.has_building_structurally(Age2BuildingData.MARKET)
+            self.scenario.has_building_unpaid(Age2BuildingData.MARKET)
         )
         return [
             EconomyRoute(
@@ -1820,7 +1820,7 @@ class ScenarioRoutesLogic:
                     & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
                     & self.scenario.ages.has_age_up_buildings(
                         Age2AgeData.FEUDAL,
-                        self.scenario.has_building_structurally,
+                        self.scenario.has_building_unpaid,
                     )
                 ),
                 needs={Resource.WOOD: Strength.AT_SCALE},
@@ -1877,7 +1877,7 @@ class ScenarioRoutesLogic:
             EconomyRoute(
                 name="Houses",
                 yields={RouteResource.HOUSING: Strength.AT_SCALE},
-                leaf=self.scenario.buildings.can_build_structurally(Age2BuildingData.HOUSE),
+                leaf=self.scenario.buildings.can_build_unpaid(Age2BuildingData.HOUSE),
                 needs={Resource.WOOD: Strength.SOME},
             ),
             EconomyRoute(

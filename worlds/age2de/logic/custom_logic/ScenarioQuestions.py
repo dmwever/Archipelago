@@ -161,7 +161,7 @@ class ScenarioCanBuild(ScenarioQuestion, game="Age Of Empires II: Definitive Edi
                 & scenario.ages.has_reached(self.building.age))
         prerequisite = buildings.prerequisite(self.building)
         if prerequisite is not None:
-            rule = rule & scenario.has_building_structurally(prerequisite)
+            rule = rule & scenario.has_building_unpaid(prerequisite)
         if self.building in self._WATER_BUILDINGS:
             rule = rule & scenario.has_water_access()
         return rule
@@ -192,7 +192,7 @@ class ScenarioCanResearch(ScenarioQuestion, game="Age Of Empires II: Definitive 
         if scenario.logic.world.pool.techs.withheld_at_start(self.tech):
             age = scenario.ages.has_reached(self.tech.age)
         else:
-            age = scenario.ages.can_reach_structurally(self.tech.age)
+            age = scenario.ages.can_reach_unpaid(self.tech.age)
         return scenario.techs.available(self.tech, age)
 
     @override
@@ -213,7 +213,7 @@ class ScenarioCanTrain(ScenarioQuestion, game="Age Of Empires II: Definitive Edi
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        somewhere = Or(*[scenario.has_building_structurally(building)
+        somewhere = Or(*[scenario.has_building_unpaid(building)
                          for building in self.unit.logic_buildings
                          if scenario.civilization.can_build(building)])
         return (scenario.logic.units.has_unit_items(self.unit)
@@ -237,7 +237,7 @@ class ScenarioHasReached(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.ages.can_reach_structurally(self.age) | scenario.ages.start_past(self.age)
+        return scenario.ages.can_reach_unpaid(self.age) | scenario.ages.start_past(self.age)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
