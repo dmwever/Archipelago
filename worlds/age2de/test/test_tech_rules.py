@@ -304,10 +304,3 @@ class TestReplacementBuildingReachesSharedTechs(Age2RuleTestBase):
         self.assertTrue(self.can_reach(location, self.state_without(settlement)))
         self.assertTrue(self.can_reach(location, self.state_without(mill)))
         self.assertFalse(self.can_reach(location, self.state_without(mill, settlement)))
-
-    def test_the_cross_entrance_carries_no_rule_of_its_own(self):
-        # A rule here would double gate: the replacement's own door already
-        # asked whether the player can build it.
-        self.build_with_uniques()
-        cross = self.multiworld.get_entrance("Settlement to Mill Techs", self.world.player)
-        self.assertTrue(cross.access_rule(CollectionState(self.multiworld)))

@@ -1,3 +1,4 @@
+from functools import cached_property
 from typing import Iterable
 
 from ...Options import (Age2Options, IncludeUniqueUnits, ShuffleVillager, Unitsanity,
@@ -139,6 +140,50 @@ class UnitPool:
         return grouped
 
 
+    def trainers(self, line: Age2UnitLineData) -> list[Age2BuildingData]:
+        if not self.is_trainable(line):
+            return []
+        return [building for building in self.root_unit_data(line).logic_buildings
+                if self._civs.builds(building)]
+
+    def is_granted(self, line: Age2UnitLineData) -> bool:
+        return any(self.startup_grants(scenario, line) or self.trigger_grants(scenario, line)
+                   for scenario in self._scenarios)
+
+    @cached_property
+    def shuffled_line_locations(self) -> dict[Age2UnitLineData, list[UnitLocation]]:
+        return {line: locations for line, locations in self.line_locations.items()
+                if self.trainers(line) or self.is_granted(line)}
+
+    @cached_property
+    def shuffled_villager(self) -> bool:
+        return any(self.is_villager_location(location)
+                   for locations in self.shuffled_line_locations.values()
+                   for location in locations)
+
+    @cached_property
+    def shuffled_lines(self) -> list[Age2UnitLineData]:
+        return [line for line, locations in self.shuffled_line_locations.items()
+                if not all(self.is_villager_location(location) for location in locations)]
+
+    @cached_property
+    def shuffled_units(self) -> list[UnitLocation]:
+        shuffled: list[UnitLocation] = []
+        for locations in self.shuffled_line_locations.values():
+            for location in locations:
+                if self.is_villager_location(location):
+                    continue
+                if isinstance(location, Age2UnitLineData):
+                    shuffled += [unit for unit in location.units if self.includes(unit)]
+                else:
+                    shuffled.append(location)
+        return shuffled
+
+    @cached_property
+    def shuffled_unit_buildings(self) -> list[Age2BuildingData]:
+        return [building for building in Age2BuildingData
+                if any(building in self.trainers(line) for line in self.shuffled_line_locations)]
+
     def mercenary_exclusive_location(self, unit: Age2UnitData) -> bool:
         for line, locations in self.line_locations.items():
             if unit in locations or (unit.line is line and line in locations):
@@ -191,22 +236,19 @@ class UnitPool:
         return target in self._civs.civilization(scenario).town_center_units
 
 
-    def items(self, lines: Iterable[Age2UnitLineData], units: Iterable[Age2UnitData],
-              buildings: Iterable[Age2BuildingData], villager: bool) -> list[Age2ItemData]:
+    def items(self) -> list[Age2ItemData]:
         chosen: list[Age2ItemData]
         if self._unitsanity_items == UnitsanityItems.option_unit_line:
-            chosen = [line.item for line in lines
+            chosen = [line.item for line in self.shuffled_lines
                       if self.is_trainable(line) or self._caveman]
         elif self._unitsanity_items == UnitsanityItems.option_upgrades:
             heads_only = not upgrade_techs_shuffled(self._techsanity)
-            wanted = {token for unit in units if unit.tier == 0 or not heads_only
+            wanted = {token for unit in self.shuffled_units if unit.tier == 0 or not heads_only
                       for token in unit.upgrade_tokens}
             chosen = [token for token in Age2ItemData if token in wanted]
         else:
-            producers = set(buildings)
-            chosen = [BUILDING_TO_UNITS_ITEM[building] for building in Age2BuildingData
-                      if building in producers]
-        if villager:
+            chosen = [BUILDING_TO_UNITS_ITEM[building] for building in self.shuffled_unit_buildings]
+        if self.shuffled_villager:
             chosen.append(Age2UnitLineData.VILLAGER_MALE_LINE.item)
         if self._shuffle_villager == ShuffleVillager.option_include_professions:
             for job in Age2VillagerJobData:

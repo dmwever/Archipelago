@@ -69,7 +69,7 @@ class ScenarioBuildingLogic:
         return self._in_its_age(building, self.scenario.can_pay_with_seed(building))
 
     def pays_with_seed(self, building: Age2BuildingData) -> bool:
-        return building is not Age2BuildingData.TOWN_CENTER and self.scenario.is_seeded(building)
+        return self.world.pool.resources.pays_with_seed(building)
 
     def _in_its_age(self, building: Age2BuildingData, price: Rule) -> Rule:
         rule = price & self.scenario.ages.can_advance(building.age)

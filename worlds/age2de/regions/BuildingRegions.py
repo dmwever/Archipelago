@@ -58,18 +58,6 @@ class BuildingRegions:
         if building in self.building_regions:
             self.add_built_entrance(region, self.building_regions[building])
 
-    def link_shared_techs(self) -> None:
-        techs = self.world.pool.techs
-        for building, region in self.building_regions.items():
-            linked: set[Region] = set()
-            for tech in techs.by_building(building):
-                host = self.building_regions[techs.host_building(tech)]
-                if host is region or host in linked:
-                    continue
-                linked.add(host)
-                name = f"{region.name} to {host.name} Techs"
-                self.regions.add_entrance(Entrance(self.world.player, name, region), host)
-
     def add_built_entrance(self, source: BuiltRegion, target: BuildingRegion) -> None:
         name = f"{target.name} built"
         entrance = BuildingEntrance(self.world.player, name, source, target.building,

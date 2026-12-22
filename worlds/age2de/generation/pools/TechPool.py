@@ -41,6 +41,9 @@ class TechPool:
             return self._ages.starts_before(scenario, tech.age)
         return True
 
+    def trigger_grants(self, scenario: Age2ScenarioData, tech: Age2TechData) -> bool:
+        return tech in scenario.trigger_techs
+
     def is_bonus_tech(self, scenario: Age2ScenarioData, tech: Age2TechData) -> bool:
         return not scenario.fixed_force and tech in self._civs.civilization(scenario).bonus_techs
 

@@ -13,7 +13,7 @@ from rule_builder.cached_world import CachedRuleBuilderWorld
 from rule_builder.rules import Rule
 import settings
 from typing import Any, ClassVar, Mapping
-from BaseClasses import CollectionState, Entrance, Item, Location, MultiWorld, Region
+from BaseClasses import CollectionState, Entrance, Item, MultiWorld
 from NetUtils import JSONMessagePart
 from worlds.AutoWorld import World
 from worlds.LauncherComponents import Component, Type, components, icon_paths, launch as launch_subprocess
@@ -51,6 +51,7 @@ from .locations.connections import (
     ScenarioPlayers as ScenarioPlayers,
     ScenarioResources as ScenarioResources,
     ScenarioStartupUnits as ScenarioStartupUnits,
+    ScenarioTriggerTechs as ScenarioTriggerTechs,
     ScenarioTriggerUnits as ScenarioTriggerUnits,
     TechCounters as TechCounters,
     UnitBuildings as UnitBuildings,
@@ -223,21 +224,18 @@ class Age2World(CachedRuleBuilderWorld):
         self.regions.create()
 
         origin = self.regions.origin
-        filler_locations = Region("Filler Locations", self.player, self.multiworld)
-        self.regions.add_entrance(Entrance(self.player, filler_locations.name, origin), filler_locations)
         self.pool.filler.choose(
             sum(1 for location in self.multiworld.get_locations(self.player)
                 if location.address is not None),
-            self.regions.units.items())
+            self.pool.units.items())
+        filler_locations = self.regions.add_region("Filler Locations")
+        self.regions.add_entrance(Entrance(self.player, filler_locations.name, origin), filler_locations)
         for filler in self.pool.filler.locations:
-            filler_locations.locations.append(
-                Location(self.player, filler.location_name, filler.id, filler_locations))
-        self.multiworld.regions.append(filler_locations)
-
-        origin.add_event("Victory", Items.Age2ItemData.VICTORY.item_name)
+            self.regions.add_location(filler_locations, filler.location_name, filler.id)
+        self.regions.add_event(origin, "Victory", Items.Age2ItemData.VICTORY.item_name)
 
     def create_items(self) -> None:
-        plan = self.pool.item_plan(self.regions.units.items())
+        plan = self.pool.item_plan(self.pool.units.items())
         items: list[Item] = [self.create_item(data.item_name) for data in plan.pooled]
         for data in plan.precollected:
             self.multiworld.push_precollected(self.create_item(data.item_name))
@@ -295,7 +293,6 @@ class Age2World(CachedRuleBuilderWorld):
     
     def set_rules(self) -> None:
         self.rules = Rules(self)
-        self.regions.set_rules()
         self.rules.set_rules()
 
     def pre_fill(self) -> None:

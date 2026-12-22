@@ -41,3 +41,14 @@ class TestAHandedOverTechOpensWithoutItsBuilding(Age2RuleTestBase):
                 with self.subTest(scenario=scenario_logic.scenario.name, tech=tech.name):
                     location = self.world.get_location(tech.location_name)
                     self.assertNotIn(location.parent_region.name, building_regions)
+
+
+class TestAHandedOverTechIsScenarioData(Age2RuleTestBase):
+    campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
+
+    def test_the_logic_grants_exactly_the_techs_the_scenario_hands_over(self):
+        self.build(techsanity=Techsanity.option_all)
+        for scenario in self.world.rules.logic.scenarios:
+            with self.subTest(scenario.scenario.scenario_name):
+                self.assertEqual(set(scenario.scenario.trigger_techs),
+                                 set(scenario.starting_state.obtains_tech))

@@ -9,7 +9,6 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
 
 if TYPE_CHECKING:
-    from ..logic.ScenarioLogic import ScenarioLogic
     from .BuildingRegions import BuildingRegion
     from .Regions import Regions
     from .ScenarioRegions import ScenarioRegion
@@ -54,11 +53,9 @@ class TechRegions:
         for building, source in self.regions.buildings.building_regions.items():
             if tech in techs.by_building(building):
                 self.add_building_entrance(source, region)
-
-    def add_scenario_entrances(self, scenario_logic: ScenarioLogic, source: ScenarioRegion) -> None:
-        for tech in scenario_logic.starting_state.obtains_tech:
-            if tech in self.tech_regions:
-                self.add_scenario_entrance(source, self.tech_regions[tech])
+        for source in self.regions.scenarios.scenario_regions.values():
+            if techs.trigger_grants(source.scenario, tech):
+                self.add_scenario_entrance(source, region)
 
     def add_building_entrance(self, source: BuildingRegion, target: TechRegion) -> None:
         name = f"{target.tech_name} at {source.name}"

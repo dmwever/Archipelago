@@ -127,12 +127,12 @@ class UnitLogic:
         return self.has_building_item(unit)
 
     def has_villager_item(self) -> Rule:
-        if not self.world.regions.units.shuffled_villager:
+        if not self.world.pool.units.shuffled_villager:
             return True_()
         return Has(Age2ItemData.UNIT_LINE_VILLAGER.item_name)
 
     def has_line_item(self, line: Age2UnitLineData) -> Rule:
-        if line not in self.world.regions.units.shuffled_lines:
+        if line not in self.world.pool.units.shuffled_lines:
             return True_()
         return Has(line.item.item_name)
 
@@ -155,7 +155,7 @@ class UnitLogic:
 
     def has_building_item(self, unit: Age2UnitData) -> Rule:
         wanted = [BUILDING_TO_UNITS_ITEM[building].item_name for building in unit.logic_buildings
-                  if building in self.world.regions.units.shuffled_unit_building_items]
+                  if building in self.world.pool.units.shuffled_unit_buildings]
         if not wanted:
             return True_()
         return HasAny(*wanted)

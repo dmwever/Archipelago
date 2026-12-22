@@ -31,10 +31,9 @@ class Regions:
         self.units = UnitRegions(self)
 
     def create(self) -> None:
+        self.buildings.create()
         self.scenarios.create()
         self.create_ages()
-        self.buildings.create()
-        self.buildings.link_shared_techs()
         self.techs.create()
         self.units.create()
 
@@ -43,10 +42,6 @@ class Regions:
         self.add_entrance(Entrance(self.world.player, ages.name, self.origin), ages)
         for age in self.world.pool.ages.locations:
             self.add_location(ages, age.location_name, age.id)
-
-    def set_rules(self) -> None:
-        for scenario in self.scenarios.scenario_regions:
-            self.scenarios.set_rules(scenario, self.world.rules.logic)
 
     def explain_entrance_rules(self, region_name: str) -> Or.Resolved:
         if region_name not in self._entrance_rules:
@@ -102,11 +97,14 @@ class Regions:
         self.world.multiworld.regions.append(region)
         return region
 
-    def add_unit_region(self, name: str, target: UnitLocation,
-                        unit_locations: list[UnitLocation]) -> UnitRegion:
-        region = UnitRegion(name, self.world.player, self.world.multiworld, target, unit_locations)
+    def add_unit_region(self, target: UnitLocation, unit_locations: list[UnitLocation]) -> UnitRegion:
+        region = UnitRegion(self.world.player, self.world.multiworld, target, unit_locations)
         self.world.multiworld.regions.append(region)
         return region
+
+    def add_event(self, region: Region, name: str, item_name: str | None = None,
+                  show_in_spoiler: bool = True) -> None:
+        region.add_event(name, item_name, show_in_spoiler=show_in_spoiler)
 
     def add_location(self, region: Region, name: str, address: int) -> None:
         region.locations.append(Location(self.world.player, name, address, region))

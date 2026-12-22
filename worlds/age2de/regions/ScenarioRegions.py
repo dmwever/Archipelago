@@ -10,7 +10,6 @@ from ..locations.Scenarios import Age2ScenarioData
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegions
 
 if TYPE_CHECKING:
-    from ..logic.Logic import Logic
     from .Regions import Regions
 
 
@@ -44,6 +43,7 @@ class ScenarioRegions:
             source: Region = self.regions.origin
             for scenario in self.world.pool.scenarios.in_campaign(campaign):
                 source = self.create_scenario_region(scenario, source)
+        self.buildings.create()
 
     def create_scenario_region(self, scenario: Age2ScenarioData, source: Region) -> ScenarioRegion:
         region = self.regions.add_scenario_region(scenario)
@@ -59,26 +59,21 @@ class ScenarioRegions:
                                     ScenarioEntranceKind.start)
         self.regions.add_entrance(entrance, target)
 
-    def set_rules(self, scenario: Age2ScenarioData, logic: Logic) -> None:
-        scenario_logic = logic.for_scenario(scenario)
-        region = self.scenario_regions[scenario]
-        self.buildings.create(scenario_logic, region)
-        self.regions.techs.add_scenario_entrances(scenario_logic, region)
-
     def _add_player_events(self, region: ScenarioRegion) -> None:
         scenario = region.scenario
         for player in scenario.players:
             if player.defeatable:
-                region.add_event(player.defeat_event(scenario.scenario_name), show_in_spoiler=False)
+                self.regions.add_event(region, player.defeat_event(scenario.scenario_name),
+                                       show_in_spoiler=False)
             for building in TRADE_BUILDINGS:
                 if self.world.options.partner_trade.needs_guard_event(player, building):
-                    region.add_event(player.guard_event(scenario.scenario_name, building),
-                                     show_in_spoiler=False)
+                    self.regions.add_event(region, player.guard_event(scenario.scenario_name, building),
+                                           show_in_spoiler=False)
 
     def _add_victory_event(self, region: ScenarioRegion) -> None:
         if region.name in Locations.VICTORY_SCENARIO_LOCATIONS:
-            region.add_event("Complete " + region.name, region.name + ": Unlock Next Scenario",
-                             show_in_spoiler=False)
+            self.regions.add_event(region, "Complete " + region.name, region.name + ": Unlock Next Scenario",
+                                   show_in_spoiler=False)
 
     def _add_scenario_locations(self, region: ScenarioRegion) -> None:
         for location in Locations.REGION_TO_LOCATIONS.get(region.name, ()):

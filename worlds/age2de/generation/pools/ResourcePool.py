@@ -102,6 +102,9 @@ class ResourcePool:
             return bool(any(civs.civilization(scenario).builds(Age2BuildingData.MULE_CART) for scenario in scenarios))
         return True
 
+    def pays_with_seed(self, building: Age2BuildingData) -> bool:
+        return building is not Age2BuildingData.TOWN_CENTER and building.seed_item in self.seeds
+
     def plan(self, locations_to_fill: int) -> list[Age2ItemData]:
         """The starting resources for this seed, out of at most its share of the open locations,
         tallied into totals."""

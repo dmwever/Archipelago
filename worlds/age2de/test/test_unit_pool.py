@@ -74,10 +74,10 @@ class TestUnitPool(UnitPoolTestBase):
     def test_shuffle_villager_owns_the_villager_and_unitsanity_never_touches_it(self):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
-        self.assertNotIn(Age2UnitData.VILLAGER_MALE, world.regions.units.shuffled_units)
+        self.assertNotIn(Age2UnitData.VILLAGER_MALE, world.pool.units.shuffled_units)
         self.assertNotIn(Age2UnitLineData.VILLAGER_MALE_LINE.location_name,
                          self.own_locations(world))
-        self.assertFalse(world.regions.units.shuffled_villager)
+        self.assertFalse(world.pool.units.shuffled_villager)
 
     def test_yes_checks_the_line_and_professions_split_it_by_sex(self):
         plain = self.build(shuffle_villager=ShuffleVillager.option_yes,
@@ -117,7 +117,7 @@ class TestUnitPool(UnitPoolTestBase):
     def test_restricted_units_join_only_when_their_option_admits_them(self):
         def kinds(include: int) -> set[str]:
             world = self.build(unitsanity=Unitsanity.option_all, include_unique_units=include)
-            return {unit.unit_type for unit in world.regions.units.shuffled_units}
+            return {unit.unit_type for unit in world.pool.units.shuffled_units}
 
         self.assertFalse(kinds(IncludeUniqueUnits.option_none)
                          & {UnitType.unique_unit, UnitType.regional_unit})
@@ -133,12 +133,12 @@ class TestUnitPool(UnitPoolTestBase):
         Mangudai an Attila 1 mercenary muster spawns eighteen of."""
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
-        self.assertTrue(world.regions.units.shuffled_units)
+        self.assertTrue(world.pool.units.shuffled_units)
         trainable = {unit for civ in world.pool.civs.included for unit in CIV_TO_UNITS[civ]}
         granted = {grant for scenario in world.pool.scenarios.included
                    for grant in scenario.startup_units + scenario.trigger_units}
-        self.assertTrue(set(world.regions.units.shuffled_units) <= trainable | granted)
-        self.assertIn(Age2UnitData.MANGUDAI, world.regions.units.shuffled_units)
+        self.assertTrue(set(world.pool.units.shuffled_units) <= trainable | granted)
+        self.assertIn(Age2UnitData.MANGUDAI, world.pool.units.shuffled_units)
         self.assertNotIn(Age2UnitData.MANGUDAI, trainable)
 
     def test_a_handed_over_unit_is_no_check_under_unit_line(self):
@@ -223,13 +223,13 @@ class TestUnitRegions(UnitPoolTestBase):
     def entrances(self, world: Age2World, kind: str) -> list[tuple]:
         """(via, target) for every entrance of one kind, across the unit regions."""
         return [(entrance.via, region.target)
-                for region in world.regions.units.unit_regions
+                for region in world.regions.units.unit_regions.values()
                 for entrance in region.entrances if entrance.kind == kind]
 
     def test_a_unit_lives_in_its_line_region_not_its_buildings(self):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
-        for unit in world.regions.units.shuffled_units:
+        for unit in world.pool.units.shuffled_units:
             region = world.multiworld.get_region(unit.line.line_name, 1)
             self.assertIn(unit.location_name,
                           [location.name for location in region.locations], unit.name)
@@ -242,7 +242,7 @@ class TestUnitRegions(UnitPoolTestBase):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both,
                            shuffle_villager=ShuffleVillager.option_include_professions)
-        entered = {region.target for region in world.regions.units.unit_regions if region.entrances}
+        entered = {region.target for region in world.regions.units.unit_regions.values() if region.entrances}
         for line in world.pool.units.line_locations:
             if not world.multiworld.get_region(line.line_name, 1).locations:
                 continue
@@ -251,7 +251,7 @@ class TestUnitRegions(UnitPoolTestBase):
     def test_no_unit_region_has_an_always_shut_entrance(self):
         world = self.build_with_rules(unitsanity=Unitsanity.option_all)
         state = world.multiworld.get_all_state(False)
-        shut = [entrance.name for region in world.regions.units.unit_regions
+        shut = [entrance.name for region in world.regions.units.unit_regions.values()
                 for entrance in region.entrances
                 if not state.can_reach_entrance(entrance.name, 1)]
         self.assertEqual([], shut)
@@ -302,7 +302,7 @@ class TestEscorts(UnitPoolTestBase):
         world = self.build(unitsanity=Unitsanity.option_all)
         self.assertIn(Age2EscortUnitData.CART.location_name, self.own_locations(world))
         ways_in = {(entrance.kind, entrance.via)
-                   for region in world.regions.units.unit_regions
+                   for region in world.regions.units.unit_regions.values()
                    if region.target is Age2EscortUnitData.CART
                    for entrance in region.entrances}
         self.assertEqual(ways_in, {(UnitEntranceKind.startup, Age2ScenarioData.AP_JOAN_6)})
@@ -381,7 +381,7 @@ class TestHeroes(UnitPoolTestBase):
 
     def test_attila_arrives_by_trigger_in_one_scenario_and_on_the_map_in_another(self):
         world = self.build(unitsanity=Unitsanity.option_all)
-        kinds = {(entrance.kind, entrance.via) for region in world.regions.units.unit_regions
+        kinds = {(entrance.kind, entrance.via) for region in world.regions.units.unit_regions.values()
                  if region.target is Age2HeroData.ATTILA_THE_HUN
                  for entrance in region.entrances}
         self.assertIn((UnitEntranceKind.trigger, Age2ScenarioData.AP_ATTILA_1), kinds)

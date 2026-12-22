@@ -1,7 +1,6 @@
 import copy
 import unittest
 
-from BaseClasses import CollectionState
 from test.general import setup_solo_multiworld
 
 from .. import Age2World
@@ -15,6 +14,7 @@ from ..locations.Techs import Age2TechData, BUILDING_TO_TECHS, TechOption
 from ..locations.connections.CivilizationTechs import CIV_TO_TECHS
 from ..locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from ..locations.connections import LocationMapping
+from ..regions.TechRegions import TechEntrance
 
 
 class TechPoolTestBase(unittest.TestCase):
@@ -146,12 +146,6 @@ class TestReplacementEntrances(TechPoolTestBase):
         Age2CivData.FRANKS.included_buildings = self.was + [Age2BuildingData.SETTLEMENT]
         self.addCleanup(setattr, Age2CivData.FRANKS, "included_buildings", self.was)
 
-    def test_the_replacement_earns_the_standard_region_an_entrance(self):
-        self.pool(techsanity=Techsanity.option_all,
-                  enabled_campaigns={"Attila the Hun", "Joan of Arc"})
-        mill = self.world.multiworld.get_region("Mill", 1)
-        self.assertIn("Settlement to Mill Techs", [e.name for e in mill.entrances])
-
     def test_the_technology_stays_in_the_standard_region(self):
         self.pool(techsanity=Techsanity.option_all,
                   enabled_campaigns={"Attila the Hun", "Joan of Arc"})
@@ -164,21 +158,12 @@ class TestReplacementEntrances(TechPoolTestBase):
         # no technology names it first.
         self.assertEqual(len(mw.get_region("Settlement", 1).locations), 0)
 
-    def test_the_cross_entrance_is_free(self):
-        self.pool(techsanity=Techsanity.option_all,
-                  enabled_campaigns={"Attila the Hun", "Joan of Arc"})
-        mw = self.world.multiworld
-        mill = mw.get_region("Mill", 1)
-        cross = next(e for e in mill.entrances if e.name == "Settlement to Mill Techs")
-        self.assertIs(cross.parent_region, mw.get_region("Settlement", 1))
-        self.assertTrue(cross.access_rule(CollectionState(mw)))
-
     def test_nothing_is_added_when_no_civilization_has_the_replacement(self):
         Age2CivData.FRANKS.included_buildings = self.was
         self.pool(techsanity=Techsanity.option_all,
                   enabled_campaigns={"Attila the Hun", "Joan of Arc"})
         extra = [e.name for e in self.world.multiworld.get_entrances(1)
-                 if "Settlement" in e.name]
+                 if isinstance(e, TechEntrance) and e.via is Age2BuildingData.SETTLEMENT]
         self.assertEqual(extra, [])
 
 

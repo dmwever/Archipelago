@@ -45,7 +45,7 @@ class UnitRules:
         for entrance in self.world.multiworld.get_entrances(self.world.player):
             if isinstance(entrance, UnitEntrance):
                 self.world.set_rule(entrance, self.entrance_rule(entrance))
-        for region in self.world.regions.units.unit_regions:
+        for region in self.world.regions.units.unit_regions.values():
             for location in region.unit_locations:
                 rule = self.location_rule(location)
                 if isinstance(rule, True_):
@@ -69,5 +69,5 @@ class UnitRules:
                              UnitEntranceKind.town_center):
             return True_()
         if entrance.kind == UnitEntranceKind.trigger:
-            return self.trigger_rule(entrance.via, entrance.connected_region.target)
+            return self.trigger_rule(entrance.via, entrance.target)
         raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")

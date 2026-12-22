@@ -8,7 +8,6 @@ from ...locations.Buildings import Age2BuildingData
 from ...locations.Scenarios import Age2ScenarioData
 
 if TYPE_CHECKING:
-    from ...logic.ScenarioLogic import ScenarioLogic
     from ..BuildingRegions import BuildingRegion, BuiltRegion
     from ..Regions import Regions
     from ..ScenarioRegions import ScenarioRegion
@@ -54,12 +53,11 @@ class ScenarioBuildingEntrance(Entrance):
 
 
 class ScenarioBuilding:
-    def __init__(self, regions: Regions, scenario_logic: ScenarioLogic, scenario_region: ScenarioRegion,
+    def __init__(self, regions: Regions, scenario_region: ScenarioRegion,
                  building: Age2BuildingData) -> None:
         self.regions = regions
         self.world = regions.world
-        self.scenario_logic = scenario_logic
-        self.scenario = scenario_logic.scenario
+        self.scenario = scenario_region.scenario
         self.scenario_region = scenario_region
         self.building = building
 
@@ -69,7 +67,7 @@ class ScenarioBuilding:
         self.add_standing_entrance()
         self.add_built_entrance()
         self.add_paid_for_entrance()
-        if self.scenario_logic.buildings.pays_with_seed(self.building):
+        if self.world.pool.resources.pays_with_seed(self.building):
             self.add_seeded_entrance()
         buildings = self.regions.buildings
         if self.building in buildings.building_regions:
@@ -119,6 +117,7 @@ class ScenarioBuildingRegions:
         self.regions = regions
         self.world = regions.world
 
-    def create(self, scenario_logic: ScenarioLogic, scenario_region: ScenarioRegion) -> None:
-        for building in Age2BuildingData:
-            ScenarioBuilding(self.regions, scenario_logic, scenario_region, building).create()
+    def create(self) -> None:
+        for scenario_region in self.regions.scenarios.scenario_regions.values():
+            for building in Age2BuildingData:
+                ScenarioBuilding(self.regions, scenario_region, building).create()
