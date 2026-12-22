@@ -33,11 +33,8 @@ class Regions:
             for scenario in self.world.pool.scenarios.in_campaign(campaign):
                 source = self.scenarios.add_scenario_region(scenario, source)
         self.create_ages()
-        for building in Age2BuildingData:
-            if self.world.pool.buildings.hosts_locations(building):
-                self.buildings.add_building_region(building)
-        for building in self.world.pool.buildings.locations:
-            self.buildings.add_built_region(building)
+
+        self.buildings.create()
         self.buildings.link_shared_techs()
         for tech in self.world.pool.techs.shuffled:
             self.techs.add_tech_region(tech)

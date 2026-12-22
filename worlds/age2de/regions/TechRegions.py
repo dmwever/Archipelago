@@ -23,8 +23,8 @@ class TechEntranceKind:
 
 
 class TechEntrance(Entrance):
-    def __init__(self, player: int, name: str, parent: Region, tech: Age2TechData, kind: str,
-                 via: Age2BuildingData | Age2ScenarioData) -> None:
+    def __init__(self, player: int, name: str, parent: Region, tech: Age2TechData,
+                 via: Age2BuildingData | Age2ScenarioData, kind: str) -> None:
         super().__init__(player, name, parent)
         self.tech = tech
         self.kind = kind
@@ -55,13 +55,13 @@ class TechRegions:
     def add_building_entrance(self, tech: Age2TechData, building: Age2BuildingData,
                               source: Region, region: Region) -> None:
         name = f"{tech_name(tech)} at {building.item.item_name}"
-        entrance = TechEntrance(self.world.player, name, source, tech,
-                                TechEntranceKind.at_building, building)
+        entrance = TechEntrance(self.world.player, name, source,
+                                tech, building, TechEntranceKind.at_building)
         self.regions.add_entrance(entrance, region)
 
     def add_scenario_entrance(self, tech: Age2TechData, scenario: Age2ScenarioData,
                               source: Region, region: Region) -> None:
         name = f"{tech_name(tech)} in {scenario.scenario_name}"
-        entrance = TechEntrance(self.world.player, name, source, tech,
-                                TechEntranceKind.in_scenario, scenario)
+        entrance = TechEntrance(self.world.player, name, source,
+                                tech, scenario, TechEntranceKind.in_scenario)
         self.regions.add_entrance(entrance, region)

@@ -33,6 +33,14 @@ class BuildingRegions:
         self.building_regions: dict[Age2BuildingData, Region] = {}
         self.built_regions: dict[Age2BuildingData, Region] = {}
 
+    def create(self) -> None:
+        for building in Age2BuildingData:
+            if self.world.pool.buildings.hosts_locations(building):
+                self.add_building_region(building)
+        
+        for building in self.world.pool.buildings.locations:
+            self.add_built_region(building)
+
     def add_building_region(self, building: Age2BuildingData) -> None:
         self.building_regions[building] = self.regions.add_region(building.item.item_name)
 

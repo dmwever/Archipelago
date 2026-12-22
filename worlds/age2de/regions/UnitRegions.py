@@ -20,8 +20,8 @@ class UnitEntranceKind:
     town_center = "town_center"  # build a TC to spawn this unit
 
 class UnitEntrance(Entrance):
-    def __init__(self, player: int, name: str, parent: Region, kind: str,
-                 via: Age2BuildingData | Age2ScenarioData) -> None:
+    def __init__(self, player: int, name: str, parent: Region,
+                 via: Age2BuildingData | Age2ScenarioData, kind: str) -> None:
         super().__init__(player, name, parent)
         self.kind = kind
         self.via = via
@@ -91,31 +91,31 @@ class UnitRegions:
                               building: Age2BuildingData) -> None:
         source = self.regions.buildings.building_regions[building]
         name = f"Train {line.line_name} at {building.item.item_name}"
-        entrance = UnitEntrance(self.world.player, name, source, UnitEntranceKind.train, building)
+        entrance = UnitEntrance(self.world.player, name, source, building, UnitEntranceKind.train)
         self.regions.add_entrance(entrance, region)
 
     def add_scenario_start_entrance(self, label: str, region: UnitRegion,
                                     scenario: Age2ScenarioData, source: Region) -> None:
         if self.world.pool.units.startup_grants(scenario, region.target):
             name = f"{label} at {scenario.scenario_name} Start"
-            entrance = UnitEntrance(self.world.player, name, source, UnitEntranceKind.startup,
-                                    scenario)
+            entrance = UnitEntrance(self.world.player, name, source,
+                                    scenario, UnitEntranceKind.startup)
             self.regions.add_entrance(entrance, region)
 
     def add_scenario_trigger_entrance(self, label: str, region: UnitRegion,
                                       scenario: Age2ScenarioData, source: Region) -> None:
         if self.world.pool.units.trigger_grants(scenario, region.target):
             name = f"{label} by {scenario.scenario_name} Trigger"
-            entrance = UnitEntrance(self.world.player, name, source, UnitEntranceKind.trigger,
-                                    scenario)
+            entrance = UnitEntrance(self.world.player, name, source,
+                                    scenario, UnitEntranceKind.trigger)
             self.regions.add_entrance(entrance, region)
 
     def add_scenario_town_center_entrance(self, label: str, region: UnitRegion,
                                           scenario: Age2ScenarioData, source: Region) -> None:
         if self.world.pool.units.town_center_grants(scenario, region.target):
             name = f"{label} by {scenario.scenario_name} Town Center"
-            entrance = UnitEntrance(self.world.player, name, source, UnitEntranceKind.town_center,
-                                    scenario)
+            entrance = UnitEntrance(self.world.player, name, source,
+                                    scenario, UnitEntranceKind.town_center)
             self.regions.add_entrance(entrance, region)
 
     def record(self, location: UnitLocation,

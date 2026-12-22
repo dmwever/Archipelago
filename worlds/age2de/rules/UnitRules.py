@@ -9,7 +9,7 @@ from ..locations.Heroes import Age2HeroData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
-from ..regions.UnitRegions import UnitEntrance, UnitEntranceKind, UnitRegion
+from ..regions.UnitRegions import UnitEntrance, UnitEntranceKind
 
 if TYPE_CHECKING:
     from ..logic.ScenarioLogic import ScenarioLogic
@@ -42,9 +42,10 @@ class UnitRules:
         return rule if rule is not None else False_()
 
     def set_rules(self):
+        for entrance in self.world.multiworld.get_entrances(self.world.player):
+            if isinstance(entrance, UnitEntrance):
+                self.world.set_rule(entrance, self.entrance_rule(entrance))
         for region in self.world.regions.units.unit_regions:
-            for entrance in region.entrances:
-                self.world.set_rule(entrance, self.entrance_rule(region, entrance))
             for location in region.unit_locations:
                 rule = self.location_rule(location)
                 if isinstance(rule, True_):
@@ -63,10 +64,10 @@ class UnitRules:
             return units.can_own_line_anywhere(location)
         return units.can_own_anywhere(location)
 
-    def entrance_rule(self, region: UnitRegion, entrance: UnitEntrance) -> Rule:
+    def entrance_rule(self, entrance: UnitEntrance) -> Rule:
         if entrance.kind in (UnitEntranceKind.train, UnitEntranceKind.startup,
                              UnitEntranceKind.town_center):
             return True_()
         if entrance.kind == UnitEntranceKind.trigger:
-            return self.trigger_rule(entrance.via, region.target)
+            return self.trigger_rule(entrance.via, entrance.connected_region.target)
         raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")
