@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from rule_builder.rules import And, NestedRule, Rule, WrapperRule
+from rule_builder.rules import And, CanReachRegion, NestedRule, Rule, WrapperRule
 
 from .custom_logic.EconomyRoutes import EconomyRoutes
 
@@ -48,6 +48,8 @@ class RuleGraph:
         return ()
 
     def _add_leaf(self, rule: Rule.Resolved) -> None:
+        if isinstance(rule, CanReachRegion.Resolved):
+            return
         self.item_leaves.add(id(rule))
         if rule.region_dependencies() or rule.location_dependencies() or rule.entrance_dependencies():
             raise NotImplementedError(f"{rule} asks about the map, and only items are followed here")

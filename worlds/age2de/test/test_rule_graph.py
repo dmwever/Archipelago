@@ -3,7 +3,11 @@ import random
 from BaseClasses import CollectionState
 
 from ..Options import IncludeUniqueUnits, Techsanity, Unitsanity
+from ..items.Items import Resource
+from ..regions.scenarios.ScenarioBuildingRegions import scenario_building
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 from .bases import Age2RuleTestBase
+from . import bases
 
 EVERYTHING = dict(techsanity=Techsanity.option_all, unitsanity=Unitsanity.option_all,
                   include_unique_units=IncludeUniqueUnits.option_both, shuffle_ages=True)
@@ -84,3 +88,29 @@ class TestCachedAnswersFollowTheItems(RuleGraphTestBase):
             for item in extra:
                 shrunk.remove(item)
             self.assertEqual(self.answers(self.fresh_state(items)), self.answers(shrunk))
+
+
+class TestRegionReachClearsAnswers(RuleGraphTestBase):
+    starting_campaigns = RuleGraphTestBase.campaigns
+
+    def test_a_rule_asking_a_building_region_is_cleared_when_that_region_is_reached(self):
+        world = self.build(**EVERYTHING)
+        building_regions = {scenario_building(scenario, building)
+                            for scenario, building in bases.building_entrances(world, ScenarioBuildingEntranceKind.standing)}
+        self.assertTrue(building_regions & set(world.rule_region_dependencies))
+
+    def test_a_rule_asked_after_the_region_sweep_answers_as_on_a_fresh_cache(self):
+        world = self.build(**EVERYTHING)
+        rules = [rule for rule in self.location_rules()]
+        rules += [entrance.access_rule for entrance in self.multiworld.get_entrances(world.player)
+                  if hasattr(entrance.access_rule, "item_dependencies")]
+        rules += [scenario.economy.has_easy_source(resource).resolve(world)
+                  for scenario in world.rules.logic.scenarios for resource in Resource]
+        events = [location.item for location in self.multiworld.get_filled_locations(world.player)]
+        picker = random.Random(self.seed)
+        for items in self.item_sets(30):
+            state = self.fresh_state(items + picker.sample(events, picker.randint(0, len(events))))
+            state.update_reachable_regions(world.player)
+            swept = [rule(state) for rule in rules]
+            state.rule_builder_cache[world.player].clear()
+            self.assertEqual([rule(state) for rule in rules], swept)

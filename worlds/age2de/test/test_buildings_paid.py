@@ -220,8 +220,7 @@ class TestATownCenterIsPaidByItsItems(BuildingsPaidTestBase):
         self.build(shuffle_buildings={BuildingOption.base})
 
     def build_town_center(self, state: CollectionState) -> bool:
-        location = Age2BuildingData.TOWN_CENTER.location_name
-        return self.world.get_location(location).access_rule(state)
+        return self.can_reach(Age2BuildingData.TOWN_CENTER.location_name, state)
 
     def test_building_a_town_center_needs_both_town_center_items(self):
         self.assertTrue(self.build_town_center(self.state_without()))

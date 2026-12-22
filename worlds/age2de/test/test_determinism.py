@@ -41,8 +41,6 @@ class TestCampaignOrder(bases.Age2TestBase):
         expected = [scenario.scenario_name
                     for campaign in self.world.pool.campaigns.enabled
                     for scenario in CAMPAIGN_TO_SCENARIOS[campaign]]
-        # ScenarioRules keeps its scenario only as the entrance it rules, and the entrance is
-        # named after the scenario.
-        built = [rules.entrance.name for rules in self.world.rules.scenario_rules]
+        built = [rules.entrance.connected_region.name for rules in self.world.rules.scenario_rules]
         self.assertEqual(expected, built,
                          "scenario rules were built in a different order than the regions")

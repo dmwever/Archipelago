@@ -120,7 +120,7 @@ class TestACastleStartPaysNoFeudalOrCastlePrice(AgePriceTestBase):
     ) -> bool:
         self.build_starving(easy, some, **options)
         attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
-        return self.holds(site(attila_3), self.state_without(FEUDAL_AGE_FOOD))
+        return self.holds(site(attila_3), self.with_every_scenario_open(self.state_without(FEUDAL_AGE_FOOD)))
 
     def answers(self, **options) -> dict[str, bool]:
         return {

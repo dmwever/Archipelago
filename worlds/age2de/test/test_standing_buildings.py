@@ -6,11 +6,12 @@ from rule_builder.rules import Rule
 from . import bases
 from .test_buildings_paid import starving
 from ..Options import Techsanity
-from ..items.Items import Age2ItemData, Resource
+from ..items.Items import Age2ItemData, Campaign, ProgressiveScenario, Resource
 from ..locations.Ages import Age2AgeData
-from ..locations.Buildings import NAME_TO_BUILDING, Age2BuildingData
+from ..locations.Buildings import Age2BuildingData
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 
 DARK_AGE_BUILDINGS = (Age2BuildingData.MILL, Age2BuildingData.LUMBER_CAMP,
                       Age2BuildingData.MINING_CAMP, Age2BuildingData.DOCK,
@@ -22,7 +23,7 @@ class TestStandingBuildingsCount(bases.Age2RuleTestBase):
     starting_campaigns = ["Attila the Hun"]
 
     def deps(self, rule) -> set[str]:
-        return set(rule.resolve(self.world).item_dependencies())
+        return self.rule_items(rule)
 
     def test_the_two_buildings_for_an_advance_can_be_ones_already_standing(self):
         """Attila 1's Bleda's Camp puts a Mill, Lumber Camp and Barracks on the map. Advancing out
@@ -56,8 +57,9 @@ class TestStandingBuildingsCount(bases.Age2RuleTestBase):
         """Attila 3's Blacksmith stands, so Iron Casting never asks for the Blacksmith item."""
         self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
         scenario = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_3)
-        wanted = self.deps(scenario.techs.can_research(Age2TechData.IRON_CASTING))
-        self.assertNotIn(Age2BuildingData.BLACKSMITH.item.item_name, wanted)
+        state = self.state_without(Age2BuildingData.BLACKSMITH.item.item_name)
+        research = scenario.techs.can_research(Age2TechData.IRON_CASTING).resolve(self.world)
+        self.assertTrue(research(state))
 
 
 class TestABaseStandsATownCenter(bases.Age2RuleTestBase):
@@ -81,12 +83,19 @@ class TestABaseStandsATownCenter(bases.Age2RuleTestBase):
             if town_center.always_false:
                 continue
             base = scenario.has_building(Age2BuildingData.TOWN_CENTER).resolve(self.world)
+            entrance = bases.building_entrances(self.world, ScenarioBuildingEntranceKind.standing)[
+                (scenario.scenario, Age2BuildingData.TOWN_CENTER)]
             with_town_center = CollectionState(self.multiworld)
             for name in town_center.item_dependencies():
                 with_town_center.collect(self.world.create_item(name), prevent_sweep=True)
             with self.subTest(scenario.scenario.scenario_name):
                 self.assertTrue(town_center(with_town_center),
                                 "collecting the Town Center's items should stand it")
+                self.assertEqual(base.child.region_name, entrance.connected_region.name)
+                for item in self.multiworld.itempool:
+                    if isinstance(Age2ItemData(item.code).type, (Campaign, ProgressiveScenario)):
+                        with_town_center.collect(item, prevent_sweep=True)
+                self.with_every_scenario_open(with_town_center)
                 self.assertTrue(base(with_town_center),
                                 "the Town Center stands but the base still has to be built")
 
@@ -104,7 +113,7 @@ class TestTheBaseIsPaidByItsItems(bases.Age2RuleTestBase):
 
     def deps(self, scenario: Age2ScenarioData) -> set[str]:
         logic = self.world.rules.logic.for_scenario(scenario)
-        return set(logic.has_base().resolve(self.world).item_dependencies())
+        return self.rule_items(logic.has_base())
 
     def test_a_base_to_build_asks_for_all_three(self):
         self.build()
@@ -113,10 +122,10 @@ class TestTheBaseIsPaidByItsItems(bases.Age2RuleTestBase):
     def test_a_standing_town_center_needs_only_the_food(self):
         """The Walls of Constantinople always has its Town Center."""
         self.build()
-        wanted = self.deps(Age2ScenarioData.AP_ATTILA_3)
-        self.assertIn(self.FOOD, wanted)
-        self.assertNotIn(self.WOOD, wanted)
-        self.assertNotIn(self.STONE, wanted)
+        base = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_3).has_base()
+        self.assertIn(self.FOOD, self.deps(Age2ScenarioData.AP_ATTILA_3))
+        state = self.with_every_scenario_open(self.state_without(self.WOOD, self.STONE))
+        self.assertTrue(base.resolve(self.world)(state))
 
 
 class TestJoan4FrenchCampStands(bases.Age2RuleTestBase):
@@ -149,8 +158,8 @@ class TestJoan4FrenchCampStands(bases.Age2RuleTestBase):
         """The camp's Town Center is already up, so the 275 wood and 100 stone that putting one
         up would cost are not Joan 4's to find."""
         self.build()
-        state = self.state_without(Age2ItemData.TOWN_CENTER_WOOD.item_name,
-                                   Age2ItemData.TOWN_CENTER_STONE.item_name)
+        state = self.with_every_scenario_open(self.state_without(
+            Age2ItemData.TOWN_CENTER_WOOD.item_name, Age2ItemData.TOWN_CENTER_STONE.item_name))
         self.assertTrue(self.joan_4().has_base().resolve(self.world)(state))
 
     def test_the_lumber_camp_needs_no_seed_item(self):
@@ -168,26 +177,29 @@ class TestAStandingBuildingOpensItsRegion(bases.Age2RuleTestBase):
     campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
     starting_campaigns = ["Attila the Hun"]
 
-    def doors(self, region_name: str) -> dict[Age2BuildingData, Entrance]:
-        return {NAME_TO_BUILDING[door.connected_region.name]: door
-                for door in self.world.get_region(region_name).exits}
+    def entrances(self, kind: str) -> dict[tuple[Age2ScenarioData, Age2BuildingData], Entrance]:
+        return bases.building_entrances(self.world, getattr(ScenarioBuildingEntranceKind, kind))
 
-    def test_a_standing_building_opens_the_standing_door_and_not_the_build_door(self):
+    def test_a_standing_building_opens_the_standing_entrance_and_not_the_paid_for_one(self):
         self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
-        standing_doors = self.doors("Starts With Building")
-        build_doors = self.doors("Can Build")
-        for scenario in self.world.rules.logic.scenarios:
-            for building, standing in scenario.starting_state.starts_with_building.items():
-                if standing.resolve(self.world).always_false or building not in build_doors:
-                    continue
-                if building not in self.world.pool.buildings.shuffled:
-                    continue
-                with self.subTest(scenario=scenario.scenario.name, building=building.name):
-                    state = self.state_without(building.item.item_name)
-                    self.assertTrue(standing_doors[building].can_reach(state))
-                    self.assertFalse(build_doors[building].can_reach(state))
-                    if building in self.world.pool.buildings.locations:
-                        self.assertFalse(self.can_reach(building.location_name, state))
+        standing = self.entrances("standing")
+        paid_for = self.entrances("paid_for")
+        checked = 0
+        for (scenario, building), entrance in standing.items():
+            if entrance.access_rule.always_false:
+                continue
+            if building not in self.world.pool.buildings.shuffled:
+                continue
+            with self.subTest(scenario=scenario.name, building=building.name):
+                self.assertEqual(f"{scenario.scenario_name}: {building.item.item_name} standing",
+                                 entrance.name)
+                state = self.with_every_scenario_open(self.state_without(building.item.item_name))
+                self.assertTrue(entrance.can_reach(state))
+                self.assertFalse(paid_for[(scenario, building)].can_reach(state))
+                if building in self.world.pool.buildings.locations:
+                    self.assertFalse(self.can_reach(building.location_name, state))
+                checked += 1
+        self.assertTrue(checked)
 
     def test_attila_3_researches_and_trains_at_its_standing_buildings(self):
         self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
@@ -196,18 +208,22 @@ class TestAStandingBuildingOpensItsRegion(bases.Age2RuleTestBase):
         self.assertTrue(self.can_reach(Age2TechData.IRON_CASTING.location_name, state))
         self.assertTrue(self.can_reach("Own Skirmisher", state))
 
-    def test_the_build_door_asks_for_payment(self):
+    def test_the_paid_for_entrance_asks_for_payment(self):
         with starving(*Resource):
             self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
-        door = self.doors("Can Build")[Age2BuildingData.UNIVERSITY]
-        self.assertFalse(door.can_reach(self.state_without()))
+        universities = [entrance for (_, building), entrance in self.entrances("paid_for").items()
+                        if building is Age2BuildingData.UNIVERSITY]
+        self.assertTrue(universities)
+        for entrance in universities:
+            with self.subTest(entrance=entrance.name):
+                self.assertFalse(entrance.can_reach(self.state_without()))
 
-    def test_without_techsanity_the_building_doors_still_carry_their_rules(self):
+    def test_without_techsanity_the_building_entrances_still_carry_their_rules(self):
         self.build(techsanity=Techsanity.option_none, unitsanity=2, shuffle_ages=1)
-        for region_name in ("Can Build", "Starts With Building"):
-            for building, door in self.doors(region_name).items():
-                with self.subTest(region=region_name, building=building.name):
-                    self.assertIsInstance(door.access_rule, Rule.Resolved)
-        for building, door in self.doors("Can Build").items():
-            with self.subTest(building=building.name):
-                self.assertFalse(door.access_rule.always_true)
+        for kind in ("standing", "paid_for", "seeded"):
+            for (scenario, building), entrance in self.entrances(kind).items():
+                with self.subTest(kind=kind, scenario=scenario.name, building=building.name):
+                    self.assertIsInstance(entrance.access_rule, Rule.Resolved)
+        for (scenario, building), entrance in self.entrances("paid_for").items():
+            with self.subTest(scenario=scenario.name, building=building.name):
+                self.assertFalse(entrance.access_rule.always_true)

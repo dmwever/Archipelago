@@ -14,16 +14,50 @@ none, the item stays bare: clearing the units standing in front of a camp costs 
 the scenario already handed P1 a force to do it with. Defeating a **player** is the different
 thing, and it has its own defeat rules.
 
+A location sits in the **region** where it is found, and the rules sit on the entrances into
+regions: the ways P1 gets there. A rule that asks for a building asks for its region.
+
 ## Language
 
 ### Logic
 
 **Rule**:
 One condition the logic asks, and the `Rule` object that holds it: a leaf such as `Has`, or a tree
-of them joined by `&` and `|`, usually under a `Named` label. Where several are Or'd together each
-one is a rule - in prose, in docstrings, and in the identifiers holding them (`rules`, never
-`ways`). /explain shows them as the lines a question opens to.
+of them joined by `&` and `|`, usually under a `Named` label. It sits on an entrance into a
+**region**, or on a location or event; asking for a region is itself a rule. Where several are Or'd
+together each one is a rule - in prose, in docstrings, and in the identifiers holding them
+(`rules`, never `ways`). /explain shows them as the lines a question opens to.
 _Avoid_: way, ways
+
+**Region**:
+A place P1 can reach in the logic: a scenario, a building, an age, a resource or a unit. Buildings
+have one region per scenario, which that scenario's logic reads, and one global region above them
+for the locations that mean "anywhere". A region is named for what it is ("Barracks", explained as
+"Has a Barracks") and is reached only once its scenario opens.
+_Avoid_: area, zone, node
+
+**Standing**:
+A building P1 has without putting it up: there at the start, or handed over by a **scenario item**.
+It counts wherever having one counts, but never as **built**, and never as a **defence**.
+_Avoid_: starting building, pre-placed, granted
+
+**Built**:
+A building P1 put up in the run, **seeded** or **paid for**. Only a built building counts for its
+Build location.
+_Avoid_: constructed, owned
+
+**Seeded**:
+Built from its **seed item**: the item pays what putting it up costs.
+_Avoid_: starting resources
+
+**Paid for**:
+Built with _some_ of what it costs, out of the economy.
+_Avoid_: bought, afforded
+
+**Advanced**:
+An age P1 reached by advancing in the run, not one the scenario started in or past. Only an
+advanced age counts for its age location.
+_Avoid_: climbed, aged up
 
 ### Scenario
 

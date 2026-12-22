@@ -17,14 +17,13 @@ from BaseClasses import CollectionState, Entrance, Item, Location, MultiWorld, R
 from NetUtils import JSONMessagePart
 from worlds.AutoWorld import World
 from worlds.LauncherComponents import Component, Type, components, icon_paths, launch as launch_subprocess
-from worlds.age2de.locations import Buildings
 from worlds.age2de.locations.connections import LocationMapping
 from worlds.age2de.locations.Buildings import Age2BuildingData
 from worlds.age2de.locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from .generation import Identity, LocalStart, SlotData, WorldVersion
 from .generation.Age2Pool import Age2Pool
 from .client.DataStorage import DataStorage
-from .regions.UnitRegions import UnitRegions
+from .regions.Regions import Regions
 from .Options import (
     Age2Options,
     Caveman,
@@ -38,10 +37,8 @@ from .items import Items
 from .locations import (
     Campaigns,
     Groups,
-    Locations,
     Scenarios,
 )
-from .locations.Players import TRADE_BUILDINGS
 from .locations.VillagerJobs import Age2VillagerJobData
 from .locations.connections import (
     BuildingSeeds as BuildingSeeds,
@@ -109,7 +106,7 @@ class Age2World(CachedRuleBuilderWorld):
     location_name_groups = Groups.LOCATION_NAME_GROUPS
     
     pool: Age2Pool
-    unit_regions: UnitRegions
+    regions: Regions
     rules: Rules
 
     # Universal Tracker's deferred-entrance hook. UT documents it for watching data storage for
@@ -222,122 +219,25 @@ class Age2World(CachedRuleBuilderWorld):
                 "will be installed as \"%s\".", self.player_name, safe_name)
 
     def create_regions(self) -> None:
-        
-        
-        regions: list[Region] = [Region(self.origin_region_name, self.player, self.multiworld)]
-        scenario_regions: dict[Scenarios.Age2ScenarioData, Region] = {}
-        
-        for campaign in self.pool.campaigns.enabled:
-            scenarios = self.pool.scenarios.in_campaign(campaign)
-            prev_region: Region = regions[0]
-            for scenario in scenarios:
-                region = self.add_scenario_region(scenario, prev_region)
-                regions.append(region)
-                scenario_regions[scenario] = region
-                prev_region = region
-                
-        buildings = Region("Can Build", self.player, self.multiworld)
-        source = regions[0]
-        connection = Entrance(self.player, f"{buildings.name}", source)
-        source.exits.append(connection)
-        connection.connect(buildings)
-        for building in self.pool.buildings.locations:
-            buildings.locations.append(
-                Location(self.player, building.location_name, building.id, buildings))
-        for age in self.pool.ages.locations:
-            buildings.locations.append(
-                Location(self.player, age.location_name, age.id, buildings))
-        regions.append(buildings)
+        self.regions = Regions(self)
+        self.regions.create()
 
-        standing = Region("Starts With Building", self.player, self.multiworld)
-        connection = Entrance(self.player, standing.name, source)
-        source.exits.append(connection)
-        connection.connect(standing)
-        regions.append(standing)
-
-        building_regions: dict[Buildings.Age2BuildingData, Region] = {}
-        for building in Age2BuildingData:
-            if not self.pool.buildings.hosts_locations(building):
-                continue
-            region = Region(building.item.item_name, self.player, self.multiworld)
-            connection = Entrance(self.player, f"{region.name}", buildings)
-            buildings.exits.append(connection)
-            connection.connect(region)
-            connection = Entrance(self.player, f"Standing {region.name}", standing)
-            standing.exits.append(connection)
-            connection.connect(region)
-            regions.append(region)
-            building_regions[building] = region
-            linked_buildings: set[Region] = set()
-            for tech in self.pool.techs.by_building(building):
-                host = self.pool.techs.host_building(tech)
-                if host is building:
-                    region.locations.append(
-                        Location(self.player, tech.location_name, tech.id, region))
-                    continue
-
-                # Its location is in the host's region already; reach it by a ruleless entrance.
-                existing_building = building_regions[host]
-                if existing_building in linked_buildings:
-                    continue
-                linked_buildings.add(existing_building)
-                alternate = Entrance(
-                    self.player,
-                    f"{region.name} to {existing_building.name} Techs", region)
-                region.exits.append(alternate)
-                alternate.connect(existing_building)
-
-        self.unit_regions = UnitRegions(self, building_regions, scenario_regions)
-        regions += self.unit_regions.create()
-
+        origin = self.regions.origin
         filler_locations = Region("Filler Locations", self.player, self.multiworld)
-        connection = Entrance(self.player, f"{filler_locations.name}", source)
-        source.exits.append(connection)
-        connection.connect(filler_locations)
+        self.regions.add_entrance(Entrance(self.player, filler_locations.name, origin), filler_locations)
         self.pool.filler.choose(
-            sum(1 for region in regions for location in region.locations
+            sum(1 for location in self.multiworld.get_locations(self.player)
                 if location.address is not None),
-            self.unit_regions.items())
+            self.regions.units.items())
         for filler in self.pool.filler.locations:
             filler_locations.locations.append(
                 Location(self.player, filler.location_name, filler.id, filler_locations))
-        regions.append(filler_locations)
+        self.multiworld.regions.append(filler_locations)
 
-        regions[0].add_event("Victory", Items.Age2ItemData.VICTORY.item_name)
+        origin.add_event("Victory", Items.Age2ItemData.VICTORY.item_name)
 
-        self.multiworld.regions += regions
-
-    def add_scenario_region(self, scenario: Scenarios.Age2ScenarioData, source: Region) -> Region:
-        new_region = Region(scenario.scenario_name, self.player, self.multiworld)
-        connection = Entrance(self.player, f"{new_region.name}", source)
-        source.exits.append(connection)
-        connection.connect(new_region)
-        for location in Locations.REGION_TO_LOCATIONS.get(scenario.scenario_name, ()):
-            if not self.pool.scenarios.includes_location(location):
-                continue
-            new_location = Location(self.player, location.global_name(), location.id, new_region)
-            new_region.locations.append(new_location)
-        if scenario.scenario_name in Locations.VICTORY_SCENARIO_LOCATIONS:
-            new_region.add_event("Complete " + scenario.scenario_name,
-                                 scenario.scenario_name + ": Unlock Next Scenario",
-                                 show_in_spoiler=False)
-        for player in scenario.players:
-            if player.defeatable:
-                new_region.add_event(
-                    player.defeat_event(scenario.scenario_name),
-                    show_in_spoiler=False,
-                )
-            for building in TRADE_BUILDINGS:
-                if self.options.partner_trade.needs_guard_event(player, building):
-                    new_region.add_event(
-                        player.guard_event(scenario.scenario_name, building),
-                        show_in_spoiler=False,
-                    )
-        return new_region
-        
-    
     def create_items(self) -> None:
-        plan = self.pool.item_plan(self.unit_regions.items())
+        plan = self.pool.item_plan(self.regions.units.items())
         items: list[Item] = [self.create_item(data.item_name) for data in plan.pooled]
         for data in plan.precollected:
             self.multiworld.push_precollected(self.create_item(data.item_name))
@@ -395,6 +295,7 @@ class Age2World(CachedRuleBuilderWorld):
     
     def set_rules(self) -> None:
         self.rules = Rules(self)
+        self.regions.set_rules()
         self.rules.set_rules()
 
     def pre_fill(self) -> None:
@@ -414,6 +315,8 @@ class Age2World(CachedRuleBuilderWorld):
 
     def register_rule_dependencies(self, resolved_rule: Rule.Resolved) -> None:
         self.rule_graph.add(resolved_rule)
+        for region_name, rule_ids in resolved_rule.region_dependencies().items():
+            self.rule_region_dependencies[region_name] |= rule_ids
 
     def collect(self, state: CollectionState, item: Item) -> bool:
         changed = super().collect(state, item)

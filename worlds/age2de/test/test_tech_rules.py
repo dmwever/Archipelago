@@ -10,7 +10,9 @@ from ..locations.Civilizations import Age2CivData
 from ..locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 from .bases import Age2RuleTestBase
+from . import bases
 
 
 CHEMISTRY_UNITS = (Age2UnitData.CANNON_GALLEON, Age2UnitData.HAND_CANNONEER,
@@ -284,9 +286,9 @@ class TestReplacementBuildingReachesSharedTechs(Age2RuleTestBase):
     so the Mill region earns a second, free entrance instead."""
 
     def setUp(self):
-        was = Age2CivData.FRANKS.included_buildings
-        Age2CivData.FRANKS.included_buildings = was + [Age2BuildingData.SETTLEMENT]
-        self.addCleanup(setattr, Age2CivData.FRANKS, "included_buildings", was)
+        was = Age2CivData.HUNS.included_buildings
+        Age2CivData.HUNS.included_buildings = was + [Age2BuildingData.SETTLEMENT]
+        self.addCleanup(setattr, Age2CivData.HUNS, "included_buildings", was)
 
     def build_with_uniques(self):
         return self.build(techsanity=Techsanity.option_generic,
@@ -296,8 +298,8 @@ class TestReplacementBuildingReachesSharedTechs(Age2RuleTestBase):
         self.build_with_uniques()
         mill = Age2ItemData.MILL.item_name
         settlement = Age2ItemData.SETTLEMENT.item_name
-        for door in self.world.get_region("Starts With Building").exits:
-            door.access_rule = lambda state: False
+        for entrance in bases.building_entrances(self.world, ScenarioBuildingEntranceKind.standing).values():
+            entrance.access_rule = lambda state: False
         location = Age2TechData.HORSE_COLLAR.location_name
         self.assertTrue(self.can_reach(location, self.state_without(settlement)))
         self.assertTrue(self.can_reach(location, self.state_without(mill)))

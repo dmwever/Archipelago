@@ -82,7 +82,7 @@ class TestAStandingTownCenterIsABase(BaseThroughPriceTestBase):
             Age2BuildingData.TOWN_CENTER.item.item_name,
             Age2BuildingData.HOUSE.item.item_name,
         )
-        state = self.state_without(*building_items)
+        state = self.with_every_scenario_open(self.state_without(*building_items))
         for scenario in (
             Age2ScenarioData.AP_GENGHIS_4,
             Age2ScenarioData.AP_GENGHIS_5,

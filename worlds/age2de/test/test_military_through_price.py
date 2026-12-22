@@ -54,7 +54,7 @@ class TestAttila3MonkWithoutVillagerItems(MilitaryThroughPriceTestBase):
     def attila_3_without_villager_items(self, option: int) -> tuple[ScenarioLogic, CollectionState]:
         self.build(shuffle_villager=option)
         attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
-        state = self.state_without(*VILLAGER_ITEMS)
+        state = self.with_every_scenario_open(self.state_without(*VILLAGER_ITEMS))
         self.assertFalse(self.holds(attila_3.has_base(), state))
         self.assertTrue(self.holds(attila_3.economy.has_easy_source(Resource.GOLD), state))
         self.assertFalse(self.holds(attila_3.economy.has_easy_source(Resource.WOOD), state))

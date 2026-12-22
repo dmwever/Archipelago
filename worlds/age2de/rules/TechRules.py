@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import Location
 from rule_builder.rules import True_
 
-from ..Options import Techsanity
-
+from ..regions.TechRegions import TechEntrance, TechEntranceKind
 
 if TYPE_CHECKING:
+    from rule_builder.rules import Rule
+
     from .Rules import Rules
 
 
@@ -20,19 +20,13 @@ class TechRules:
         self.logic = rules.logic
 
     def set_rules(self):
-        if self.world.options.techsanity == Techsanity.option_none:
-            return
-        for tech in self.world.pool.techs.shuffled:
-            location = self.world.get_location(tech.location_name)
-            if self.logic.hands_over_anywhere(tech):
-                self.host_outside_its_building(location)
-            rule = self.logic.can_research_anywhere(tech)
-            if isinstance(rule, True_):
-                continue
-            self.world.set_rule(location, rule)
+        for entrance in self.world.multiworld.get_entrances(self.world.player):
+            if isinstance(entrance, TechEntrance):
+                rule = self.rule_for(entrance)
+                if not isinstance(rule, True_):
+                    self.world.set_rule(entrance, rule)
 
-    def host_outside_its_building(self, location: Location):
-        origin = self.world.get_region(self.world.origin_region_name)
-        location.parent_region.locations.remove(location)
-        location.parent_region = origin
-        origin.locations.append(location)
+    def rule_for(self, entrance: TechEntrance) -> Rule:
+        if entrance.kind == TechEntranceKind.at_building:
+            return self.logic.can_research_anywhere(entrance.tech)
+        return self.logic.for_scenario(entrance.via).obtains_tech(entrance.tech)

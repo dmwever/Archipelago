@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Callable, NamedTuple
 
 from BaseClasses import CollectionState
 from NetUtils import JSONMessagePart
-from rule_builder.rules import And, Has, HasAll, HasAllCounts, HasAny, Or, Rule
+from rule_builder.rules import And, CanReachRegion, Has, HasAll, HasAllCounts, HasAny, Or, Rule
 
 from ..items.Items import Age2ItemData, Campaign, Resource
 from ..locations.Campaigns import Age2CampaignData
@@ -295,7 +295,7 @@ class Explainer:
         lines = Lines()
         self._opened = {question.description}
         # The question itself is the level that opens: its answer is drawn, questions in it are not.
-        self._breakdown(lines, question.answer, depth, sl, state, OPENED - 1)
+        self._breakdown(lines, self._answer(question), depth, sl, state, OPENED - 1)
         return lines
 
     def explain_more(self, argument: str, state: CollectionState) -> list[JSONMessagePart]:
@@ -438,7 +438,7 @@ class Explainer:
             elif opening and resolved.description not in self._opened:
                 self._opened.add(resolved.description)
                 lines.add(depth, colored(self._asks(resolved, sl), held), *_says(held))
-                self._breakdown(lines, resolved.answer, depth + 1, sl, state, opening - 1)
+                self._breakdown(lines, self._answer(resolved), depth + 1, sl, state, opening - 1)
             else:
                 lines.add(depth, colored(self._asks(resolved, sl), held), *_says(held),
                           self._question_entry(resolved, sl))
@@ -558,7 +558,7 @@ class Explainer:
         where it always holds. A marker never opens to a single line or to nothing."""
         links = [named]
         while True:
-            answer = links[-1].answer
+            answer = self._answer(links[-1])
             if answer.always_true:
                 return links, "nothing", None
             only = self._only_child(answer)
@@ -568,6 +568,11 @@ class Explainer:
                 links.append(only)
                 continue
             return links, ("content" if isinstance(only, _NAMED) else "leaf"), (None if isinstance(only, _NAMED) else only)
+
+    def _answer(self, named: Rule.Resolved) -> Rule.Resolved:
+        if isinstance(named.answer, CanReachRegion.Resolved):
+            return self.world.regions.explain_entrance_rules(named.answer.region_name)
+        return named.answer
 
     def _only_child(self, rule: Rule.Resolved) -> Rule.Resolved | None:
         """The one part a rule is, where it is one: through "and"s of a single part, a name, one
@@ -666,7 +671,7 @@ class Explainer:
         if items is not None:
             depth = 0 if len(items[1]) == 1 else 1
         elif isinstance(rule, _NAMED):
-            inner, looped = self._measure(rule.answer, path | {id(rule)})
+            inner, looped = self._measure(self._answer(rule), path | {id(rule)})
             depth = 1 + inner
         elif isinstance(rule, _GROUPS):
             depth = 0

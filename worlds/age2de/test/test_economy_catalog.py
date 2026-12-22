@@ -135,6 +135,9 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
         switch(scenario, "has_water_access", lambda: True_())
         switch(scenario.buildings, "can_build_unpaid", lambda which: Has(building(which)))
         switch(scenario.buildings, "can_build_tc", lambda: Has(building(B.TOWN_CENTER)))
+        switch(scenario, "has_building",
+               lambda which: starting_state.starts_with_building[which]
+               | scenario.buildings.can_build(which))
         switch(scenario.ages, "has_reached", lambda age: True_())
         switch(scenario.player_logic, "can_reach_partner", lambda which: Has(partner(which)))
         switch(scenario.units, "can_field_unpaid",

@@ -155,6 +155,7 @@ All on the current set, `../fuzz_output_3b3762449/yamls/`.
 | `replay_b02f85f12.jsonl` | commit `b02f85f12` | 100/100 ok - the baseline of #341 (`regions-rework`: #339's tuning merged with #340), measured in a detached worktree with `host.yaml` copied in, `-j 18`. |
 | `replay_issue341-unaffordable.jsonl` | #341, on `b02f85f12` (uncommitted) | 100/100 ok - #341's first pass (superseded by `replay_issue341-some-buys`), against `replay_b02f85f12`, `-j 18`. Spheres 6 up, 1 down, 93 same; sphere 1 2 up, 2 down, 96 same (biggest drop 50382397, 17 -> 12). Times valid: 2.09s -> 2.11s median. |
 | `replay_issue341-some-buys.jsonl` | #341 second pass, on `2e303e8c2` plus the working tree | 100/100 ok - #341's fill gate of record, against `replay_b02f85f12`, `-j 18`. *Some* also buys a seeded building. Spheres 27 up, 32 down, 41 same; sphere 1 10 up, 12 down, 78 same (biggest drop 448174193, 10 -> 4). Times valid: 2.09s -> 2.07s median. |
+| `replay_issue348-buildings-as-regions.jsonl` | #348, on `f1d212fb0` plus the working tree | 100/100 ok - #348's fill gate, against `replay_issue364-366-seeded-and-some-pay-age`, `-j 18`. Spheres 10 up, 5 down, 85 same; sphere 1 7 up, 6 down, 87 same (biggest drop 995858705, 18 -> 4): Build and Research locations moved regions, so the fill walks them in another order. Times void: red checks shared the desktop for part of the run (6.8s -> 4.4s mean). |
 
 ## Retired sets
 

@@ -1,1 +1,1892 @@
-{}
+{
+ "A Barbarian Betrothal has a Barracks, standing or paid for": {
+  "region": "A Barbarian Betrothal: Barracks"
+ },
+ "A Barbarian Betrothal has a Blacksmith, standing or paid for": {
+  "region": "A Barbarian Betrothal: Blacksmith"
+ },
+ "A Barbarian Betrothal has a Bombard Tower, standing or paid for": {
+  "region": "A Barbarian Betrothal: Bombard Tower"
+ },
+ "A Barbarian Betrothal has a Caravanserai, standing or paid for": {
+  "region": "A Barbarian Betrothal: Caravanserai"
+ },
+ "A Barbarian Betrothal has a Castle, standing or paid for": {
+  "region": "A Barbarian Betrothal: Castle"
+ },
+ "A Barbarian Betrothal has a Dock, standing or paid for": {
+  "region": "A Barbarian Betrothal: Dock"
+ },
+ "A Barbarian Betrothal has a Donjon, standing or paid for": {
+  "region": "A Barbarian Betrothal: Donjon"
+ },
+ "A Barbarian Betrothal has a Farm, standing or paid for": {
+  "region": "A Barbarian Betrothal: Farm"
+ },
+ "A Barbarian Betrothal has a Feitoria, standing or paid for": {
+  "region": "A Barbarian Betrothal: Feitoria"
+ },
+ "A Barbarian Betrothal has a Fish Trap, standing or paid for": {
+  "region": "A Barbarian Betrothal: Fish Trap"
+ },
+ "A Barbarian Betrothal has a Folwark, standing or paid for": {
+  "region": "A Barbarian Betrothal: Folwark"
+ },
+ "A Barbarian Betrothal has a Fortified Church, standing or paid for": {
+  "region": "A Barbarian Betrothal: Fortified Church"
+ },
+ "A Barbarian Betrothal has a Harbor, standing or paid for": {
+  "region": "A Barbarian Betrothal: Harbor"
+ },
+ "A Barbarian Betrothal has a House, standing or paid for": {
+  "region": "A Barbarian Betrothal: House"
+ },
+ "A Barbarian Betrothal has a Krepost, standing or paid for": {
+  "region": "A Barbarian Betrothal: Krepost"
+ },
+ "A Barbarian Betrothal has a Lumber Camp, standing or paid for": {
+  "region": "A Barbarian Betrothal: Lumber Camp"
+ },
+ "A Barbarian Betrothal has a Market, standing or paid for": {
+  "region": "A Barbarian Betrothal: Market"
+ },
+ "A Barbarian Betrothal has a Mill, standing or paid for": {
+  "region": "A Barbarian Betrothal: Mill"
+ },
+ "A Barbarian Betrothal has a Mining Camp, standing or paid for": {
+  "region": "A Barbarian Betrothal: Mining Camp"
+ },
+ "A Barbarian Betrothal has a Monastery, standing or paid for": {
+  "region": "A Barbarian Betrothal: Monastery"
+ },
+ "A Barbarian Betrothal has a Mule Cart, standing or paid for": {
+  "region": "A Barbarian Betrothal: Mule Cart"
+ },
+ "A Barbarian Betrothal has a Palisade Gate, standing or paid for": {
+  "region": "A Barbarian Betrothal: Palisade Gate"
+ },
+ "A Barbarian Betrothal has a Palisade Wall, standing or paid for": {
+  "region": "A Barbarian Betrothal: Palisade Wall"
+ },
+ "A Barbarian Betrothal has a Pasture, standing or paid for": {
+  "region": "A Barbarian Betrothal: Pasture"
+ },
+ "A Barbarian Betrothal has a Settlement, standing or paid for": {
+  "region": "A Barbarian Betrothal: Settlement"
+ },
+ "A Barbarian Betrothal has a Siege Workshop, standing or paid for": {
+  "region": "A Barbarian Betrothal: Siege Workshop"
+ },
+ "A Barbarian Betrothal has a Stable, standing or paid for": {
+  "region": "A Barbarian Betrothal: Stable"
+ },
+ "A Barbarian Betrothal has a Stone Gate, standing or paid for": {
+  "region": "A Barbarian Betrothal: Stone Gate"
+ },
+ "A Barbarian Betrothal has a Stone Wall, standing or paid for": {
+  "region": "A Barbarian Betrothal: Stone Wall"
+ },
+ "A Barbarian Betrothal has a Town Center, standing or paid for": {
+  "region": "A Barbarian Betrothal: Town Center"
+ },
+ "A Barbarian Betrothal has a University, standing or paid for": {
+  "region": "A Barbarian Betrothal: University"
+ },
+ "A Barbarian Betrothal has a Watch Tower, standing or paid for": {
+  "region": "A Barbarian Betrothal: Watch Tower"
+ },
+ "A Barbarian Betrothal has a Wonder, standing or paid for": {
+  "region": "A Barbarian Betrothal: Wonder"
+ },
+ "A Barbarian Betrothal has an Archery Range, standing or paid for": {
+  "region": "A Barbarian Betrothal: Archery Range"
+ },
+ "A Barbarian Betrothal has an Outpost, standing or paid for": {
+  "region": "A Barbarian Betrothal: Outpost"
+ },
+ "A Life of Revenge has a Barracks, standing or paid for": {
+  "region": "A Life of Revenge: Barracks"
+ },
+ "A Life of Revenge has a Blacksmith, standing or paid for": {
+  "region": "A Life of Revenge: Blacksmith"
+ },
+ "A Life of Revenge has a Bombard Tower, standing or paid for": {
+  "region": "A Life of Revenge: Bombard Tower"
+ },
+ "A Life of Revenge has a Caravanserai, standing or paid for": {
+  "region": "A Life of Revenge: Caravanserai"
+ },
+ "A Life of Revenge has a Castle, standing or paid for": {
+  "region": "A Life of Revenge: Castle"
+ },
+ "A Life of Revenge has a Dock, standing or paid for": {
+  "region": "A Life of Revenge: Dock"
+ },
+ "A Life of Revenge has a Donjon, standing or paid for": {
+  "region": "A Life of Revenge: Donjon"
+ },
+ "A Life of Revenge has a Farm, standing or paid for": {
+  "region": "A Life of Revenge: Farm"
+ },
+ "A Life of Revenge has a Feitoria, standing or paid for": {
+  "region": "A Life of Revenge: Feitoria"
+ },
+ "A Life of Revenge has a Fish Trap, standing or paid for": {
+  "region": "A Life of Revenge: Fish Trap"
+ },
+ "A Life of Revenge has a Folwark, standing or paid for": {
+  "region": "A Life of Revenge: Folwark"
+ },
+ "A Life of Revenge has a Fortified Church, standing or paid for": {
+  "region": "A Life of Revenge: Fortified Church"
+ },
+ "A Life of Revenge has a Harbor, standing or paid for": {
+  "region": "A Life of Revenge: Harbor"
+ },
+ "A Life of Revenge has a House, standing or paid for": {
+  "region": "A Life of Revenge: House"
+ },
+ "A Life of Revenge has a Krepost, standing or paid for": {
+  "region": "A Life of Revenge: Krepost"
+ },
+ "A Life of Revenge has a Lumber Camp, standing or paid for": {
+  "region": "A Life of Revenge: Lumber Camp"
+ },
+ "A Life of Revenge has a Market, standing or paid for": {
+  "region": "A Life of Revenge: Market"
+ },
+ "A Life of Revenge has a Mill, standing or paid for": {
+  "region": "A Life of Revenge: Mill"
+ },
+ "A Life of Revenge has a Mining Camp, standing or paid for": {
+  "region": "A Life of Revenge: Mining Camp"
+ },
+ "A Life of Revenge has a Monastery, standing or paid for": {
+  "region": "A Life of Revenge: Monastery"
+ },
+ "A Life of Revenge has a Mule Cart, standing or paid for": {
+  "region": "A Life of Revenge: Mule Cart"
+ },
+ "A Life of Revenge has a Palisade Gate, standing or paid for": {
+  "region": "A Life of Revenge: Palisade Gate"
+ },
+ "A Life of Revenge has a Palisade Wall, standing or paid for": {
+  "region": "A Life of Revenge: Palisade Wall"
+ },
+ "A Life of Revenge has a Pasture, standing or paid for": {
+  "region": "A Life of Revenge: Pasture"
+ },
+ "A Life of Revenge has a Settlement, standing or paid for": {
+  "region": "A Life of Revenge: Settlement"
+ },
+ "A Life of Revenge has a Siege Workshop, standing or paid for": {
+  "region": "A Life of Revenge: Siege Workshop"
+ },
+ "A Life of Revenge has a Stable, standing or paid for": {
+  "region": "A Life of Revenge: Stable"
+ },
+ "A Life of Revenge has a Stone Gate, standing or paid for": {
+  "region": "A Life of Revenge: Stone Gate"
+ },
+ "A Life of Revenge has a Stone Wall, standing or paid for": {
+  "region": "A Life of Revenge: Stone Wall"
+ },
+ "A Life of Revenge has a Town Center, standing or paid for": {
+  "region": "A Life of Revenge: Town Center"
+ },
+ "A Life of Revenge has a University, standing or paid for": {
+  "region": "A Life of Revenge: University"
+ },
+ "A Life of Revenge has a Watch Tower, standing or paid for": {
+  "region": "A Life of Revenge: Watch Tower"
+ },
+ "A Life of Revenge has a Wonder, standing or paid for": {
+  "region": "A Life of Revenge: Wonder"
+ },
+ "A Life of Revenge has an Archery Range, standing or paid for": {
+  "region": "A Life of Revenge: Archery Range"
+ },
+ "A Life of Revenge has an Outpost, standing or paid for": {
+  "region": "A Life of Revenge: Outpost"
+ },
+ "A Perfect Martyr has a Barracks, standing or paid for": {
+  "region": "A Perfect Martyr: Barracks"
+ },
+ "A Perfect Martyr has a Blacksmith, standing or paid for": {
+  "region": "A Perfect Martyr: Blacksmith"
+ },
+ "A Perfect Martyr has a Bombard Tower, standing or paid for": {
+  "region": "A Perfect Martyr: Bombard Tower"
+ },
+ "A Perfect Martyr has a Caravanserai, standing or paid for": {
+  "region": "A Perfect Martyr: Caravanserai"
+ },
+ "A Perfect Martyr has a Castle, standing or paid for": {
+  "region": "A Perfect Martyr: Castle"
+ },
+ "A Perfect Martyr has a Dock, standing or paid for": {
+  "region": "A Perfect Martyr: Dock"
+ },
+ "A Perfect Martyr has a Donjon, standing or paid for": {
+  "region": "A Perfect Martyr: Donjon"
+ },
+ "A Perfect Martyr has a Farm, standing or paid for": {
+  "region": "A Perfect Martyr: Farm"
+ },
+ "A Perfect Martyr has a Feitoria, standing or paid for": {
+  "region": "A Perfect Martyr: Feitoria"
+ },
+ "A Perfect Martyr has a Fish Trap, standing or paid for": {
+  "region": "A Perfect Martyr: Fish Trap"
+ },
+ "A Perfect Martyr has a Folwark, standing or paid for": {
+  "region": "A Perfect Martyr: Folwark"
+ },
+ "A Perfect Martyr has a Fortified Church, standing or paid for": {
+  "region": "A Perfect Martyr: Fortified Church"
+ },
+ "A Perfect Martyr has a Harbor, standing or paid for": {
+  "region": "A Perfect Martyr: Harbor"
+ },
+ "A Perfect Martyr has a House, standing or paid for": {
+  "region": "A Perfect Martyr: House"
+ },
+ "A Perfect Martyr has a Krepost, standing or paid for": {
+  "region": "A Perfect Martyr: Krepost"
+ },
+ "A Perfect Martyr has a Lumber Camp, standing or paid for": {
+  "region": "A Perfect Martyr: Lumber Camp"
+ },
+ "A Perfect Martyr has a Market, standing or paid for": {
+  "region": "A Perfect Martyr: Market"
+ },
+ "A Perfect Martyr has a Mill, standing or paid for": {
+  "region": "A Perfect Martyr: Mill"
+ },
+ "A Perfect Martyr has a Mining Camp, standing or paid for": {
+  "region": "A Perfect Martyr: Mining Camp"
+ },
+ "A Perfect Martyr has a Monastery, standing or paid for": {
+  "region": "A Perfect Martyr: Monastery"
+ },
+ "A Perfect Martyr has a Mule Cart, standing or paid for": {
+  "region": "A Perfect Martyr: Mule Cart"
+ },
+ "A Perfect Martyr has a Palisade Gate, standing or paid for": {
+  "region": "A Perfect Martyr: Palisade Gate"
+ },
+ "A Perfect Martyr has a Palisade Wall, standing or paid for": {
+  "region": "A Perfect Martyr: Palisade Wall"
+ },
+ "A Perfect Martyr has a Pasture, standing or paid for": {
+  "region": "A Perfect Martyr: Pasture"
+ },
+ "A Perfect Martyr has a Settlement, standing or paid for": {
+  "region": "A Perfect Martyr: Settlement"
+ },
+ "A Perfect Martyr has a Siege Workshop, standing or paid for": {
+  "region": "A Perfect Martyr: Siege Workshop"
+ },
+ "A Perfect Martyr has a Stable, standing or paid for": {
+  "region": "A Perfect Martyr: Stable"
+ },
+ "A Perfect Martyr has a Stone Gate, standing or paid for": {
+  "region": "A Perfect Martyr: Stone Gate"
+ },
+ "A Perfect Martyr has a Stone Wall, standing or paid for": {
+  "region": "A Perfect Martyr: Stone Wall"
+ },
+ "A Perfect Martyr has a Town Center, standing or paid for": {
+  "region": "A Perfect Martyr: Town Center"
+ },
+ "A Perfect Martyr has a University, standing or paid for": {
+  "region": "A Perfect Martyr: University"
+ },
+ "A Perfect Martyr has a Watch Tower, standing or paid for": {
+  "region": "A Perfect Martyr: Watch Tower"
+ },
+ "A Perfect Martyr has a Wonder, standing or paid for": {
+  "region": "A Perfect Martyr: Wonder"
+ },
+ "A Perfect Martyr has an Archery Range, standing or paid for": {
+  "region": "A Perfect Martyr: Archery Range"
+ },
+ "A Perfect Martyr has an Outpost, standing or paid for": {
+  "region": "A Perfect Martyr: Outpost"
+ },
+ "An Unlikely Messiah has a Barracks, standing or paid for": {
+  "region": "An Unlikely Messiah: Barracks"
+ },
+ "An Unlikely Messiah has a Blacksmith, standing or paid for": {
+  "region": "An Unlikely Messiah: Blacksmith"
+ },
+ "An Unlikely Messiah has a Bombard Tower, standing or paid for": {
+  "region": "An Unlikely Messiah: Bombard Tower"
+ },
+ "An Unlikely Messiah has a Caravanserai, standing or paid for": {
+  "region": "An Unlikely Messiah: Caravanserai"
+ },
+ "An Unlikely Messiah has a Castle, standing or paid for": {
+  "region": "An Unlikely Messiah: Castle"
+ },
+ "An Unlikely Messiah has a Dock, standing or paid for": {
+  "region": "An Unlikely Messiah: Dock"
+ },
+ "An Unlikely Messiah has a Donjon, standing or paid for": {
+  "region": "An Unlikely Messiah: Donjon"
+ },
+ "An Unlikely Messiah has a Farm, standing or paid for": {
+  "region": "An Unlikely Messiah: Farm"
+ },
+ "An Unlikely Messiah has a Feitoria, standing or paid for": {
+  "region": "An Unlikely Messiah: Feitoria"
+ },
+ "An Unlikely Messiah has a Fish Trap, standing or paid for": {
+  "region": "An Unlikely Messiah: Fish Trap"
+ },
+ "An Unlikely Messiah has a Folwark, standing or paid for": {
+  "region": "An Unlikely Messiah: Folwark"
+ },
+ "An Unlikely Messiah has a Fortified Church, standing or paid for": {
+  "region": "An Unlikely Messiah: Fortified Church"
+ },
+ "An Unlikely Messiah has a Harbor, standing or paid for": {
+  "region": "An Unlikely Messiah: Harbor"
+ },
+ "An Unlikely Messiah has a House, standing or paid for": {
+  "region": "An Unlikely Messiah: House"
+ },
+ "An Unlikely Messiah has a Krepost, standing or paid for": {
+  "region": "An Unlikely Messiah: Krepost"
+ },
+ "An Unlikely Messiah has a Lumber Camp, standing or paid for": {
+  "region": "An Unlikely Messiah: Lumber Camp"
+ },
+ "An Unlikely Messiah has a Market, standing or paid for": {
+  "region": "An Unlikely Messiah: Market"
+ },
+ "An Unlikely Messiah has a Mill, standing or paid for": {
+  "region": "An Unlikely Messiah: Mill"
+ },
+ "An Unlikely Messiah has a Mining Camp, standing or paid for": {
+  "region": "An Unlikely Messiah: Mining Camp"
+ },
+ "An Unlikely Messiah has a Monastery, standing or paid for": {
+  "region": "An Unlikely Messiah: Monastery"
+ },
+ "An Unlikely Messiah has a Mule Cart, standing or paid for": {
+  "region": "An Unlikely Messiah: Mule Cart"
+ },
+ "An Unlikely Messiah has a Palisade Gate, standing or paid for": {
+  "region": "An Unlikely Messiah: Palisade Gate"
+ },
+ "An Unlikely Messiah has a Palisade Wall, standing or paid for": {
+  "region": "An Unlikely Messiah: Palisade Wall"
+ },
+ "An Unlikely Messiah has a Pasture, standing or paid for": {
+  "region": "An Unlikely Messiah: Pasture"
+ },
+ "An Unlikely Messiah has a Settlement, standing or paid for": {
+  "region": "An Unlikely Messiah: Settlement"
+ },
+ "An Unlikely Messiah has a Siege Workshop, standing or paid for": {
+  "region": "An Unlikely Messiah: Siege Workshop"
+ },
+ "An Unlikely Messiah has a Stable, standing or paid for": {
+  "region": "An Unlikely Messiah: Stable"
+ },
+ "An Unlikely Messiah has a Stone Gate, standing or paid for": {
+  "region": "An Unlikely Messiah: Stone Gate"
+ },
+ "An Unlikely Messiah has a Stone Wall, standing or paid for": {
+  "region": "An Unlikely Messiah: Stone Wall"
+ },
+ "An Unlikely Messiah has a Town Center, standing or paid for": {
+  "region": "An Unlikely Messiah: Town Center"
+ },
+ "An Unlikely Messiah has a University, standing or paid for": {
+  "region": "An Unlikely Messiah: University"
+ },
+ "An Unlikely Messiah has a Watch Tower, standing or paid for": {
+  "region": "An Unlikely Messiah: Watch Tower"
+ },
+ "An Unlikely Messiah has a Wonder, standing or paid for": {
+  "region": "An Unlikely Messiah: Wonder"
+ },
+ "An Unlikely Messiah has an Archery Range, standing or paid for": {
+  "region": "An Unlikely Messiah: Archery Range"
+ },
+ "An Unlikely Messiah has an Outpost, standing or paid for": {
+  "region": "An Unlikely Messiah: Outpost"
+ },
+ "Crucible has a Barracks, standing or paid for": {
+  "region": "Crucible: Barracks"
+ },
+ "Crucible has a Blacksmith, standing or paid for": {
+  "region": "Crucible: Blacksmith"
+ },
+ "Crucible has a Bombard Tower, standing or paid for": {
+  "region": "Crucible: Bombard Tower"
+ },
+ "Crucible has a Caravanserai, standing or paid for": {
+  "region": "Crucible: Caravanserai"
+ },
+ "Crucible has a Castle, standing or paid for": {
+  "region": "Crucible: Castle"
+ },
+ "Crucible has a Dock, standing or paid for": {
+  "region": "Crucible: Dock"
+ },
+ "Crucible has a Donjon, standing or paid for": {
+  "region": "Crucible: Donjon"
+ },
+ "Crucible has a Farm, standing or paid for": {
+  "region": "Crucible: Farm"
+ },
+ "Crucible has a Feitoria, standing or paid for": {
+  "region": "Crucible: Feitoria"
+ },
+ "Crucible has a Fish Trap, standing or paid for": {
+  "region": "Crucible: Fish Trap"
+ },
+ "Crucible has a Folwark, standing or paid for": {
+  "region": "Crucible: Folwark"
+ },
+ "Crucible has a Fortified Church, standing or paid for": {
+  "region": "Crucible: Fortified Church"
+ },
+ "Crucible has a Harbor, standing or paid for": {
+  "region": "Crucible: Harbor"
+ },
+ "Crucible has a House, standing or paid for": {
+  "region": "Crucible: House"
+ },
+ "Crucible has a Krepost, standing or paid for": {
+  "region": "Crucible: Krepost"
+ },
+ "Crucible has a Lumber Camp, standing or paid for": {
+  "region": "Crucible: Lumber Camp"
+ },
+ "Crucible has a Market, standing or paid for": {
+  "region": "Crucible: Market"
+ },
+ "Crucible has a Mill, standing or paid for": {
+  "region": "Crucible: Mill"
+ },
+ "Crucible has a Mining Camp, standing or paid for": {
+  "region": "Crucible: Mining Camp"
+ },
+ "Crucible has a Monastery, standing or paid for": {
+  "region": "Crucible: Monastery"
+ },
+ "Crucible has a Mule Cart, standing or paid for": {
+  "region": "Crucible: Mule Cart"
+ },
+ "Crucible has a Palisade Gate, standing or paid for": {
+  "region": "Crucible: Palisade Gate"
+ },
+ "Crucible has a Palisade Wall, standing or paid for": {
+  "region": "Crucible: Palisade Wall"
+ },
+ "Crucible has a Pasture, standing or paid for": {
+  "region": "Crucible: Pasture"
+ },
+ "Crucible has a Settlement, standing or paid for": {
+  "region": "Crucible: Settlement"
+ },
+ "Crucible has a Siege Workshop, standing or paid for": {
+  "region": "Crucible: Siege Workshop"
+ },
+ "Crucible has a Stable, standing or paid for": {
+  "region": "Crucible: Stable"
+ },
+ "Crucible has a Stone Gate, standing or paid for": {
+  "region": "Crucible: Stone Gate"
+ },
+ "Crucible has a Stone Wall, standing or paid for": {
+  "region": "Crucible: Stone Wall"
+ },
+ "Crucible has a Town Center, standing or paid for": {
+  "region": "Crucible: Town Center"
+ },
+ "Crucible has a University, standing or paid for": {
+  "region": "Crucible: University"
+ },
+ "Crucible has a Watch Tower, standing or paid for": {
+  "region": "Crucible: Watch Tower"
+ },
+ "Crucible has a Wonder, standing or paid for": {
+  "region": "Crucible: Wonder"
+ },
+ "Crucible has an Archery Range, standing or paid for": {
+  "region": "Crucible: Archery Range"
+ },
+ "Crucible has an Outpost, standing or paid for": {
+  "region": "Crucible: Outpost"
+ },
+ "Into China has a Barracks, standing or paid for": {
+  "region": "Into China: Barracks"
+ },
+ "Into China has a Blacksmith, standing or paid for": {
+  "region": "Into China: Blacksmith"
+ },
+ "Into China has a Bombard Tower, standing or paid for": {
+  "region": "Into China: Bombard Tower"
+ },
+ "Into China has a Caravanserai, standing or paid for": {
+  "region": "Into China: Caravanserai"
+ },
+ "Into China has a Castle, standing or paid for": {
+  "region": "Into China: Castle"
+ },
+ "Into China has a Dock, standing or paid for": {
+  "region": "Into China: Dock"
+ },
+ "Into China has a Donjon, standing or paid for": {
+  "region": "Into China: Donjon"
+ },
+ "Into China has a Farm, standing or paid for": {
+  "region": "Into China: Farm"
+ },
+ "Into China has a Feitoria, standing or paid for": {
+  "region": "Into China: Feitoria"
+ },
+ "Into China has a Fish Trap, standing or paid for": {
+  "region": "Into China: Fish Trap"
+ },
+ "Into China has a Folwark, standing or paid for": {
+  "region": "Into China: Folwark"
+ },
+ "Into China has a Fortified Church, standing or paid for": {
+  "region": "Into China: Fortified Church"
+ },
+ "Into China has a Harbor, standing or paid for": {
+  "region": "Into China: Harbor"
+ },
+ "Into China has a House, standing or paid for": {
+  "region": "Into China: House"
+ },
+ "Into China has a Krepost, standing or paid for": {
+  "region": "Into China: Krepost"
+ },
+ "Into China has a Lumber Camp, standing or paid for": {
+  "region": "Into China: Lumber Camp"
+ },
+ "Into China has a Market, standing or paid for": {
+  "region": "Into China: Market"
+ },
+ "Into China has a Mill, standing or paid for": {
+  "region": "Into China: Mill"
+ },
+ "Into China has a Mining Camp, standing or paid for": {
+  "region": "Into China: Mining Camp"
+ },
+ "Into China has a Monastery, standing or paid for": {
+  "region": "Into China: Monastery"
+ },
+ "Into China has a Mule Cart, standing or paid for": {
+  "region": "Into China: Mule Cart"
+ },
+ "Into China has a Palisade Gate, standing or paid for": {
+  "region": "Into China: Palisade Gate"
+ },
+ "Into China has a Palisade Wall, standing or paid for": {
+  "region": "Into China: Palisade Wall"
+ },
+ "Into China has a Pasture, standing or paid for": {
+  "region": "Into China: Pasture"
+ },
+ "Into China has a Settlement, standing or paid for": {
+  "region": "Into China: Settlement"
+ },
+ "Into China has a Siege Workshop, standing or paid for": {
+  "region": "Into China: Siege Workshop"
+ },
+ "Into China has a Stable, standing or paid for": {
+  "region": "Into China: Stable"
+ },
+ "Into China has a Stone Gate, standing or paid for": {
+  "region": "Into China: Stone Gate"
+ },
+ "Into China has a Stone Wall, standing or paid for": {
+  "region": "Into China: Stone Wall"
+ },
+ "Into China has a Town Center, standing or paid for": {
+  "region": "Into China: Town Center"
+ },
+ "Into China has a University, standing or paid for": {
+  "region": "Into China: University"
+ },
+ "Into China has a Watch Tower, standing or paid for": {
+  "region": "Into China: Watch Tower"
+ },
+ "Into China has a Wonder, standing or paid for": {
+  "region": "Into China: Wonder"
+ },
+ "Into China has an Archery Range, standing or paid for": {
+  "region": "Into China: Archery Range"
+ },
+ "Into China has an Outpost, standing or paid for": {
+  "region": "Into China: Outpost"
+ },
+ "Pax Mongolica has a Barracks, standing or paid for": {
+  "region": "Pax Mongolica: Barracks"
+ },
+ "Pax Mongolica has a Blacksmith, standing or paid for": {
+  "region": "Pax Mongolica: Blacksmith"
+ },
+ "Pax Mongolica has a Bombard Tower, standing or paid for": {
+  "region": "Pax Mongolica: Bombard Tower"
+ },
+ "Pax Mongolica has a Caravanserai, standing or paid for": {
+  "region": "Pax Mongolica: Caravanserai"
+ },
+ "Pax Mongolica has a Castle, standing or paid for": {
+  "region": "Pax Mongolica: Castle"
+ },
+ "Pax Mongolica has a Dock, standing or paid for": {
+  "region": "Pax Mongolica: Dock"
+ },
+ "Pax Mongolica has a Donjon, standing or paid for": {
+  "region": "Pax Mongolica: Donjon"
+ },
+ "Pax Mongolica has a Farm, standing or paid for": {
+  "region": "Pax Mongolica: Farm"
+ },
+ "Pax Mongolica has a Feitoria, standing or paid for": {
+  "region": "Pax Mongolica: Feitoria"
+ },
+ "Pax Mongolica has a Fish Trap, standing or paid for": {
+  "region": "Pax Mongolica: Fish Trap"
+ },
+ "Pax Mongolica has a Folwark, standing or paid for": {
+  "region": "Pax Mongolica: Folwark"
+ },
+ "Pax Mongolica has a Fortified Church, standing or paid for": {
+  "region": "Pax Mongolica: Fortified Church"
+ },
+ "Pax Mongolica has a Harbor, standing or paid for": {
+  "region": "Pax Mongolica: Harbor"
+ },
+ "Pax Mongolica has a House, standing or paid for": {
+  "region": "Pax Mongolica: House"
+ },
+ "Pax Mongolica has a Krepost, standing or paid for": {
+  "region": "Pax Mongolica: Krepost"
+ },
+ "Pax Mongolica has a Lumber Camp, standing or paid for": {
+  "region": "Pax Mongolica: Lumber Camp"
+ },
+ "Pax Mongolica has a Market, standing or paid for": {
+  "region": "Pax Mongolica: Market"
+ },
+ "Pax Mongolica has a Mill, standing or paid for": {
+  "region": "Pax Mongolica: Mill"
+ },
+ "Pax Mongolica has a Mining Camp, standing or paid for": {
+  "region": "Pax Mongolica: Mining Camp"
+ },
+ "Pax Mongolica has a Monastery, standing or paid for": {
+  "region": "Pax Mongolica: Monastery"
+ },
+ "Pax Mongolica has a Mule Cart, standing or paid for": {
+  "region": "Pax Mongolica: Mule Cart"
+ },
+ "Pax Mongolica has a Palisade Gate, standing or paid for": {
+  "region": "Pax Mongolica: Palisade Gate"
+ },
+ "Pax Mongolica has a Palisade Wall, standing or paid for": {
+  "region": "Pax Mongolica: Palisade Wall"
+ },
+ "Pax Mongolica has a Pasture, standing or paid for": {
+  "region": "Pax Mongolica: Pasture"
+ },
+ "Pax Mongolica has a Settlement, standing or paid for": {
+  "region": "Pax Mongolica: Settlement"
+ },
+ "Pax Mongolica has a Siege Workshop, standing or paid for": {
+  "region": "Pax Mongolica: Siege Workshop"
+ },
+ "Pax Mongolica has a Stable, standing or paid for": {
+  "region": "Pax Mongolica: Stable"
+ },
+ "Pax Mongolica has a Stone Gate, standing or paid for": {
+  "region": "Pax Mongolica: Stone Gate"
+ },
+ "Pax Mongolica has a Stone Wall, standing or paid for": {
+  "region": "Pax Mongolica: Stone Wall"
+ },
+ "Pax Mongolica has a Town Center, standing or paid for": {
+  "region": "Pax Mongolica: Town Center"
+ },
+ "Pax Mongolica has a University, standing or paid for": {
+  "region": "Pax Mongolica: University"
+ },
+ "Pax Mongolica has a Watch Tower, standing or paid for": {
+  "region": "Pax Mongolica: Watch Tower"
+ },
+ "Pax Mongolica has a Wonder, standing or paid for": {
+  "region": "Pax Mongolica: Wonder"
+ },
+ "Pax Mongolica has an Archery Range, standing or paid for": {
+  "region": "Pax Mongolica: Archery Range"
+ },
+ "Pax Mongolica has an Outpost, standing or paid for": {
+  "region": "Pax Mongolica: Outpost"
+ },
+ "The Catalunian Fields has a Barracks, standing or paid for": {
+  "region": "The Catalunian Fields: Barracks"
+ },
+ "The Catalunian Fields has a Blacksmith, standing or paid for": {
+  "region": "The Catalunian Fields: Blacksmith"
+ },
+ "The Catalunian Fields has a Bombard Tower, standing or paid for": {
+  "region": "The Catalunian Fields: Bombard Tower"
+ },
+ "The Catalunian Fields has a Caravanserai, standing or paid for": {
+  "region": "The Catalunian Fields: Caravanserai"
+ },
+ "The Catalunian Fields has a Castle, standing or paid for": {
+  "region": "The Catalunian Fields: Castle"
+ },
+ "The Catalunian Fields has a Dock, standing or paid for": {
+  "region": "The Catalunian Fields: Dock"
+ },
+ "The Catalunian Fields has a Donjon, standing or paid for": {
+  "region": "The Catalunian Fields: Donjon"
+ },
+ "The Catalunian Fields has a Farm, standing or paid for": {
+  "region": "The Catalunian Fields: Farm"
+ },
+ "The Catalunian Fields has a Feitoria, standing or paid for": {
+  "region": "The Catalunian Fields: Feitoria"
+ },
+ "The Catalunian Fields has a Fish Trap, standing or paid for": {
+  "region": "The Catalunian Fields: Fish Trap"
+ },
+ "The Catalunian Fields has a Folwark, standing or paid for": {
+  "region": "The Catalunian Fields: Folwark"
+ },
+ "The Catalunian Fields has a Fortified Church, standing or paid for": {
+  "region": "The Catalunian Fields: Fortified Church"
+ },
+ "The Catalunian Fields has a Harbor, standing or paid for": {
+  "region": "The Catalunian Fields: Harbor"
+ },
+ "The Catalunian Fields has a House, standing or paid for": {
+  "region": "The Catalunian Fields: House"
+ },
+ "The Catalunian Fields has a Krepost, standing or paid for": {
+  "region": "The Catalunian Fields: Krepost"
+ },
+ "The Catalunian Fields has a Lumber Camp, standing or paid for": {
+  "region": "The Catalunian Fields: Lumber Camp"
+ },
+ "The Catalunian Fields has a Market, standing or paid for": {
+  "region": "The Catalunian Fields: Market"
+ },
+ "The Catalunian Fields has a Mill, standing or paid for": {
+  "region": "The Catalunian Fields: Mill"
+ },
+ "The Catalunian Fields has a Mining Camp, standing or paid for": {
+  "region": "The Catalunian Fields: Mining Camp"
+ },
+ "The Catalunian Fields has a Monastery, standing or paid for": {
+  "region": "The Catalunian Fields: Monastery"
+ },
+ "The Catalunian Fields has a Mule Cart, standing or paid for": {
+  "region": "The Catalunian Fields: Mule Cart"
+ },
+ "The Catalunian Fields has a Palisade Gate, standing or paid for": {
+  "region": "The Catalunian Fields: Palisade Gate"
+ },
+ "The Catalunian Fields has a Palisade Wall, standing or paid for": {
+  "region": "The Catalunian Fields: Palisade Wall"
+ },
+ "The Catalunian Fields has a Pasture, standing or paid for": {
+  "region": "The Catalunian Fields: Pasture"
+ },
+ "The Catalunian Fields has a Settlement, standing or paid for": {
+  "region": "The Catalunian Fields: Settlement"
+ },
+ "The Catalunian Fields has a Siege Workshop, standing or paid for": {
+  "region": "The Catalunian Fields: Siege Workshop"
+ },
+ "The Catalunian Fields has a Stable, standing or paid for": {
+  "region": "The Catalunian Fields: Stable"
+ },
+ "The Catalunian Fields has a Stone Gate, standing or paid for": {
+  "region": "The Catalunian Fields: Stone Gate"
+ },
+ "The Catalunian Fields has a Stone Wall, standing or paid for": {
+  "region": "The Catalunian Fields: Stone Wall"
+ },
+ "The Catalunian Fields has a Town Center, standing or paid for": {
+  "region": "The Catalunian Fields: Town Center"
+ },
+ "The Catalunian Fields has a University, standing or paid for": {
+  "region": "The Catalunian Fields: University"
+ },
+ "The Catalunian Fields has a Watch Tower, standing or paid for": {
+  "region": "The Catalunian Fields: Watch Tower"
+ },
+ "The Catalunian Fields has a Wonder, standing or paid for": {
+  "region": "The Catalunian Fields: Wonder"
+ },
+ "The Catalunian Fields has an Archery Range, standing or paid for": {
+  "region": "The Catalunian Fields: Archery Range"
+ },
+ "The Catalunian Fields has an Outpost, standing or paid for": {
+  "region": "The Catalunian Fields: Outpost"
+ },
+ "The Cleansing of the Loire has a Barracks, standing or paid for": {
+  "region": "The Cleansing of the Loire: Barracks"
+ },
+ "The Cleansing of the Loire has a Blacksmith, standing or paid for": {
+  "region": "The Cleansing of the Loire: Blacksmith"
+ },
+ "The Cleansing of the Loire has a Bombard Tower, standing or paid for": {
+  "region": "The Cleansing of the Loire: Bombard Tower"
+ },
+ "The Cleansing of the Loire has a Caravanserai, standing or paid for": {
+  "region": "The Cleansing of the Loire: Caravanserai"
+ },
+ "The Cleansing of the Loire has a Castle, standing or paid for": {
+  "region": "The Cleansing of the Loire: Castle"
+ },
+ "The Cleansing of the Loire has a Dock, standing or paid for": {
+  "region": "The Cleansing of the Loire: Dock"
+ },
+ "The Cleansing of the Loire has a Donjon, standing or paid for": {
+  "region": "The Cleansing of the Loire: Donjon"
+ },
+ "The Cleansing of the Loire has a Farm, standing or paid for": {
+  "region": "The Cleansing of the Loire: Farm"
+ },
+ "The Cleansing of the Loire has a Feitoria, standing or paid for": {
+  "region": "The Cleansing of the Loire: Feitoria"
+ },
+ "The Cleansing of the Loire has a Fish Trap, standing or paid for": {
+  "region": "The Cleansing of the Loire: Fish Trap"
+ },
+ "The Cleansing of the Loire has a Folwark, standing or paid for": {
+  "region": "The Cleansing of the Loire: Folwark"
+ },
+ "The Cleansing of the Loire has a Fortified Church, standing or paid for": {
+  "region": "The Cleansing of the Loire: Fortified Church"
+ },
+ "The Cleansing of the Loire has a Harbor, standing or paid for": {
+  "region": "The Cleansing of the Loire: Harbor"
+ },
+ "The Cleansing of the Loire has a House, standing or paid for": {
+  "region": "The Cleansing of the Loire: House"
+ },
+ "The Cleansing of the Loire has a Krepost, standing or paid for": {
+  "region": "The Cleansing of the Loire: Krepost"
+ },
+ "The Cleansing of the Loire has a Lumber Camp, standing or paid for": {
+  "region": "The Cleansing of the Loire: Lumber Camp"
+ },
+ "The Cleansing of the Loire has a Market, standing or paid for": {
+  "region": "The Cleansing of the Loire: Market"
+ },
+ "The Cleansing of the Loire has a Mill, standing or paid for": {
+  "region": "The Cleansing of the Loire: Mill"
+ },
+ "The Cleansing of the Loire has a Mining Camp, standing or paid for": {
+  "region": "The Cleansing of the Loire: Mining Camp"
+ },
+ "The Cleansing of the Loire has a Monastery, standing or paid for": {
+  "region": "The Cleansing of the Loire: Monastery"
+ },
+ "The Cleansing of the Loire has a Mule Cart, standing or paid for": {
+  "region": "The Cleansing of the Loire: Mule Cart"
+ },
+ "The Cleansing of the Loire has a Palisade Gate, standing or paid for": {
+  "region": "The Cleansing of the Loire: Palisade Gate"
+ },
+ "The Cleansing of the Loire has a Palisade Wall, standing or paid for": {
+  "region": "The Cleansing of the Loire: Palisade Wall"
+ },
+ "The Cleansing of the Loire has a Pasture, standing or paid for": {
+  "region": "The Cleansing of the Loire: Pasture"
+ },
+ "The Cleansing of the Loire has a Settlement, standing or paid for": {
+  "region": "The Cleansing of the Loire: Settlement"
+ },
+ "The Cleansing of the Loire has a Siege Workshop, standing or paid for": {
+  "region": "The Cleansing of the Loire: Siege Workshop"
+ },
+ "The Cleansing of the Loire has a Stable, standing or paid for": {
+  "region": "The Cleansing of the Loire: Stable"
+ },
+ "The Cleansing of the Loire has a Stone Gate, standing or paid for": {
+  "region": "The Cleansing of the Loire: Stone Gate"
+ },
+ "The Cleansing of the Loire has a Stone Wall, standing or paid for": {
+  "region": "The Cleansing of the Loire: Stone Wall"
+ },
+ "The Cleansing of the Loire has a Town Center, standing or paid for": {
+  "region": "The Cleansing of the Loire: Town Center"
+ },
+ "The Cleansing of the Loire has a University, standing or paid for": {
+  "region": "The Cleansing of the Loire: University"
+ },
+ "The Cleansing of the Loire has a Watch Tower, standing or paid for": {
+  "region": "The Cleansing of the Loire: Watch Tower"
+ },
+ "The Cleansing of the Loire has a Wonder, standing or paid for": {
+  "region": "The Cleansing of the Loire: Wonder"
+ },
+ "The Cleansing of the Loire has an Archery Range, standing or paid for": {
+  "region": "The Cleansing of the Loire: Archery Range"
+ },
+ "The Cleansing of the Loire has an Outpost, standing or paid for": {
+  "region": "The Cleansing of the Loire: Outpost"
+ },
+ "The Fall of Rome has a Barracks, standing or paid for": {
+  "region": "The Fall of Rome: Barracks"
+ },
+ "The Fall of Rome has a Blacksmith, standing or paid for": {
+  "region": "The Fall of Rome: Blacksmith"
+ },
+ "The Fall of Rome has a Bombard Tower, standing or paid for": {
+  "region": "The Fall of Rome: Bombard Tower"
+ },
+ "The Fall of Rome has a Caravanserai, standing or paid for": {
+  "region": "The Fall of Rome: Caravanserai"
+ },
+ "The Fall of Rome has a Castle, standing or paid for": {
+  "region": "The Fall of Rome: Castle"
+ },
+ "The Fall of Rome has a Dock, standing or paid for": {
+  "region": "The Fall of Rome: Dock"
+ },
+ "The Fall of Rome has a Donjon, standing or paid for": {
+  "region": "The Fall of Rome: Donjon"
+ },
+ "The Fall of Rome has a Farm, standing or paid for": {
+  "region": "The Fall of Rome: Farm"
+ },
+ "The Fall of Rome has a Feitoria, standing or paid for": {
+  "region": "The Fall of Rome: Feitoria"
+ },
+ "The Fall of Rome has a Fish Trap, standing or paid for": {
+  "region": "The Fall of Rome: Fish Trap"
+ },
+ "The Fall of Rome has a Folwark, standing or paid for": {
+  "region": "The Fall of Rome: Folwark"
+ },
+ "The Fall of Rome has a Fortified Church, standing or paid for": {
+  "region": "The Fall of Rome: Fortified Church"
+ },
+ "The Fall of Rome has a Harbor, standing or paid for": {
+  "region": "The Fall of Rome: Harbor"
+ },
+ "The Fall of Rome has a House, standing or paid for": {
+  "region": "The Fall of Rome: House"
+ },
+ "The Fall of Rome has a Krepost, standing or paid for": {
+  "region": "The Fall of Rome: Krepost"
+ },
+ "The Fall of Rome has a Lumber Camp, standing or paid for": {
+  "region": "The Fall of Rome: Lumber Camp"
+ },
+ "The Fall of Rome has a Market, standing or paid for": {
+  "region": "The Fall of Rome: Market"
+ },
+ "The Fall of Rome has a Mill, standing or paid for": {
+  "region": "The Fall of Rome: Mill"
+ },
+ "The Fall of Rome has a Mining Camp, standing or paid for": {
+  "region": "The Fall of Rome: Mining Camp"
+ },
+ "The Fall of Rome has a Monastery, standing or paid for": {
+  "region": "The Fall of Rome: Monastery"
+ },
+ "The Fall of Rome has a Mule Cart, standing or paid for": {
+  "region": "The Fall of Rome: Mule Cart"
+ },
+ "The Fall of Rome has a Palisade Gate, standing or paid for": {
+  "region": "The Fall of Rome: Palisade Gate"
+ },
+ "The Fall of Rome has a Palisade Wall, standing or paid for": {
+  "region": "The Fall of Rome: Palisade Wall"
+ },
+ "The Fall of Rome has a Pasture, standing or paid for": {
+  "region": "The Fall of Rome: Pasture"
+ },
+ "The Fall of Rome has a Settlement, standing or paid for": {
+  "region": "The Fall of Rome: Settlement"
+ },
+ "The Fall of Rome has a Siege Workshop, standing or paid for": {
+  "region": "The Fall of Rome: Siege Workshop"
+ },
+ "The Fall of Rome has a Stable, standing or paid for": {
+  "region": "The Fall of Rome: Stable"
+ },
+ "The Fall of Rome has a Stone Gate, standing or paid for": {
+  "region": "The Fall of Rome: Stone Gate"
+ },
+ "The Fall of Rome has a Stone Wall, standing or paid for": {
+  "region": "The Fall of Rome: Stone Wall"
+ },
+ "The Fall of Rome has a Town Center, standing or paid for": {
+  "region": "The Fall of Rome: Town Center"
+ },
+ "The Fall of Rome has a University, standing or paid for": {
+  "region": "The Fall of Rome: University"
+ },
+ "The Fall of Rome has a Watch Tower, standing or paid for": {
+  "region": "The Fall of Rome: Watch Tower"
+ },
+ "The Fall of Rome has a Wonder, standing or paid for": {
+  "region": "The Fall of Rome: Wonder"
+ },
+ "The Fall of Rome has an Archery Range, standing or paid for": {
+  "region": "The Fall of Rome: Archery Range"
+ },
+ "The Fall of Rome has an Outpost, standing or paid for": {
+  "region": "The Fall of Rome: Outpost"
+ },
+ "The Great Ride has a Barracks, standing or paid for": {
+  "region": "The Great Ride: Barracks"
+ },
+ "The Great Ride has a Blacksmith, standing or paid for": {
+  "region": "The Great Ride: Blacksmith"
+ },
+ "The Great Ride has a Bombard Tower, standing or paid for": {
+  "region": "The Great Ride: Bombard Tower"
+ },
+ "The Great Ride has a Caravanserai, standing or paid for": {
+  "region": "The Great Ride: Caravanserai"
+ },
+ "The Great Ride has a Castle, standing or paid for": {
+  "region": "The Great Ride: Castle"
+ },
+ "The Great Ride has a Dock, standing or paid for": {
+  "region": "The Great Ride: Dock"
+ },
+ "The Great Ride has a Donjon, standing or paid for": {
+  "region": "The Great Ride: Donjon"
+ },
+ "The Great Ride has a Farm, standing or paid for": {
+  "region": "The Great Ride: Farm"
+ },
+ "The Great Ride has a Feitoria, standing or paid for": {
+  "region": "The Great Ride: Feitoria"
+ },
+ "The Great Ride has a Fish Trap, standing or paid for": {
+  "region": "The Great Ride: Fish Trap"
+ },
+ "The Great Ride has a Folwark, standing or paid for": {
+  "region": "The Great Ride: Folwark"
+ },
+ "The Great Ride has a Fortified Church, standing or paid for": {
+  "region": "The Great Ride: Fortified Church"
+ },
+ "The Great Ride has a Harbor, standing or paid for": {
+  "region": "The Great Ride: Harbor"
+ },
+ "The Great Ride has a House, standing or paid for": {
+  "region": "The Great Ride: House"
+ },
+ "The Great Ride has a Krepost, standing or paid for": {
+  "region": "The Great Ride: Krepost"
+ },
+ "The Great Ride has a Lumber Camp, standing or paid for": {
+  "region": "The Great Ride: Lumber Camp"
+ },
+ "The Great Ride has a Market, standing or paid for": {
+  "region": "The Great Ride: Market"
+ },
+ "The Great Ride has a Mill, standing or paid for": {
+  "region": "The Great Ride: Mill"
+ },
+ "The Great Ride has a Mining Camp, standing or paid for": {
+  "region": "The Great Ride: Mining Camp"
+ },
+ "The Great Ride has a Monastery, standing or paid for": {
+  "region": "The Great Ride: Monastery"
+ },
+ "The Great Ride has a Mule Cart, standing or paid for": {
+  "region": "The Great Ride: Mule Cart"
+ },
+ "The Great Ride has a Palisade Gate, standing or paid for": {
+  "region": "The Great Ride: Palisade Gate"
+ },
+ "The Great Ride has a Palisade Wall, standing or paid for": {
+  "region": "The Great Ride: Palisade Wall"
+ },
+ "The Great Ride has a Pasture, standing or paid for": {
+  "region": "The Great Ride: Pasture"
+ },
+ "The Great Ride has a Settlement, standing or paid for": {
+  "region": "The Great Ride: Settlement"
+ },
+ "The Great Ride has a Siege Workshop, standing or paid for": {
+  "region": "The Great Ride: Siege Workshop"
+ },
+ "The Great Ride has a Stable, standing or paid for": {
+  "region": "The Great Ride: Stable"
+ },
+ "The Great Ride has a Stone Gate, standing or paid for": {
+  "region": "The Great Ride: Stone Gate"
+ },
+ "The Great Ride has a Stone Wall, standing or paid for": {
+  "region": "The Great Ride: Stone Wall"
+ },
+ "The Great Ride has a Town Center, standing or paid for": {
+  "region": "The Great Ride: Town Center"
+ },
+ "The Great Ride has a University, standing or paid for": {
+  "region": "The Great Ride: University"
+ },
+ "The Great Ride has a Watch Tower, standing or paid for": {
+  "region": "The Great Ride: Watch Tower"
+ },
+ "The Great Ride has a Wonder, standing or paid for": {
+  "region": "The Great Ride: Wonder"
+ },
+ "The Great Ride has an Archery Range, standing or paid for": {
+  "region": "The Great Ride: Archery Range"
+ },
+ "The Great Ride has an Outpost, standing or paid for": {
+  "region": "The Great Ride: Outpost"
+ },
+ "The Horde Rides West has a Barracks, standing or paid for": {
+  "region": "The Horde Rides West: Barracks"
+ },
+ "The Horde Rides West has a Blacksmith, standing or paid for": {
+  "region": "The Horde Rides West: Blacksmith"
+ },
+ "The Horde Rides West has a Bombard Tower, standing or paid for": {
+  "region": "The Horde Rides West: Bombard Tower"
+ },
+ "The Horde Rides West has a Caravanserai, standing or paid for": {
+  "region": "The Horde Rides West: Caravanserai"
+ },
+ "The Horde Rides West has a Castle, standing or paid for": {
+  "region": "The Horde Rides West: Castle"
+ },
+ "The Horde Rides West has a Dock, standing or paid for": {
+  "region": "The Horde Rides West: Dock"
+ },
+ "The Horde Rides West has a Donjon, standing or paid for": {
+  "region": "The Horde Rides West: Donjon"
+ },
+ "The Horde Rides West has a Farm, standing or paid for": {
+  "region": "The Horde Rides West: Farm"
+ },
+ "The Horde Rides West has a Feitoria, standing or paid for": {
+  "region": "The Horde Rides West: Feitoria"
+ },
+ "The Horde Rides West has a Fish Trap, standing or paid for": {
+  "region": "The Horde Rides West: Fish Trap"
+ },
+ "The Horde Rides West has a Folwark, standing or paid for": {
+  "region": "The Horde Rides West: Folwark"
+ },
+ "The Horde Rides West has a Fortified Church, standing or paid for": {
+  "region": "The Horde Rides West: Fortified Church"
+ },
+ "The Horde Rides West has a Harbor, standing or paid for": {
+  "region": "The Horde Rides West: Harbor"
+ },
+ "The Horde Rides West has a House, standing or paid for": {
+  "region": "The Horde Rides West: House"
+ },
+ "The Horde Rides West has a Krepost, standing or paid for": {
+  "region": "The Horde Rides West: Krepost"
+ },
+ "The Horde Rides West has a Lumber Camp, standing or paid for": {
+  "region": "The Horde Rides West: Lumber Camp"
+ },
+ "The Horde Rides West has a Market, standing or paid for": {
+  "region": "The Horde Rides West: Market"
+ },
+ "The Horde Rides West has a Mill, standing or paid for": {
+  "region": "The Horde Rides West: Mill"
+ },
+ "The Horde Rides West has a Mining Camp, standing or paid for": {
+  "region": "The Horde Rides West: Mining Camp"
+ },
+ "The Horde Rides West has a Monastery, standing or paid for": {
+  "region": "The Horde Rides West: Monastery"
+ },
+ "The Horde Rides West has a Mule Cart, standing or paid for": {
+  "region": "The Horde Rides West: Mule Cart"
+ },
+ "The Horde Rides West has a Palisade Gate, standing or paid for": {
+  "region": "The Horde Rides West: Palisade Gate"
+ },
+ "The Horde Rides West has a Palisade Wall, standing or paid for": {
+  "region": "The Horde Rides West: Palisade Wall"
+ },
+ "The Horde Rides West has a Pasture, standing or paid for": {
+  "region": "The Horde Rides West: Pasture"
+ },
+ "The Horde Rides West has a Settlement, standing or paid for": {
+  "region": "The Horde Rides West: Settlement"
+ },
+ "The Horde Rides West has a Siege Workshop, standing or paid for": {
+  "region": "The Horde Rides West: Siege Workshop"
+ },
+ "The Horde Rides West has a Stable, standing or paid for": {
+  "region": "The Horde Rides West: Stable"
+ },
+ "The Horde Rides West has a Stone Gate, standing or paid for": {
+  "region": "The Horde Rides West: Stone Gate"
+ },
+ "The Horde Rides West has a Stone Wall, standing or paid for": {
+  "region": "The Horde Rides West: Stone Wall"
+ },
+ "The Horde Rides West has a Town Center, standing or paid for": {
+  "region": "The Horde Rides West: Town Center"
+ },
+ "The Horde Rides West has a University, standing or paid for": {
+  "region": "The Horde Rides West: University"
+ },
+ "The Horde Rides West has a Watch Tower, standing or paid for": {
+  "region": "The Horde Rides West: Watch Tower"
+ },
+ "The Horde Rides West has a Wonder, standing or paid for": {
+  "region": "The Horde Rides West: Wonder"
+ },
+ "The Horde Rides West has an Archery Range, standing or paid for": {
+  "region": "The Horde Rides West: Archery Range"
+ },
+ "The Horde Rides West has an Outpost, standing or paid for": {
+  "region": "The Horde Rides West: Outpost"
+ },
+ "The Maid of Orleans has a Barracks, standing or paid for": {
+  "region": "The Maid of Orleans: Barracks"
+ },
+ "The Maid of Orleans has a Blacksmith, standing or paid for": {
+  "region": "The Maid of Orleans: Blacksmith"
+ },
+ "The Maid of Orleans has a Bombard Tower, standing or paid for": {
+  "region": "The Maid of Orleans: Bombard Tower"
+ },
+ "The Maid of Orleans has a Caravanserai, standing or paid for": {
+  "region": "The Maid of Orleans: Caravanserai"
+ },
+ "The Maid of Orleans has a Castle, standing or paid for": {
+  "region": "The Maid of Orleans: Castle"
+ },
+ "The Maid of Orleans has a Dock, standing or paid for": {
+  "region": "The Maid of Orleans: Dock"
+ },
+ "The Maid of Orleans has a Donjon, standing or paid for": {
+  "region": "The Maid of Orleans: Donjon"
+ },
+ "The Maid of Orleans has a Farm, standing or paid for": {
+  "region": "The Maid of Orleans: Farm"
+ },
+ "The Maid of Orleans has a Feitoria, standing or paid for": {
+  "region": "The Maid of Orleans: Feitoria"
+ },
+ "The Maid of Orleans has a Fish Trap, standing or paid for": {
+  "region": "The Maid of Orleans: Fish Trap"
+ },
+ "The Maid of Orleans has a Folwark, standing or paid for": {
+  "region": "The Maid of Orleans: Folwark"
+ },
+ "The Maid of Orleans has a Fortified Church, standing or paid for": {
+  "region": "The Maid of Orleans: Fortified Church"
+ },
+ "The Maid of Orleans has a Harbor, standing or paid for": {
+  "region": "The Maid of Orleans: Harbor"
+ },
+ "The Maid of Orleans has a House, standing or paid for": {
+  "region": "The Maid of Orleans: House"
+ },
+ "The Maid of Orleans has a Krepost, standing or paid for": {
+  "region": "The Maid of Orleans: Krepost"
+ },
+ "The Maid of Orleans has a Lumber Camp, standing or paid for": {
+  "region": "The Maid of Orleans: Lumber Camp"
+ },
+ "The Maid of Orleans has a Market, standing or paid for": {
+  "region": "The Maid of Orleans: Market"
+ },
+ "The Maid of Orleans has a Mill, standing or paid for": {
+  "region": "The Maid of Orleans: Mill"
+ },
+ "The Maid of Orleans has a Mining Camp, standing or paid for": {
+  "region": "The Maid of Orleans: Mining Camp"
+ },
+ "The Maid of Orleans has a Monastery, standing or paid for": {
+  "region": "The Maid of Orleans: Monastery"
+ },
+ "The Maid of Orleans has a Mule Cart, standing or paid for": {
+  "region": "The Maid of Orleans: Mule Cart"
+ },
+ "The Maid of Orleans has a Palisade Gate, standing or paid for": {
+  "region": "The Maid of Orleans: Palisade Gate"
+ },
+ "The Maid of Orleans has a Palisade Wall, standing or paid for": {
+  "region": "The Maid of Orleans: Palisade Wall"
+ },
+ "The Maid of Orleans has a Pasture, standing or paid for": {
+  "region": "The Maid of Orleans: Pasture"
+ },
+ "The Maid of Orleans has a Settlement, standing or paid for": {
+  "region": "The Maid of Orleans: Settlement"
+ },
+ "The Maid of Orleans has a Siege Workshop, standing or paid for": {
+  "region": "The Maid of Orleans: Siege Workshop"
+ },
+ "The Maid of Orleans has a Stable, standing or paid for": {
+  "region": "The Maid of Orleans: Stable"
+ },
+ "The Maid of Orleans has a Stone Gate, standing or paid for": {
+  "region": "The Maid of Orleans: Stone Gate"
+ },
+ "The Maid of Orleans has a Stone Wall, standing or paid for": {
+  "region": "The Maid of Orleans: Stone Wall"
+ },
+ "The Maid of Orleans has a Town Center, standing or paid for": {
+  "region": "The Maid of Orleans: Town Center"
+ },
+ "The Maid of Orleans has a University, standing or paid for": {
+  "region": "The Maid of Orleans: University"
+ },
+ "The Maid of Orleans has a Watch Tower, standing or paid for": {
+  "region": "The Maid of Orleans: Watch Tower"
+ },
+ "The Maid of Orleans has a Wonder, standing or paid for": {
+  "region": "The Maid of Orleans: Wonder"
+ },
+ "The Maid of Orleans has an Archery Range, standing or paid for": {
+  "region": "The Maid of Orleans: Archery Range"
+ },
+ "The Maid of Orleans has an Outpost, standing or paid for": {
+  "region": "The Maid of Orleans: Outpost"
+ },
+ "The Promise has a Barracks, standing or paid for": {
+  "region": "The Promise: Barracks"
+ },
+ "The Promise has a Blacksmith, standing or paid for": {
+  "region": "The Promise: Blacksmith"
+ },
+ "The Promise has a Bombard Tower, standing or paid for": {
+  "region": "The Promise: Bombard Tower"
+ },
+ "The Promise has a Caravanserai, standing or paid for": {
+  "region": "The Promise: Caravanserai"
+ },
+ "The Promise has a Castle, standing or paid for": {
+  "region": "The Promise: Castle"
+ },
+ "The Promise has a Dock, standing or paid for": {
+  "region": "The Promise: Dock"
+ },
+ "The Promise has a Donjon, standing or paid for": {
+  "region": "The Promise: Donjon"
+ },
+ "The Promise has a Farm, standing or paid for": {
+  "region": "The Promise: Farm"
+ },
+ "The Promise has a Feitoria, standing or paid for": {
+  "region": "The Promise: Feitoria"
+ },
+ "The Promise has a Fish Trap, standing or paid for": {
+  "region": "The Promise: Fish Trap"
+ },
+ "The Promise has a Folwark, standing or paid for": {
+  "region": "The Promise: Folwark"
+ },
+ "The Promise has a Fortified Church, standing or paid for": {
+  "region": "The Promise: Fortified Church"
+ },
+ "The Promise has a Harbor, standing or paid for": {
+  "region": "The Promise: Harbor"
+ },
+ "The Promise has a House, standing or paid for": {
+  "region": "The Promise: House"
+ },
+ "The Promise has a Krepost, standing or paid for": {
+  "region": "The Promise: Krepost"
+ },
+ "The Promise has a Lumber Camp, standing or paid for": {
+  "region": "The Promise: Lumber Camp"
+ },
+ "The Promise has a Market, standing or paid for": {
+  "region": "The Promise: Market"
+ },
+ "The Promise has a Mill, standing or paid for": {
+  "region": "The Promise: Mill"
+ },
+ "The Promise has a Mining Camp, standing or paid for": {
+  "region": "The Promise: Mining Camp"
+ },
+ "The Promise has a Monastery, standing or paid for": {
+  "region": "The Promise: Monastery"
+ },
+ "The Promise has a Mule Cart, standing or paid for": {
+  "region": "The Promise: Mule Cart"
+ },
+ "The Promise has a Palisade Gate, standing or paid for": {
+  "region": "The Promise: Palisade Gate"
+ },
+ "The Promise has a Palisade Wall, standing or paid for": {
+  "region": "The Promise: Palisade Wall"
+ },
+ "The Promise has a Pasture, standing or paid for": {
+  "region": "The Promise: Pasture"
+ },
+ "The Promise has a Settlement, standing or paid for": {
+  "region": "The Promise: Settlement"
+ },
+ "The Promise has a Siege Workshop, standing or paid for": {
+  "region": "The Promise: Siege Workshop"
+ },
+ "The Promise has a Stable, standing or paid for": {
+  "region": "The Promise: Stable"
+ },
+ "The Promise has a Stone Gate, standing or paid for": {
+  "region": "The Promise: Stone Gate"
+ },
+ "The Promise has a Stone Wall, standing or paid for": {
+  "region": "The Promise: Stone Wall"
+ },
+ "The Promise has a Town Center, standing or paid for": {
+  "region": "The Promise: Town Center"
+ },
+ "The Promise has a University, standing or paid for": {
+  "region": "The Promise: University"
+ },
+ "The Promise has a Watch Tower, standing or paid for": {
+  "region": "The Promise: Watch Tower"
+ },
+ "The Promise has a Wonder, standing or paid for": {
+  "region": "The Promise: Wonder"
+ },
+ "The Promise has an Archery Range, standing or paid for": {
+  "region": "The Promise: Archery Range"
+ },
+ "The Promise has an Outpost, standing or paid for": {
+  "region": "The Promise: Outpost"
+ },
+ "The Rising has a Barracks, standing or paid for": {
+  "region": "The Rising: Barracks"
+ },
+ "The Rising has a Blacksmith, standing or paid for": {
+  "region": "The Rising: Blacksmith"
+ },
+ "The Rising has a Bombard Tower, standing or paid for": {
+  "region": "The Rising: Bombard Tower"
+ },
+ "The Rising has a Caravanserai, standing or paid for": {
+  "region": "The Rising: Caravanserai"
+ },
+ "The Rising has a Castle, standing or paid for": {
+  "region": "The Rising: Castle"
+ },
+ "The Rising has a Dock, standing or paid for": {
+  "region": "The Rising: Dock"
+ },
+ "The Rising has a Donjon, standing or paid for": {
+  "region": "The Rising: Donjon"
+ },
+ "The Rising has a Farm, standing or paid for": {
+  "region": "The Rising: Farm"
+ },
+ "The Rising has a Feitoria, standing or paid for": {
+  "region": "The Rising: Feitoria"
+ },
+ "The Rising has a Fish Trap, standing or paid for": {
+  "region": "The Rising: Fish Trap"
+ },
+ "The Rising has a Folwark, standing or paid for": {
+  "region": "The Rising: Folwark"
+ },
+ "The Rising has a Fortified Church, standing or paid for": {
+  "region": "The Rising: Fortified Church"
+ },
+ "The Rising has a Harbor, standing or paid for": {
+  "region": "The Rising: Harbor"
+ },
+ "The Rising has a House, standing or paid for": {
+  "region": "The Rising: House"
+ },
+ "The Rising has a Krepost, standing or paid for": {
+  "region": "The Rising: Krepost"
+ },
+ "The Rising has a Lumber Camp, standing or paid for": {
+  "region": "The Rising: Lumber Camp"
+ },
+ "The Rising has a Market, standing or paid for": {
+  "region": "The Rising: Market"
+ },
+ "The Rising has a Mill, standing or paid for": {
+  "region": "The Rising: Mill"
+ },
+ "The Rising has a Mining Camp, standing or paid for": {
+  "region": "The Rising: Mining Camp"
+ },
+ "The Rising has a Monastery, standing or paid for": {
+  "region": "The Rising: Monastery"
+ },
+ "The Rising has a Mule Cart, standing or paid for": {
+  "region": "The Rising: Mule Cart"
+ },
+ "The Rising has a Palisade Gate, standing or paid for": {
+  "region": "The Rising: Palisade Gate"
+ },
+ "The Rising has a Palisade Wall, standing or paid for": {
+  "region": "The Rising: Palisade Wall"
+ },
+ "The Rising has a Pasture, standing or paid for": {
+  "region": "The Rising: Pasture"
+ },
+ "The Rising has a Settlement, standing or paid for": {
+  "region": "The Rising: Settlement"
+ },
+ "The Rising has a Siege Workshop, standing or paid for": {
+  "region": "The Rising: Siege Workshop"
+ },
+ "The Rising has a Stable, standing or paid for": {
+  "region": "The Rising: Stable"
+ },
+ "The Rising has a Stone Gate, standing or paid for": {
+  "region": "The Rising: Stone Gate"
+ },
+ "The Rising has a Stone Wall, standing or paid for": {
+  "region": "The Rising: Stone Wall"
+ },
+ "The Rising has a Town Center, standing or paid for": {
+  "region": "The Rising: Town Center"
+ },
+ "The Rising has a University, standing or paid for": {
+  "region": "The Rising: University"
+ },
+ "The Rising has a Watch Tower, standing or paid for": {
+  "region": "The Rising: Watch Tower"
+ },
+ "The Rising has a Wonder, standing or paid for": {
+  "region": "The Rising: Wonder"
+ },
+ "The Rising has an Archery Range, standing or paid for": {
+  "region": "The Rising: Archery Range"
+ },
+ "The Rising has an Outpost, standing or paid for": {
+  "region": "The Rising: Outpost"
+ },
+ "The Scourge of God has a Barracks, standing or paid for": {
+  "region": "The Scourge of God: Barracks"
+ },
+ "The Scourge of God has a Blacksmith, standing or paid for": {
+  "region": "The Scourge of God: Blacksmith"
+ },
+ "The Scourge of God has a Bombard Tower, standing or paid for": {
+  "region": "The Scourge of God: Bombard Tower"
+ },
+ "The Scourge of God has a Caravanserai, standing or paid for": {
+  "region": "The Scourge of God: Caravanserai"
+ },
+ "The Scourge of God has a Castle, standing or paid for": {
+  "region": "The Scourge of God: Castle"
+ },
+ "The Scourge of God has a Dock, standing or paid for": {
+  "region": "The Scourge of God: Dock"
+ },
+ "The Scourge of God has a Donjon, standing or paid for": {
+  "region": "The Scourge of God: Donjon"
+ },
+ "The Scourge of God has a Farm, standing or paid for": {
+  "region": "The Scourge of God: Farm"
+ },
+ "The Scourge of God has a Feitoria, standing or paid for": {
+  "region": "The Scourge of God: Feitoria"
+ },
+ "The Scourge of God has a Fish Trap, standing or paid for": {
+  "region": "The Scourge of God: Fish Trap"
+ },
+ "The Scourge of God has a Folwark, standing or paid for": {
+  "region": "The Scourge of God: Folwark"
+ },
+ "The Scourge of God has a Fortified Church, standing or paid for": {
+  "region": "The Scourge of God: Fortified Church"
+ },
+ "The Scourge of God has a Harbor, standing or paid for": {
+  "region": "The Scourge of God: Harbor"
+ },
+ "The Scourge of God has a House, standing or paid for": {
+  "region": "The Scourge of God: House"
+ },
+ "The Scourge of God has a Krepost, standing or paid for": {
+  "region": "The Scourge of God: Krepost"
+ },
+ "The Scourge of God has a Lumber Camp, standing or paid for": {
+  "region": "The Scourge of God: Lumber Camp"
+ },
+ "The Scourge of God has a Market, standing or paid for": {
+  "region": "The Scourge of God: Market"
+ },
+ "The Scourge of God has a Mill, standing or paid for": {
+  "region": "The Scourge of God: Mill"
+ },
+ "The Scourge of God has a Mining Camp, standing or paid for": {
+  "region": "The Scourge of God: Mining Camp"
+ },
+ "The Scourge of God has a Monastery, standing or paid for": {
+  "region": "The Scourge of God: Monastery"
+ },
+ "The Scourge of God has a Mule Cart, standing or paid for": {
+  "region": "The Scourge of God: Mule Cart"
+ },
+ "The Scourge of God has a Palisade Gate, standing or paid for": {
+  "region": "The Scourge of God: Palisade Gate"
+ },
+ "The Scourge of God has a Palisade Wall, standing or paid for": {
+  "region": "The Scourge of God: Palisade Wall"
+ },
+ "The Scourge of God has a Pasture, standing or paid for": {
+  "region": "The Scourge of God: Pasture"
+ },
+ "The Scourge of God has a Settlement, standing or paid for": {
+  "region": "The Scourge of God: Settlement"
+ },
+ "The Scourge of God has a Siege Workshop, standing or paid for": {
+  "region": "The Scourge of God: Siege Workshop"
+ },
+ "The Scourge of God has a Stable, standing or paid for": {
+  "region": "The Scourge of God: Stable"
+ },
+ "The Scourge of God has a Stone Gate, standing or paid for": {
+  "region": "The Scourge of God: Stone Gate"
+ },
+ "The Scourge of God has a Stone Wall, standing or paid for": {
+  "region": "The Scourge of God: Stone Wall"
+ },
+ "The Scourge of God has a Town Center, standing or paid for": {
+  "region": "The Scourge of God: Town Center"
+ },
+ "The Scourge of God has a University, standing or paid for": {
+  "region": "The Scourge of God: University"
+ },
+ "The Scourge of God has a Watch Tower, standing or paid for": {
+  "region": "The Scourge of God: Watch Tower"
+ },
+ "The Scourge of God has a Wonder, standing or paid for": {
+  "region": "The Scourge of God: Wonder"
+ },
+ "The Scourge of God has an Archery Range, standing or paid for": {
+  "region": "The Scourge of God: Archery Range"
+ },
+ "The Scourge of God has an Outpost, standing or paid for": {
+  "region": "The Scourge of God: Outpost"
+ },
+ "The Siege of Paris has a Barracks, standing or paid for": {
+  "region": "The Siege of Paris: Barracks"
+ },
+ "The Siege of Paris has a Blacksmith, standing or paid for": {
+  "region": "The Siege of Paris: Blacksmith"
+ },
+ "The Siege of Paris has a Bombard Tower, standing or paid for": {
+  "region": "The Siege of Paris: Bombard Tower"
+ },
+ "The Siege of Paris has a Caravanserai, standing or paid for": {
+  "region": "The Siege of Paris: Caravanserai"
+ },
+ "The Siege of Paris has a Castle, standing or paid for": {
+  "region": "The Siege of Paris: Castle"
+ },
+ "The Siege of Paris has a Dock, standing or paid for": {
+  "region": "The Siege of Paris: Dock"
+ },
+ "The Siege of Paris has a Donjon, standing or paid for": {
+  "region": "The Siege of Paris: Donjon"
+ },
+ "The Siege of Paris has a Farm, standing or paid for": {
+  "region": "The Siege of Paris: Farm"
+ },
+ "The Siege of Paris has a Feitoria, standing or paid for": {
+  "region": "The Siege of Paris: Feitoria"
+ },
+ "The Siege of Paris has a Fish Trap, standing or paid for": {
+  "region": "The Siege of Paris: Fish Trap"
+ },
+ "The Siege of Paris has a Folwark, standing or paid for": {
+  "region": "The Siege of Paris: Folwark"
+ },
+ "The Siege of Paris has a Fortified Church, standing or paid for": {
+  "region": "The Siege of Paris: Fortified Church"
+ },
+ "The Siege of Paris has a Harbor, standing or paid for": {
+  "region": "The Siege of Paris: Harbor"
+ },
+ "The Siege of Paris has a House, standing or paid for": {
+  "region": "The Siege of Paris: House"
+ },
+ "The Siege of Paris has a Krepost, standing or paid for": {
+  "region": "The Siege of Paris: Krepost"
+ },
+ "The Siege of Paris has a Lumber Camp, standing or paid for": {
+  "region": "The Siege of Paris: Lumber Camp"
+ },
+ "The Siege of Paris has a Market, standing or paid for": {
+  "region": "The Siege of Paris: Market"
+ },
+ "The Siege of Paris has a Mill, standing or paid for": {
+  "region": "The Siege of Paris: Mill"
+ },
+ "The Siege of Paris has a Mining Camp, standing or paid for": {
+  "region": "The Siege of Paris: Mining Camp"
+ },
+ "The Siege of Paris has a Monastery, standing or paid for": {
+  "region": "The Siege of Paris: Monastery"
+ },
+ "The Siege of Paris has a Mule Cart, standing or paid for": {
+  "region": "The Siege of Paris: Mule Cart"
+ },
+ "The Siege of Paris has a Palisade Gate, standing or paid for": {
+  "region": "The Siege of Paris: Palisade Gate"
+ },
+ "The Siege of Paris has a Palisade Wall, standing or paid for": {
+  "region": "The Siege of Paris: Palisade Wall"
+ },
+ "The Siege of Paris has a Pasture, standing or paid for": {
+  "region": "The Siege of Paris: Pasture"
+ },
+ "The Siege of Paris has a Settlement, standing or paid for": {
+  "region": "The Siege of Paris: Settlement"
+ },
+ "The Siege of Paris has a Siege Workshop, standing or paid for": {
+  "region": "The Siege of Paris: Siege Workshop"
+ },
+ "The Siege of Paris has a Stable, standing or paid for": {
+  "region": "The Siege of Paris: Stable"
+ },
+ "The Siege of Paris has a Stone Gate, standing or paid for": {
+  "region": "The Siege of Paris: Stone Gate"
+ },
+ "The Siege of Paris has a Stone Wall, standing or paid for": {
+  "region": "The Siege of Paris: Stone Wall"
+ },
+ "The Siege of Paris has a Town Center, standing or paid for": {
+  "region": "The Siege of Paris: Town Center"
+ },
+ "The Siege of Paris has a University, standing or paid for": {
+  "region": "The Siege of Paris: University"
+ },
+ "The Siege of Paris has a Watch Tower, standing or paid for": {
+  "region": "The Siege of Paris: Watch Tower"
+ },
+ "The Siege of Paris has a Wonder, standing or paid for": {
+  "region": "The Siege of Paris: Wonder"
+ },
+ "The Siege of Paris has an Archery Range, standing or paid for": {
+  "region": "The Siege of Paris: Archery Range"
+ },
+ "The Siege of Paris has an Outpost, standing or paid for": {
+  "region": "The Siege of Paris: Outpost"
+ },
+ "The Walls of Constantinople has a Barracks, standing or paid for": {
+  "region": "The Walls of Constantinople: Barracks"
+ },
+ "The Walls of Constantinople has a Blacksmith, standing or paid for": {
+  "region": "The Walls of Constantinople: Blacksmith"
+ },
+ "The Walls of Constantinople has a Bombard Tower, standing or paid for": {
+  "region": "The Walls of Constantinople: Bombard Tower"
+ },
+ "The Walls of Constantinople has a Caravanserai, standing or paid for": {
+  "region": "The Walls of Constantinople: Caravanserai"
+ },
+ "The Walls of Constantinople has a Castle, standing or paid for": {
+  "region": "The Walls of Constantinople: Castle"
+ },
+ "The Walls of Constantinople has a Dock, standing or paid for": {
+  "region": "The Walls of Constantinople: Dock"
+ },
+ "The Walls of Constantinople has a Donjon, standing or paid for": {
+  "region": "The Walls of Constantinople: Donjon"
+ },
+ "The Walls of Constantinople has a Farm, standing or paid for": {
+  "region": "The Walls of Constantinople: Farm"
+ },
+ "The Walls of Constantinople has a Feitoria, standing or paid for": {
+  "region": "The Walls of Constantinople: Feitoria"
+ },
+ "The Walls of Constantinople has a Fish Trap, standing or paid for": {
+  "region": "The Walls of Constantinople: Fish Trap"
+ },
+ "The Walls of Constantinople has a Folwark, standing or paid for": {
+  "region": "The Walls of Constantinople: Folwark"
+ },
+ "The Walls of Constantinople has a Fortified Church, standing or paid for": {
+  "region": "The Walls of Constantinople: Fortified Church"
+ },
+ "The Walls of Constantinople has a Harbor, standing or paid for": {
+  "region": "The Walls of Constantinople: Harbor"
+ },
+ "The Walls of Constantinople has a House, standing or paid for": {
+  "region": "The Walls of Constantinople: House"
+ },
+ "The Walls of Constantinople has a Krepost, standing or paid for": {
+  "region": "The Walls of Constantinople: Krepost"
+ },
+ "The Walls of Constantinople has a Lumber Camp, standing or paid for": {
+  "region": "The Walls of Constantinople: Lumber Camp"
+ },
+ "The Walls of Constantinople has a Market, standing or paid for": {
+  "region": "The Walls of Constantinople: Market"
+ },
+ "The Walls of Constantinople has a Mill, standing or paid for": {
+  "region": "The Walls of Constantinople: Mill"
+ },
+ "The Walls of Constantinople has a Mining Camp, standing or paid for": {
+  "region": "The Walls of Constantinople: Mining Camp"
+ },
+ "The Walls of Constantinople has a Monastery, standing or paid for": {
+  "region": "The Walls of Constantinople: Monastery"
+ },
+ "The Walls of Constantinople has a Mule Cart, standing or paid for": {
+  "region": "The Walls of Constantinople: Mule Cart"
+ },
+ "The Walls of Constantinople has a Palisade Gate, standing or paid for": {
+  "region": "The Walls of Constantinople: Palisade Gate"
+ },
+ "The Walls of Constantinople has a Palisade Wall, standing or paid for": {
+  "region": "The Walls of Constantinople: Palisade Wall"
+ },
+ "The Walls of Constantinople has a Pasture, standing or paid for": {
+  "region": "The Walls of Constantinople: Pasture"
+ },
+ "The Walls of Constantinople has a Settlement, standing or paid for": {
+  "region": "The Walls of Constantinople: Settlement"
+ },
+ "The Walls of Constantinople has a Siege Workshop, standing or paid for": {
+  "region": "The Walls of Constantinople: Siege Workshop"
+ },
+ "The Walls of Constantinople has a Stable, standing or paid for": {
+  "region": "The Walls of Constantinople: Stable"
+ },
+ "The Walls of Constantinople has a Stone Gate, standing or paid for": {
+  "region": "The Walls of Constantinople: Stone Gate"
+ },
+ "The Walls of Constantinople has a Stone Wall, standing or paid for": {
+  "region": "The Walls of Constantinople: Stone Wall"
+ },
+ "The Walls of Constantinople has a Town Center, standing or paid for": {
+  "region": "The Walls of Constantinople: Town Center"
+ },
+ "The Walls of Constantinople has a University, standing or paid for": {
+  "region": "The Walls of Constantinople: University"
+ },
+ "The Walls of Constantinople has a Watch Tower, standing or paid for": {
+  "region": "The Walls of Constantinople: Watch Tower"
+ },
+ "The Walls of Constantinople has a Wonder, standing or paid for": {
+  "region": "The Walls of Constantinople: Wonder"
+ },
+ "The Walls of Constantinople has an Archery Range, standing or paid for": {
+  "region": "The Walls of Constantinople: Archery Range"
+ },
+ "The Walls of Constantinople has an Outpost, standing or paid for": {
+  "region": "The Walls of Constantinople: Outpost"
+ }
+}

@@ -131,12 +131,18 @@ class EasySourceEquivalenceBase(bases.Age2RuleTestBase):
             scenario.economy.has_easy_source(resource).resolve(self.world)
             for scenario, resource in questions
         ]
+        states = self.states()
         return {
             "questions": [
                 f"{scenario.scenario.name}.{resource.name}" for scenario, resource in questions
             ],
             "states": [
-                "".join("1" if rule(state) else "0" for rule in rules) for state in self.states()
+                "".join("1" if rule(state) else "0" for rule in rules) for state in states
+            ],
+            "open": [
+                "".join("1" if state.can_reach_region(scenario.scenario.scenario_name, self.world.player)
+                        else "0" for scenario, _ in questions)
+                for state in states
             ],
         }
 
@@ -157,10 +163,11 @@ class TestEveryEasySourceAnswersAsBefore(EasySourceEquivalenceBase):
                 self.build_seeded(**options)
                 now = self.easy_source_answers()
                 self.assertEqual(before[name]["questions"], now["questions"])
-                answer_pairs = zip(before[name]["states"], now["states"])
+                answer_pairs = zip(before[name]["states"], now["states"], now["open"])
                 moved = [
-                    index for index, (old, new) in enumerate(answer_pairs)
-                    if old != new
+                    index for index, (old, new, opened) in enumerate(answer_pairs)
+                    if any(was != answer for was, answer, scenario_open in zip(old, new, opened)
+                           if scenario_open == "1")
                 ]
                 self.assertEqual(len(before[name]["states"]), len(now["states"]))
                 self.assertEqual([], moved)

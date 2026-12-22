@@ -48,11 +48,31 @@ class ScenarioBuildingLogic:
     def can_build(self, building: Age2BuildingData) -> Rule:
         return self.can_build_unpaid(building) & self.can_pay_for(building)
 
+    def can_build_paid_for(self, building: Age2BuildingData) -> Rule:
+        return self.can_build_unpaid(building) & self.can_pay_some_for(building)
+
+    def can_build_seeded(self, building: Age2BuildingData) -> Rule:
+        return self.can_build_unpaid(building) & self.can_pay_seed_for(building)
+
     def can_pay_for(self, building: Age2BuildingData) -> Rule:
+        return self.can_pay_some_for(building) | self.can_pay_seed_for(building)
+
+    def can_pay_some_for(self, building: Age2BuildingData) -> Rule:
         if building is Age2BuildingData.TOWN_CENTER:
             return (Has(Age2ItemData.TOWN_CENTER_WOOD.item_name)
                     & Has(Age2ItemData.TOWN_CENTER_STONE.item_name))
-        rule = self.scenario.can_buy(building) & self.scenario.ages.can_advance(building.age)
+        return self._in_its_age(building, self.scenario.economy.can_pay_some(building.cost))
+
+    def can_pay_seed_for(self, building: Age2BuildingData) -> Rule:
+        if not self.pays_with_seed(building):
+            return False_()
+        return self._in_its_age(building, self.scenario.can_pay_with_seed(building))
+
+    def pays_with_seed(self, building: Age2BuildingData) -> bool:
+        return building is not Age2BuildingData.TOWN_CENTER and self.scenario.is_seeded(building)
+
+    def _in_its_age(self, building: Age2BuildingData, price: Rule) -> Rule:
+        rule = price & self.scenario.ages.can_advance(building.age)
         prerequisite = self.buildings.prerequisite(building)
         if prerequisite is not None:
             rule = rule & self.scenario.has_building(prerequisite)

@@ -4,6 +4,7 @@ import sys
 
 from BaseClasses import CollectionState
 from NetUtils import JSONMessagePart
+from rule_builder.rules import Rule
 
 from test.bases import WorldTestBase
 from test.general import setup_solo_multiworld
@@ -12,6 +13,7 @@ from .. import Age2World, AGE2_DE
 from ..explain.Layout import SAYS
 from ..items.Items import Resource
 from ..logic.custom_logic.EconomyRoutes import EconomyRoutesYield, Strength
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
 
 
 def own_easy_source(scenario_logic, resource: Resource):
@@ -23,6 +25,14 @@ def own_easy_source(scenario_logic, resource: Resource):
         among=frozenset(route.name for route in routes.scenario_specific_routes()),
     )
 
+
+
+def building_entrances(world: Age2World, kind: str) -> dict[tuple, ScenarioBuildingEntrance]:
+    return {
+        (entrance.scenario, entrance.building): entrance
+        for entrance in world.multiworld.get_entrances(world.player)
+            if isinstance(entrance, ScenarioBuildingEntrance) and entrance.kind == kind
+    }
 
 class Age2TestBase(WorldTestBase):
     game = AGE2_DE
@@ -94,6 +104,13 @@ class Age2RuleTestBase(unittest.TestCase):
         state.sweep_for_advancements()
         return state
 
+    def with_every_scenario_open(self, state: CollectionState) -> CollectionState:
+        for location in self.multiworld.get_filled_locations(self.world.player):
+            if location.name.startswith("Complete "):
+                state.collect(location.item, prevent_sweep=True)
+        state.sweep_for_advancements()
+        return state
+
     def state_with(self, *item_names: str) -> CollectionState:
         """The opposite of state_without: the precollected items and nothing but the ones named.
         A name repeated collects that many copies, for progressive items. It does not sweep -
@@ -136,3 +153,6 @@ class Age2RuleTestBase(unittest.TestCase):
         rule = self.multiworld.get_location(location_name, self.world.player).access_rule
         dependencies = getattr(rule, "item_dependencies", None)
         return set(dependencies()) if dependencies else set()
+
+    def rule_items(self, rule: Rule) -> set[str]:
+        return set(rule.resolve(self.world).item_dependencies())

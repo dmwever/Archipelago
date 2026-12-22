@@ -43,7 +43,7 @@ class HunnicHorseTestBase(Age2RuleTestBase):
 
     def ways_into(self, target):
         return {(entrance.kind, entrance.via)
-                for region in self.world.unit_regions.regions
+                for region in self.world.regions.units.unit_regions
                 if region.target is target
                 for entrance in region.entrances}
 

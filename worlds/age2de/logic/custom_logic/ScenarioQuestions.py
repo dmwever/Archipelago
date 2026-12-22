@@ -287,28 +287,6 @@ class ScenarioCanAdvance(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
 
 @dataclass
-class ScenarioHasBuilding(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
-
-    building: Age2BuildingData
-
-    @override
-    def key(self) -> tuple:
-        return (type(self).__name__, self.scenario, self.building)
-
-    @override
-    def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return (
-            scenario.starting_state.starts_with_building[self.building]
-            | scenario.buildings.can_build(self.building)
-        )
-
-    @override
-    def describe(self, scenario: Age2ScenarioData) -> str:
-        building = self.building.building_name
-        return f"{scenario.scenario_name} has {a_or_an(building)} {building}, standing or paid for"
-
-
-@dataclass
 class ScenarioHasEconomyRoutes(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
 
     @override

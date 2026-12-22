@@ -69,10 +69,7 @@ class TestTheAnswerAgreesWithTheRule(ExplainTestBase):
                         for route in routes_for(self.world, data)
                             for scenario in self.world.pool.scenarios.included
                 )
-                location = self.multiworld.get_location(name, self.world.player)
-                # A scenario's own location leaves its unlock to the region it sits in.
-                holds = (location.can_reach(state) if isinstance(data, Age2ScenarioLocationData)
-                         else location.access_rule(state))
+                holds = self.multiworld.get_location(name, self.world.player).can_reach(state)
                 with self.subTest(name):
                     self.assertEqual(holds, available)
 

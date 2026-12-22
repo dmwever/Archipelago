@@ -8,7 +8,9 @@ from ..Options import ExistingTechs, Techsanity
 from ..items.Items import Age2ItemData
 from ..locations.Ages import SHUFFLED_AGES, Age2AgeData
 from ..locations.Buildings import Age2BuildingData
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 from .bases import Age2RuleTestBase
+from . import bases
 
 
 AGE_ITEMS = [age.item.item_name for age in SHUFFLED_AGES]
@@ -75,12 +77,12 @@ class TestShuffleAgesOn(Age2RuleTestBase):
         for name in AGE_ITEMS:
             self.assertEqual(pooled.count(name), 1, name)
 
-    def test_the_age_locations_live_where_the_buildings_do(self):
+    def test_the_age_locations_live_in_the_ages_region(self):
         self.build(shuffle_ages=True)
         for age in SHUFFLED_AGES:
             with self.subTest(age=age.name):
                 location = self.multiworld.get_location(age.location_name, self.world.player)
-                self.assertEqual(location.parent_region.name, "Can Build")
+                self.assertEqual(location.parent_region.name, "Ages")
 
 
 class TestAgeRowsMatchTheOpeningAge(Age2RuleTestBase):
@@ -191,7 +193,7 @@ class TestAttila1(Age2RuleTestBase):
         world = self.build(shuffle_buildings={"Base", "Economy", "Tech", "Military"})
         attila_1 = [s for s in world.rules.logic.scenarios
                     if s.scenario.name == "AP_ATTILA_1"][0]
-        wanted = set(attila_1.has_base().resolve(world).item_dependencies())
+        wanted = self.rule_items(attila_1.has_base())
         self.assertIn(Age2ItemData.AP_ATTILA_1_ATTILAS_CAMP.item_name, wanted)
         self.assertIn(Age2ItemData.AP_ATTILA_1_ROMAN_VILLAGERS.item_name, wanted)
         self.assertIn(Age2ItemData.TOWN_CENTER.item_name, wanted)
@@ -221,9 +223,10 @@ class TestMultipleSlots(Age2RuleTestBase):
         alone = solo.worlds[1]
         for step in ("create_regions", "create_items", "set_rules"):
             getattr(alone, step)()
-        self.assertEqual(
-            set(second.get_entrance("Mill").access_rule.item_dependencies()),
-            set(alone.get_entrance("Mill").access_rule.item_dependencies()))
+        def paid_for(world: Age2World) -> dict[str, set[str]]:
+            return {entrance.name: set(entrance.access_rule.item_dependencies())
+                    for entrance in bases.building_entrances(world, ScenarioBuildingEntranceKind.paid_for).values()}
+        self.assertEqual(paid_for(alone), paid_for(second))
 
 
 class TestAgeEventsNeedAnAdvance(Age2RuleTestBase):

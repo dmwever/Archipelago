@@ -6,7 +6,6 @@ from ..Options import Goal
 
 from .goal_logic import GoalLogic
 
-from ..locations.Buildings import Age2BuildingData
 from ..locations.connections import ScenarioDataLogic
 from .ScenarioLogic import ScenarioLogic
 from .age_logic import AgeLogic
@@ -55,12 +54,7 @@ class Logic:
         for campaign in world.pool.campaigns.enabled:
             for scenario in world.pool.scenarios.in_campaign(campaign):
                 self.scenarios.append(ScenarioLogic(self, scenario.logic(self), scenario))
-    
-        for tech in Age2TechData:
-            self._can_research[tech] = Or(*[
-                scenario.is_unlocked() & scenario.techs.can_research(tech)
-                for scenario in self.scenarios])
-        
+
         self._by_scenario = {logic.scenario: logic for logic in self.scenarios}
         self.ages.set_can_reach_age(self.scenarios)
         
@@ -88,16 +82,10 @@ class Logic:
 
 
     def can_research_anywhere(self, tech: Age2TechData) -> Rule:
+        if tech not in self._can_research:
+            self._can_research[tech] = Or(*[
+                scenario.is_unlocked() & scenario.techs.can_research(tech)
+                for scenario in self.scenarios])
         return self._can_research[tech]
 
-    def hands_over_anywhere(self, tech: Age2TechData) -> bool:
-        return any(tech in scenario.starting_state.obtains_tech for scenario in self.scenarios)
 
-    def starts_with_building_anywhere(self, building: Age2BuildingData) -> Rule:
-        return Or(*[scenario.is_unlocked() & scenario.starting_state.starts_with_building[building]
-                    for scenario in self.scenarios])
-
-    def can_build_anywhere(self, building: Age2BuildingData) -> Rule:
-        """The Build location: putting it up, paid for."""
-        return Or(*[scenario.is_unlocked() & scenario.buildings.can_build(building)
-                    for scenario in self.scenarios])

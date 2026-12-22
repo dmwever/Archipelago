@@ -8,14 +8,15 @@ from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
 
-from rule_builder.rules import False_, Has, Or, Rule, True_
+from rule_builder.rules import CanReachRegion, False_, Has, Or, Rule, True_
 
 from ..items.Items import Age2ItemData, Resource
 from .built_once import built_once
 from .custom_logic.EconomyRoutes import Strength
 from .custom_logic.Named import Named
-from .custom_logic.ScenarioQuestions import ScenarioHasBuilding, a_or_an
+from .custom_logic.ScenarioQuestions import a_or_an
 from ..locations.Players import Age2PlayerData
+from ..regions.scenarios.ScenarioBuildingRegions import scenario_building
 
 if TYPE_CHECKING:
     from ..locations.Scenarios import Age2ScenarioData
@@ -186,8 +187,13 @@ class ScenarioLogic:
         }
         return Has(seed.item_name) & self.logic.resources.has_amounts(banked)
 
+    @built_once
     def has_building(self, building: Age2BuildingData) -> Rule:
-        return ScenarioHasBuilding(scenario=self.scenario, building=building)
+        name = building.building_name
+        return Named(
+            CanReachRegion(scenario_building(self.scenario, building)),
+            label=f"{self.scenario.scenario_name} has {a_or_an(name)} {name}, standing or paid for",
+        )
 
     @built_once
     def has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:

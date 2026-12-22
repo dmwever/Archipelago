@@ -42,7 +42,7 @@ class UnitRules:
         return rule if rule is not None else False_()
 
     def set_rules(self):
-        for region in self.world.unit_regions.regions:
+        for region in self.world.regions.units.unit_regions:
             for entrance in region.entrances:
                 self.world.set_rule(entrance, self.entrance_rule(region, entrance))
             for location in region.unit_locations:

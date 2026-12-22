@@ -5,7 +5,7 @@ import unittest
 from typing import Iterable, Iterator
 
 from BaseClasses import Entrance, Location
-from rule_builder.rules import And, Has, HasAll, HasAllCounts, NestedRule, Or, Rule, WrapperRule
+from rule_builder.rules import And, CanReachRegion, Has, HasAll, HasAllCounts, NestedRule, Or, Rule, WrapperRule
 from test.general import setup_solo_multiworld
 
 from .. import Age2World
@@ -40,6 +40,8 @@ from ..Options import (
     Techsanity,
     Unitsanity,
 )
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
+from . import bases
 
 ALLOWLIST = pathlib.Path(__file__).with_name("never_bare_allowlist.txt")
 
@@ -94,8 +96,9 @@ type Subject = tuple[str, object, frozenset[Resource]]
 
 class BareAsks:
 
-    def __init__(self, subjects: dict[str, Subject]) -> None:
-        self.subjects = subjects
+    def __init__(self, world: Age2World) -> None:
+        self.world = world
+        self.subjects = subjects(world.rules.logic)
         self.bare_asks_by_rule: dict[tuple[int, frozenset[Resource]], frozenset[str]] = {}
         self.paid_by_rule: dict[int, frozenset[Resource]] = {}
         self.economies: dict[int, EconomyRoutes.Resolved] = {}
@@ -147,6 +150,11 @@ class BareAsks:
             return self.paid_by_seed_items([name for name, _ in rule.item_counts])
         if isinstance(rule, Or.Resolved):
             return frozenset.intersection(*[self.pays_for(child) for child in rule.children])
+        if isinstance(rule, CanReachRegion.Resolved):
+            ways = self.world.regions.explain_entrance_rules(rule.region_name)
+            paid = frozenset.intersection(*[self.pays_for(way) for way in ways.children])
+            buildable = self.buildable_in(ways)
+            return paid | own_cost(self.asks(buildable)[1]) if buildable is not None else paid
         if isinstance(rule, (And.Resolved, AgeUpRequirement.Resolved)):
             return frozenset().union(*[self.pays_for(child) for child in rule.children])
         unasked_question = isinstance(rule, ScenarioQuestion.Resolved) and not question
@@ -222,7 +230,7 @@ def maximal_world(existing_techs: int) -> Age2World:
     return world
 
 def bare_asks(world: Age2World) -> set[str]:
-    walk = BareAsks(subjects(world.rules.logic))
+    walk = BareAsks(world)
     found: set[str] = set()
     for spot in spots_with_rules(world):
         found.update(
@@ -311,8 +319,12 @@ def spots_with_rules(world: Age2World) -> list[Spot]:
     ]
 
 def bare_asks_at(world: Age2World, location: Location) -> set[str]:
-    walk = BareAsks(subjects(world.rules.logic))
-    return set(walk.bare_asks_under(location.access_rule, frozenset()))
+    walk = BareAsks(world)
+    if isinstance(location.access_rule, Rule.Resolved):
+        rules = [location.access_rule]
+    else:
+        rules = list(world.regions.explain_entrance_rules(location.parent_region.name).children)
+    return {found for rule in rules for found in walk.bare_asks_under(rule, frozenset())}
 
 def findings() -> set[str]:
     return set().union(*[
@@ -348,7 +360,7 @@ class TestNothingIsAskedBare(unittest.TestCase):
         bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY)
         added = (
             f"{location.name}: The Scourge of God can build a University "
-            "(unpaid: food, gold, stone)"
+            "(unpaid: food, gold, stone, wood)"
         )
         with self.rule_added(location, bare.resolve(world), world):
             return added, findings()
@@ -386,11 +398,40 @@ class TestNothingIsAskedBare(unittest.TestCase):
     @contextlib.contextmanager
     def rule_added(location: Location, rule: Rule.Resolved, world: Age2World) -> Iterator[None]:
         original = location.access_rule
-        location.access_rule = And.Resolved((original, rule), player=world.player)
+        location.access_rule = (And.Resolved((original, rule), player=world.player)
+                                if isinstance(original, Rule.Resolved) else rule)
         try:
             yield
         finally:
             location.access_rule = original
+
+class TestTheWalkFollowsRegions(unittest.TestCase):
+
+    def test_an_unpaid_entrance_into_a_building_region_is_named(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        entrance = bases.building_entrances(world, ScenarioBuildingEntranceKind.paid_for)[
+            (Age2ScenarioData.AP_ATTILA_1, Age2BuildingData.UNIVERSITY)]
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY).resolve(world)
+        original = entrance.access_rule
+        entrance.access_rule = bare
+        try:
+            found = findings()
+        finally:
+            entrance.access_rule = original
+        self.assertIn(
+            f"{entrance.name}: The Scourge of God can build a University "
+            "(unpaid: food, gold, stone, wood)",
+            found,
+        )
+
+    def test_a_region_pays_for_its_building(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        walk = BareAsks(world)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        university = scourge.has_building(Age2BuildingData.UNIVERSITY).resolve(world)
+        self.assertLessEqual(own_cost(Age2BuildingData.UNIVERSITY), walk.pays_for(university))
+
 
 class TestTheWalkCountsTheAdvance(unittest.TestCase):
 
@@ -420,7 +461,7 @@ class TestTheWalkCountsTheAdvance(unittest.TestCase):
         bare = scourge.ages.has_reached(Age2AgeData.FEUDAL)
         with TestNothingIsAskedBare.rule_added(location, bare.resolve(world), world):
             found = bare_asks_at(world, location)
-        self.assertIn("The Scourge of God has reached the Feudal Age (unpaid: food, stone)", found)
+        self.assertIn("The Scourge of God has reached the Feudal Age (unpaid: food, stone, wood)", found)
 
     def test_an_age_the_scenario_starts_in_costs_nothing(self):
         world = maximal_world(ExistingTechs.option_vanilla)
@@ -438,7 +479,7 @@ class TestTheWalkCostsTheBuildingItIsTrainedOrResearchedAt(unittest.TestCase):
     def bare_asks_in(self, rule: Rule) -> set[str]:
         world = maximal_world(ExistingTechs.option_vanilla)
         resolved = rule.resolve(world)
-        walk = BareAsks(subjects(world.rules.logic))
+        walk = BareAsks(world)
         return set(walk.bare_asks_under(resolved, frozenset()))
 
     def scourge(self) -> ScenarioLogic:

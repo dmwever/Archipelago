@@ -84,12 +84,18 @@ class TestTechPool(TechPoolTestBase):
 
 
 class TestResearchRegions(TechPoolTestBase):
-    def test_a_tech_lives_in_the_region_of_the_building_that_researches_it(self):
+    def test_research_sits_in_its_tech_region_entered_from_its_building(self):
         pool = self.pool(techsanity=Techsanity.option_all,
                          shuffle_unique_techs=ShuffleUniqueTechs.option_shuffled)
         for tech in pool:
-            region = self.world.multiworld.get_region(tech.buildings[0].item.item_name, 1)
-            self.assertIn(tech.location_name, [l.name for l in region.locations], tech.name)
+            with self.subTest(tech=tech.name):
+                name = tech.location_name.removeprefix("Research ")
+                location = self.world.multiworld.get_location(tech.location_name, 1)
+                self.assertEqual(f"{name} researched", location.parent_region.name)
+                building = tech.buildings[0].item.item_name
+                self.assertIn((f"{name} at {building}", building),
+                              [(entrance.name, entrance.parent_region.name)
+                               for entrance in location.parent_region.entrances])
 
     def test_every_pooled_tech_got_a_location_and_nothing_else_did(self):
         pool = self.pool(techsanity=Techsanity.option_all)
@@ -125,8 +131,8 @@ class TestResearchRegions(TechPoolTestBase):
                   if location.name.startswith("Research ")]
         self.assertEqual(len(placed), len(set(placed)))
         for tech in self.world.pool.techs.shuffled:
-            region = self.world.multiworld.get_region(tech.buildings[0].item.item_name, 1)
-            self.assertIn(tech.location_name, [l.name for l in region.locations], tech.name)
+            region = self.world.multiworld.get_location(tech.location_name, 1).parent_region
+            self.assertEqual([tech.location_name], [l.name for l in region.locations], tech.name)
 
 
 class TestReplacementEntrances(TechPoolTestBase):
@@ -150,13 +156,15 @@ class TestReplacementEntrances(TechPoolTestBase):
         self.pool(techsanity=Techsanity.option_all,
                   enabled_campaigns={"Attila the Hun", "Joan of Arc"})
         mw = self.world.multiworld
-        self.assertEqual(mw.get_location("Research Horse Collar", 1).parent_region.name,
-                         "Mill")
+        region = mw.get_location("Research Horse Collar", 1).parent_region
+        self.assertEqual(region.name, "Horse Collar researched")
+        self.assertEqual({"Horse Collar at Mill", "Horse Collar at Settlement"},
+                         {entrance.name for entrance in region.entrances})
         # The replacement gets its own region for logic, but holds no location --
         # no technology names it first.
         self.assertEqual(len(mw.get_region("Settlement", 1).locations), 0)
 
-    def test_the_cross_entrance_is_free_and_the_building_entrances_carry_the_rule(self):
+    def test_the_cross_entrance_is_free(self):
         self.pool(techsanity=Techsanity.option_all,
                   enabled_campaigns={"Attila the Hun", "Joan of Arc"})
         mw = self.world.multiworld
@@ -165,24 +173,12 @@ class TestReplacementEntrances(TechPoolTestBase):
         self.assertIs(cross.parent_region, mw.get_region("Settlement", 1))
         self.assertTrue(cross.access_rule(CollectionState(mw)))
 
-        mill_entrances = [e for e in mill.entrances if e is not cross]
-        settlement_entrances = mw.get_region("Settlement", 1).entrances
-        for has_mill, has_settlement in ((False, False), (True, False),
-                                         (False, True), (True, True)):
-            with self.subTest(mill=has_mill, settlement=has_settlement):
-                for entrance in mill_entrances:
-                    entrance.access_rule = lambda state, v=has_mill: v
-                for entrance in settlement_entrances:
-                    entrance.access_rule = lambda state, v=has_settlement: v
-                state = CollectionState(mw)
-                self.assertEqual(state.can_reach(mill), has_mill or has_settlement)
-
     def test_nothing_is_added_when_no_civilization_has_the_replacement(self):
         Age2CivData.FRANKS.included_buildings = self.was
         self.pool(techsanity=Techsanity.option_all,
                   enabled_campaigns={"Attila the Hun", "Joan of Arc"})
-        extra = [e.name for e in self.world.multiworld.get_region("Can Build", 1).exits
-                 if " to " in e.name]
+        extra = [e.name for e in self.world.multiworld.get_entrances(1)
+                 if "Settlement" in e.name]
         self.assertEqual(extra, [])
 
 
