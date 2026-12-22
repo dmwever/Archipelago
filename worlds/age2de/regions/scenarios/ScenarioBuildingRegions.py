@@ -45,7 +45,8 @@ class ScenarioBuildingEntranceKind:
 
 class ScenarioBuildingEntrance(Entrance):
     def __init__(self, player: int, name: str, parent: Region, scenario: Age2ScenarioData,
-                 building: Age2BuildingData, via: Age2ScenarioData | Age2BuildingData, kind: str) -> None:
+                 building: Age2BuildingData, via: Age2ScenarioData | Age2BuildingData,
+                 kind: str) -> None:
         super().__init__(player, name, parent)
         self.scenario = scenario
         self.building = building
