@@ -389,6 +389,21 @@ class TestNothingIsAskedBare(unittest.TestCase):
         finally:
             location.access_rule = original
 
+@contextlib.contextmanager
+def entrance_rule_replaced(
+    entrance: Entrance,
+    rule: Rule.Resolved,
+    world: Age2World,
+) -> Iterator[None]:
+    original = entrance.access_rule
+    explained = dict(world.regions._entrance_rules)
+    entrance.access_rule = rule
+    try:
+        yield
+    finally:
+        entrance.access_rule = original
+        world.regions._entrance_rules = explained
+
 class TestTheWalkFollowsRegions(unittest.TestCase):
 
     def test_an_unpaid_entrance_into_a_building_region_is_named(self):
@@ -397,12 +412,8 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
             (Age2ScenarioData.AP_ATTILA_1, Age2BuildingData.UNIVERSITY)]
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY).resolve(world)
-        original = entrance.access_rule
-        entrance.access_rule = bare
-        try:
+        with entrance_rule_replaced(entrance, bare, world):
             found = findings()
-        finally:
-            entrance.access_rule = original
         self.assertIn(
             f"{entrance.name}: The Scourge of God can build a University "
             "(unpaid: food, gold, stone, wood)",
@@ -422,12 +433,8 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
         entrance = world.multiworld.get_entrance("The Scourge of God: Advance to Feudal Age", world.player)
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         bare = scourge.ages.has_reached(Age2AgeData.FEUDAL).resolve(world)
-        original = entrance.access_rule
-        entrance.access_rule = bare
-        try:
+        with entrance_rule_replaced(entrance, bare, world):
             found = findings()
-        finally:
-            entrance.access_rule = original
         self.assertIn(
             f"{entrance.name}: The Scourge of God has reached the Feudal Age (unpaid: food, stone, wood)",
             found,
@@ -446,14 +453,8 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
             "The Scourge of God: Wood at Scale from Lumberjacks with a Base", world.player)
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY).resolve(world)
-        original = entrance.access_rule
-        explained = dict(world.regions._entrance_rules)
-        entrance.access_rule = bare
-        try:
+        with entrance_rule_replaced(entrance, bare, world):
             found = findings()
-        finally:
-            entrance.access_rule = original
-            world.regions._entrance_rules = explained
         self.assertIn(
             f"{entrance.name}: The Scourge of God can build a University "
             "(unpaid: food, gold, stone, wood)",
