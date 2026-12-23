@@ -18,7 +18,7 @@ def _past_dark(age: Age2AgeData | None) -> str:
     """" in the Castle Age" - nothing for the Dark Age, which any tier will do for."""
     if age is None or age is Age2AgeData.DARK:
         return ""
-    return f" in the {age.location_name.removeprefix('Reach ')}"
+    return f" in the {age.age_name}"
 
 
 class ScenarioMilitaryLogic:
@@ -85,7 +85,7 @@ class ScenarioMilitaryLogic:
 
     @built_once
     def counters(self, target: Age2UnitLineData, age: Age2AgeData) -> Rule:
-        age_name = age.location_name.removeprefix("Reach ")
+        age_name = age.age_name
         return self.scenario.named(f"counters the {target.line_name} in the {age_name}",
                                    self.scenario.units.can_counter(target, age))
 

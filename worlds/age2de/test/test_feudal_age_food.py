@@ -4,6 +4,7 @@ from ..Options import ExistingTechs, PartnerTrade, ShuffleVillager, Unitsanity
 from ..items.Items import CATEGORY_TO_ITEMS, Age2ItemData, Resource, StartingResources
 from ..locations.Ages import Age2AgeData
 from ..locations.Scenarios import Age2ScenarioData
+from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 
 FEUDAL_AGE_FOOD = "Feudal Age Food"
 
@@ -74,8 +75,7 @@ class TestTheFeudalPriceTakesFeudalAgeFood(AgePriceTestBase):
     FEUDAL_AGE = Age2AgeData.FEUDAL.item.item_name
 
     def feudal_price_holds(self, state) -> bool:
-        scourge = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
-        return self.holds(scourge.ages.can_advance(Age2AgeData.FEUDAL), state)
+        return self.can_reach_region(ScenarioAgeRegion.region_name(Age2ScenarioData.AP_ATTILA_1, Age2AgeData.FEUDAL), state)
 
     def test_with_no_food_route_feudal_age_food_pays_it(self):
         self.build_starving(easy=(Resource.FOOD,), some=(Resource.FOOD,),

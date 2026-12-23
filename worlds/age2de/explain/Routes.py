@@ -58,7 +58,7 @@ class Route:
     def label(self) -> str:
         """"Trains it at the Castle or Krepost in the Castle Age", as plain text."""
         at = f" at the {building_names(self.at)}" if self.at else ""
-        age = f" in the {age_name(self.age)}" if self.age is not None else ""
+        age = f" in the {self.age.age_name}" if self.age is not None else ""
         return f"{self.action}{at}{age}"
 
 
@@ -246,5 +246,3 @@ def building_names(buildings) -> str:
     return " or ".join(building.building_name for building in buildings)
 
 
-def age_name(age: Age2AgeData) -> str:
-    return age.location_name.removeprefix("Reach ")

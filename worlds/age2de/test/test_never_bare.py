@@ -433,6 +433,30 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
         self.assertLessEqual(own_cost(Age2BuildingData.UNIVERSITY), walk.pays_for(university))
 
 
+    def test_an_unpaid_entrance_into_an_age_region_is_named(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        entrance = world.multiworld.get_entrance("The Scourge of God: Advance to Feudal Age", world.player)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        bare = scourge.ages.has_reached(Age2AgeData.FEUDAL).resolve(world)
+        original = entrance.access_rule
+        entrance.access_rule = bare
+        try:
+            found = findings()
+        finally:
+            entrance.access_rule = original
+        self.assertIn(
+            f"{entrance.name}: The Scourge of God has reached the Feudal Age (unpaid: food, stone, wood)",
+            found,
+        )
+
+    def test_an_age_region_pays_for_its_advance(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        walk = BareAsks(world)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        feudal = scourge.ages.can_advance(Age2AgeData.FEUDAL).resolve(world)
+        self.assertLessEqual(advance_cost(scourge, Age2AgeData.FEUDAL), walk.pays_for(feudal))
+
+
 class TestTheWalkCountsTheAdvance(unittest.TestCase):
 
     SCOURGE = "The Scourge of God"

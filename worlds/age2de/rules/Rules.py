@@ -13,6 +13,7 @@ from .BuildingRules import BuildingRules
 from .FillerRules import FillerRules
 from .TechRules import TechRules
 from .UnitRules import UnitRules
+from .scenarios.ScenarioAgeRules import ScenarioAgeRules
 from .scenarios.ScenarioBuildingRules import ScenarioBuildingRules
 from rule_builder.rules import Rule
 # Imported for its side effect: binds Age2ScenarioData.<member>.rules, used in set_rules below.
@@ -29,6 +30,7 @@ class Rules:
     unit_rules: UnitRules
     filler_rules: FillerRules
     age_rules: AgeRules
+    scenario_age_rules: ScenarioAgeRules
     scenario_rules: list[ScenarioRules]
     logic: Logic
     
@@ -39,7 +41,8 @@ class Rules:
         self.scenario_building_rules = ScenarioBuildingRules(self)
         self.tech_rules = TechRules(self)
         self.unit_rules = UnitRules(self)
-        self.age_rules =  AgeRules(self, world)
+        self.age_rules = AgeRules(self)
+        self.scenario_age_rules = ScenarioAgeRules(self)
         self.filler_rules = FillerRules(self)
         self.scenario_rules = []
 
@@ -64,6 +67,7 @@ class Rules:
             self.set_completed_events()
                 
         self.age_rules.set_rules()
+        self.scenario_age_rules.set_rules()
         self.building_rules.set_rules()
         self.scenario_building_rules.set_rules()
         self.tech_rules.set_rules()

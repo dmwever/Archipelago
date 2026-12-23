@@ -15,7 +15,6 @@ from .resource_logic import ResourceLogic
 from .unit_logic import UnitLogic
 from rule_builder.rules import False_, Or, Rule
 
-from ..locations.Ages import Age2AgeData
 from ..locations.Techs import Age2TechData
 
 
@@ -56,7 +55,6 @@ class Logic:
                 self.scenarios.append(ScenarioLogic(self, scenario.logic(self), scenario))
 
         self._by_scenario = {logic.scenario: logic for logic in self.scenarios}
-        self.ages.set_can_reach_age(self.scenarios)
         
         self.goal = GoalLogic(self, world)
 
@@ -75,10 +73,6 @@ class Logic:
         if self.world.options.goal == Goal.option_campaign_completion:
             return self.goal.completed_all_campaigns()
         return False_()
-
-
-    def can_reach_age_anywhere(self, age: Age2AgeData) -> Rule:
-        return self.ages.can_reach_age[age]
 
 
     def can_research_anywhere(self, tech: Age2TechData) -> Rule:

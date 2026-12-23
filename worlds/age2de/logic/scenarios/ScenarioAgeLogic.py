@@ -3,14 +3,16 @@ from __future__ import annotations
 import functools
 from typing import TYPE_CHECKING, Callable
 
-from rule_builder.rules import False_, Has, Rule, True_
+from rule_builder.rules import CanReachRegion, False_, Has, Rule, True_
 
 from ...items.Items import Resource
 from ...locations.Ages import Age2AgeData
 from ...locations.Buildings import Age2BuildingData
 from ...generation.pools.AgePool import DARK_START, VANILLA_AGE_START
+from ...regions.scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from ..built_once import built_once
-from ..custom_logic.ScenarioQuestions import ScenarioCanAdvance, ScenarioHasReached
+from ..custom_logic.Named import Named
+from ..custom_logic.ScenarioQuestions import ScenarioHasReached
 from ..custom_logic.AgeUpRequirement import AGE_UP_BUILDINGS, AgeUpRequirement
 
 if TYPE_CHECKING:
@@ -26,7 +28,7 @@ class ScenarioAgeLogic:
     @built_once
     def can_reach(self, age: Age2AgeData) -> Rule:
         """Advance to it here and pay for it: what a victory or an army asks of an age."""
-        label = f"can reach the {age.location_name.removeprefix('Reach ')}"
+        label = f"can reach the {age.age_name}"
         if self.scenario.scenario.fixed_force or age > self.scenario.scenario.max_age:
             return self.scenario.named(label, False_())
         ages = self.world.pool.ages
@@ -86,12 +88,40 @@ class ScenarioAgeLogic:
             return False_()
         return Has(age.seed_item.item_name)
 
+    @built_once
     def can_advance(self, age: Age2AgeData) -> Rule:
         if self.scenario.scenario.fixed_force:
             return False_()
         if age <= self.start_age:
             return True_()
-        return ScenarioCanAdvance(scenario=self.scenario.scenario, age=age)
+        label = f"{self.scenario.scenario.scenario_name} can advance to the {age.age_name}"
+        return Named(CanReachRegion(ScenarioAgeRegion.region_name(self.scenario.scenario, age)), label=label)
+
+    @built_once
+    def can_advance_in_run(self, age: Age2AgeData) -> Rule:
+        castle = Age2BuildingData.CASTLE if age is Age2AgeData.IMPERIAL else None
+        age_up = AgeUpRequirement.from_buildings(
+            self.scenario.has_building,
+            age,
+            list(AGE_UP_BUILDINGS[age]),
+            castle,
+        )
+        before = Age2AgeData(age.value - 1)
+        return (
+            self.logic.ages.has_age(age)
+            & self._advance_price(age)
+            & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
+            & age_up
+            & self.can_advance(before)
+        )
+
+    def _advance_price(self, age: Age2AgeData) -> Rule:
+        economy = self.scenario.economy
+        if age is Age2AgeData.FEUDAL:
+            return economy.can_pay_some([Resource.FOOD]) | self.has_seed_item(age)
+        if age is Age2AgeData.CASTLE:
+            return economy.can_sustain([Resource.FOOD]) & economy.can_pay_some([Resource.GOLD])
+        return economy.can_pay(age.cost)
 
     def has_reached(self, age: Age2AgeData) -> Rule:
         return ScenarioHasReached(scenario=self.scenario.scenario, age=age)

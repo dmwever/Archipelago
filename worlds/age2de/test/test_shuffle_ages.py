@@ -1,8 +1,6 @@
 from BaseClasses import CollectionState
 from test.general import setup_multiworld
 
-from rule_builder.rules import Rule
-
 from .. import Age2World
 from ..Options import ExistingTechs, Techsanity
 from ..items.Items import Age2ItemData
@@ -77,12 +75,12 @@ class TestShuffleAgesOn(Age2RuleTestBase):
         for name in AGE_ITEMS:
             self.assertEqual(pooled.count(name), 1, name)
 
-    def test_the_age_locations_live_in_the_ages_region(self):
+    def test_each_age_location_lives_in_its_global_advanced_region(self):
         self.build(shuffle_ages=True)
         for age in SHUFFLED_AGES:
             with self.subTest(age=age.name):
                 location = self.multiworld.get_location(age.location_name, self.world.player)
-                self.assertEqual(location.parent_region.name, "Ages")
+                self.assertEqual(location.parent_region.name, f"Advanced to {age.age_name}")
 
 
 class TestAgeRowsMatchTheOpeningAge(Age2RuleTestBase):
@@ -151,37 +149,6 @@ class TestBuildingInYourOpeningAge(Age2RuleTestBase):
         without_feudal = self.state_without(Age2AgeData.FEUDAL.item.item_name)
         self.assertTrue(without_feudal.can_reach_location(
             Age2BuildingData.MARKET.location_name, self.world.player))
-
-
-class TestAgeRowsStayOutOfTheAggregateLayer(Age2RuleTestBase):
-    """An age row may ask AgeLogic and BuildingLogic, never Logic. The aggregate
-    adds the age and villager terms, so a row that reaches it closes a loop:
-    the Dark Age term asks a scenario, which asks for a base, which asks for a
-    House, which asks the Dark Age term."""
-
-    def children(self, rule):
-        found = list(getattr(rule, "children", ()) or [])
-        child = getattr(rule, "child", None)
-        if isinstance(child, Rule):
-            found.append(child)
-        return found
-
-    def reaches(self, rule, targets, seen):
-        if id(rule) in seen:
-            return False
-        seen.add(id(rule))
-        if id(rule) in targets:
-            return True
-        return any(self.reaches(child, targets, seen) for child in self.children(rule))
-
-    def test_no_age_row_reaches_the_shared_age_rules(self):
-        world = self.build(shuffle_ages=True)
-        shells = {id(rule) for rule in world.rules.logic.ages.can_reach_age.values()}
-        for scenario_logic in world.rules.logic.scenarios:
-            for age in Age2AgeData:
-                with self.subTest(scenario=scenario_logic.scenario.name, age=age.name):
-                    row = scenario_logic.ages.can_reach(age)
-                    self.assertFalse(self.reaches(row, shells, set()))
 
 
 class TestAttila1(Age2RuleTestBase):
@@ -261,8 +228,7 @@ class TestAgeEventsNeedAnAdvance(Age2RuleTestBase):
         state = self.unlocks_only()
         for age in SHUFFLED_AGES:
             with self.subTest(age.name):
-                rule = self.world.rules.logic.can_reach_age_anywhere(age).resolve(self.world)
-                self.assertFalse(rule(state),
+                self.assertFalse(self.can_reach(age.location_name, state),
                                  f"{age.name} is reachable on scenario unlocks alone, so a seed "
                                  "can hide progression behind an age nobody has to research")
 
@@ -272,8 +238,7 @@ class TestAgeEventsNeedAnAdvance(Age2RuleTestBase):
         state = self.state_without()
         for age in SHUFFLED_AGES:
             with self.subTest(age.name):
-                rule = self.world.rules.logic.can_reach_age_anywhere(age).resolve(self.world)
-                self.assertTrue(rule(state))
+                self.assertTrue(self.can_reach(age.location_name, state))
 
 
 class TestAnAgeAdvancesFromTheOneBefore(Age2RuleTestBase):

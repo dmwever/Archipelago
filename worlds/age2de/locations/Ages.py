@@ -23,6 +23,10 @@ class Age2AgeData(enum.IntEnum):
         from ..items.Items import ID_TO_ITEM
         return ID_TO_ITEM.get(self.id)
 
+    @property
+    def age_name(self) -> str:
+        return self.location_name.removeprefix("Reach ")
+
     DARK =                  25, "Reach Dark Age"
     FEUDAL =                26, "Reach Feudal Age"
     CASTLE =                27, "Reach Castle Age"

@@ -17,6 +17,12 @@ location in its own `<Tech> researched` region, entered from the building that r
 for a handed-over tech, from the scenario that hands it over. One scenario opens the next through
 `Complete <Scenario>`.
 
+Ages come next (DavidWever/home#349), in the same shape. A scenario has a region per age it can
+stand in, `Attila 1: Castle Age`, entered by `Attila 1: Started in Castle Age` or by
+`Attila 1: Castle Age reached` from `Attila 1: Advanced to Castle Age`, which only
+`Attila 1: Advance to Castle Age` enters, paying the advance. Global `Castle Age` and
+`Advanced to Castle Age` sit above them, and the age location sits in its global advanced region.
+
 ## Considered Options
 
 - **Rules on locations** (today before 0.4.0). Rejected: one question is a deep tree that repeats
@@ -38,3 +44,8 @@ for a handed-over tech, from the scenario that hands it over. One scenario opens
   event locations (DavidWever/home#332).
 - On a region reach the rule graph clears every cached False above that region, including an
   economy's remembered route answers.
+- An age counts for its location only where P1 advanced to it: a scenario that starts in or past
+  the age, or whose cap is below it, has no `Advanced to <Age> in <Scenario>` entrance. The cap is
+  not asked of the scenario's own age region, because the advance it stands in for never asked it.
+- Only the paid age is a region. The unpaid one the economy asks (`has_reached`) stays a rule while
+  the economy does, since a paid age asks the economy (DavidWever/home#350).

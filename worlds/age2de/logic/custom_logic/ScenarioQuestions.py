@@ -8,7 +8,6 @@ from NetUtils import JSONMessagePart
 
 from rule_builder.rules import Or, Rule
 
-from .AgeUpRequirement import AGE_UP_BUILDINGS, AgeUpRequirement
 from .EconomyRoutes import EconomyRoutesYield, RouteResource, Strength
 
 from ...items.Items import Resource
@@ -241,49 +240,8 @@ class ScenarioHasReached(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
-        age = self.age.location_name.removeprefix("Reach ")
+        age = self.age.age_name
         return f"{scenario.scenario_name} has reached the {age}"
-
-
-@dataclass
-class ScenarioCanAdvance(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
-
-    age: Age2AgeData
-
-    @override
-    def key(self) -> tuple:
-        return (type(self).__name__, self.scenario, self.age)
-
-    @override
-    def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        castle = Age2BuildingData.CASTLE if self.age is Age2AgeData.IMPERIAL else None
-        age_up = AgeUpRequirement.from_buildings(
-            scenario.has_building,
-            self.age,
-            list(AGE_UP_BUILDINGS[self.age]),
-            castle,
-        )
-        before = Age2AgeData(self.age.value - 1)
-        return (
-            scenario.logic.ages.has_age(self.age)
-            & self._price(scenario)
-            & scenario.has_building(Age2BuildingData.TOWN_CENTER)
-            & age_up
-            & scenario.ages.can_advance(before)
-        )
-
-    def _price(self, scenario: 'ScenarioLogic') -> Rule:
-        economy = scenario.economy
-        if self.age is Age2AgeData.FEUDAL:
-            return economy.can_pay_some([Resource.FOOD]) | scenario.ages.has_seed_item(self.age)
-        if self.age is Age2AgeData.CASTLE:
-            return economy.can_sustain([Resource.FOOD]) & economy.can_pay_some([Resource.GOLD])
-        return economy.can_pay(self.age.cost)
-
-    @override
-    def describe(self, scenario: Age2ScenarioData) -> str:
-        age = self.age.location_name.removeprefix("Reach ")
-        return f"{scenario.scenario_name} can advance to the {age}"
 
 
 @dataclass

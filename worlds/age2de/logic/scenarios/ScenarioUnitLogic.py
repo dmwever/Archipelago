@@ -94,7 +94,7 @@ class ScenarioUnitLogic:
         rule = self._field(line, age, paid=True)
         if isinstance(rule, False_):
             return rule   # kept bare: the roles drop a line no tier of which is trained here
-        when = f" in the {age.location_name.removeprefix('Reach ')}" if age not in (None, Age2AgeData.DARK) else ""
+        when = f" in the {age.age_name}" if age not in (None, Age2AgeData.DARK) else ""
         return self.scenario.named(f"can field the {line.line_name}{when}", rule)
 
     def can_field_unpaid(self, line: Age2UnitLineData,

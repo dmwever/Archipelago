@@ -31,9 +31,9 @@ _Avoid_: way, ways
 
 **Region**:
 A place P1 can reach in the logic: a scenario, a building, an age, a resource or a unit. Buildings
-have one region per scenario, which that scenario's logic reads, and one global region above them
-for the locations that mean "anywhere". A region is named for what it is ("Barracks", explained as
-"Has a Barracks") and is reached only once its scenario opens.
+and ages have one region per scenario, which that scenario's logic reads, and one global region
+above them for the locations that mean "anywhere". A region is named for what it is ("Barracks",
+explained as "Has a Barracks") and is reached only once its scenario opens.
 _Avoid_: area, zone, node
 
 **Standing**:

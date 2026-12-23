@@ -5,14 +5,17 @@ from typing import TYPE_CHECKING
 from BaseClasses import Entrance, Location, Region
 from rule_builder.rules import Or, Rule
 
+from .AgeRegions import AdvancedRegion, AgeRegion, AgeRegions
 from .BuildingRegions import BuildingRegion, BuildingRegions, BuiltRegion
 from .ScenarioRegions import ScenarioRegion, ScenarioRegions
 from .TechRegions import TechRegion, TechRegions
 from .UnitRegions import UnitRegion, UnitRegions
+from .scenarios.ScenarioAgeRegions import ScenarioAdvancedRegion, ScenarioAgeRegion
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion, ScenarioBuiltRegion
 
 if TYPE_CHECKING:
     from .. import Age2World
+    from ..locations.Ages import Age2AgeData
     from ..locations.Buildings import Age2BuildingData
     from ..locations.Scenarios import Age2ScenarioData
     from ..locations.Techs import Age2TechData
@@ -25,23 +28,18 @@ class Regions:
         self.entrance_names: set[str] = set()
         self._entrance_rules: dict[str, Or.Resolved] = {}
         self.origin = self.add_region(world.origin_region_name)
+        self.ages = AgeRegions(self)
         self.buildings = BuildingRegions(self)
         self.scenarios = ScenarioRegions(self)
         self.techs = TechRegions(self)
         self.units = UnitRegions(self)
 
     def create(self) -> None:
+        self.ages.create()
         self.buildings.create()
         self.scenarios.create()
-        self.create_ages()
         self.techs.create()
         self.units.create()
-
-    def create_ages(self) -> None:
-        ages = self.add_region("Ages")
-        self.add_entrance(Entrance(self.world.player, ages.name, self.origin), ages)
-        for age in self.world.pool.ages.locations:
-            self.add_location(ages, age.location_name, age.id)
 
     def explain_entrance_rules(self, region_name: str) -> Or.Resolved:
         if region_name not in self._entrance_rules:
@@ -67,6 +65,27 @@ class Regions:
 
     def add_scenario_region(self, scenario: Age2ScenarioData) -> ScenarioRegion:
         region = ScenarioRegion(self.world.player, self.world.multiworld, scenario)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_age_region(self, age: Age2AgeData) -> AgeRegion:
+        region = AgeRegion(self.world.player, self.world.multiworld, age)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_advanced_region(self, age: Age2AgeData) -> AdvancedRegion:
+        region = AdvancedRegion(self.world.player, self.world.multiworld, age)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_age_region(self, scenario: Age2ScenarioData, age: Age2AgeData) -> ScenarioAgeRegion:
+        region = ScenarioAgeRegion(self.world.player, self.world.multiworld, scenario, age)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_advanced_region(self, scenario: Age2ScenarioData,
+                                     age: Age2AgeData) -> ScenarioAdvancedRegion:
+        region = ScenarioAdvancedRegion(self.world.player, self.world.multiworld, scenario, age)
         self.world.multiworld.regions.append(region)
         return region
 

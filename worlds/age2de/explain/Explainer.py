@@ -22,7 +22,7 @@ from ..logic.custom_logic.SufficientRawResources import SufficientRawResources
 from .Layout import INDENT, SAYS, WIDTH, Lines, _ranges, colored, text, truth
 from .Lookup import find, find_objective
 from ..locations.Locations import VICTORY_SCENARIO_LOCATIONS, Age2ScenarioLocationData
-from .Routes import Route, age_name, any_building_item, building_names, routes_for
+from .Routes import Route, any_building_item, building_names, routes_for
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -805,7 +805,7 @@ class Explainer:
             parts += [text(" at the "), colored(building_names(route.at), held)]
         if route.age is not None:
             held = self._holds(self.world.rules.logic.ages.has_age(route.age), state)
-            parts += [text(" in the "), colored(age_name(route.age), held)]
+            parts += [text(" in the "), colored(route.age.age_name, held)]
         return parts
 
     def _status(self, route: Route, scenario, state: CollectionState) -> Status | None:

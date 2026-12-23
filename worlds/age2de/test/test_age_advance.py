@@ -13,6 +13,7 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
 from ..logic.ScenarioLogic import ScenarioLogic
+from ..regions.scenarios.ScenarioAgeRegions import ScenarioAdvancedRegion
 from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioHasSomeResource
 from .test_age_price import BLEDAS_CAMP, START_IN_DARK_AGE, AgePriceTestBase
 
@@ -62,9 +63,8 @@ class TestACastleStartAsksNoAdvance(AgePriceTestBase):
 
 class TestAnAdvanceAsksNoVillagersBeyondBuilders(AgePriceTestBase):
     def advances_to_feudal_without(self, *item_names: str) -> bool:
-        attila_1 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1)
         state = self.state_without(BLEDAS_CAMP, *item_names)
-        return self.holds(attila_1.ages.can_research(Age2AgeData.FEUDAL), state)
+        return self.can_reach_region(ScenarioAdvancedRegion.region_name(Age2ScenarioData.AP_ATTILA_1, Age2AgeData.FEUDAL), state)
 
     def setUp(self):
         with feeding(easy=(Resource.WOOD,), some=(Resource.FOOD,)):
