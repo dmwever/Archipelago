@@ -6,7 +6,6 @@ from BaseClasses import Entrance, MultiWorld, Region
 
 from ..locations import Locations
 from ..locations.Campaigns import Age2CampaignData
-from ..locations.Players import TRADE_BUILDINGS
 from ..locations.Scenarios import Age2ScenarioData
 from .scenarios.ScenarioAgeRegions import ScenarioAgeRegions
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegions
@@ -83,10 +82,6 @@ class ScenarioRegions:
             if player.defeatable:
                 self.regions.add_event(region, player.defeat_event(scenario.scenario_name),
                                        show_in_spoiler=False)
-            for building in TRADE_BUILDINGS:
-                if self.world.options.partner_trade.needs_guard_event(player, building):
-                    self.regions.add_event(region, player.guard_event(scenario.scenario_name, building),
-                                           show_in_spoiler=False)
 
     def _add_victory_event(self, region: ScenarioRegion) -> None:
         if region.name in Locations.VICTORY_SCENARIO_LOCATIONS:

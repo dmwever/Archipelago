@@ -55,7 +55,8 @@ class Regions:
         rules = []
         for entrance in region.entrances:
             if isinstance(entrance.access_rule, Rule.Resolved):
-                rules.append(entrance.access_rule)
+                if not entrance.access_rule.always_false:
+                    rules.append(entrance.access_rule)
             elif entrance.parent_region.name not in seen:
                 rules += self._rules_into(entrance.parent_region, seen)
         return rules

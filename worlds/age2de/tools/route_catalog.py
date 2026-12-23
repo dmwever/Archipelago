@@ -58,9 +58,18 @@ def _strengths(amounts) -> str:
                                                       key=lambda pair: pair[0].value)) or "-"
 
 
-def _signature(economy) -> tuple:
-    return tuple((route.name, _strengths(route.yields), _strengths(route.needs))
-                 for route in economy.routes)
+def _signature(routes) -> tuple:
+    return tuple((route.name, _strengths(route.yields), _strengths(route.needs)) for route in routes)
+
+
+def _routes(world, scenario) -> list:
+    from worlds.age2de.regions.scenarios.ScenarioResourceRegions import Economy
+    entrances = world.rules.scenario_resource_rules.route_entrances
+    return [
+        (entrance.route, not entrance.route.leaf.resolve(world).always_false)
+        for (owner, economy, _), (entrance, *_) in entrances.items()
+        if owner is scenario and economy is Economy.WHOLE
+    ]
 
 
 def render(worlds: list) -> str:
@@ -69,23 +78,21 @@ def render(worlds: list) -> str:
     economies: dict[str, list] = {}
     for world in worlds:
         for scenario in sorted(world.rules.logic.scenarios, key=lambda s: s.scenario.name):
-            economies.setdefault(scenario.scenario.name, []).append(
-                scenario.economy.has_economy_routes().resolve(world)
-            )
+            economies.setdefault(scenario.scenario.name, []).append(_routes(world, scenario.scenario))
     groups: dict[tuple, list[str]] = {}
-    for name, resolved in economies.items():
-        signatures = {_signature(economy) for economy in resolved}
+    for name, entrances in economies.items():
+        signatures = {_signature(route for route, _ in each) for each in entrances}
         assert len(signatures) == 1, f"{name} builds a different route list under another option"
         groups.setdefault(signatures.pop(), []).append(name)
 
     possible: dict[str, set[str]] = {
-        name: {economy.routes[index].name for economy in resolved for index in economy.possible}
-        for name, resolved in economies.items()
+        name: {route.name for each in entrances for route, opens in each if opens}
+        for name, entrances in economies.items()
     }
     possible_in: collections.Counter[str] = collections.Counter()
-    for name, resolved in economies.items():
+    for name, entrances in economies.items():
         possible_in.update(possible[name])
-        possible_in.update({route.name: 0 for route in resolved[0].routes})
+        possible_in.update({route.name: 0 for route, _ in entrances[0]})
     lines = [
         "# Economy route catalog",
         "",
@@ -114,8 +121,8 @@ def render(worlds: list) -> str:
             lines.append(f"| {name} | {yields} | {needs} | "
                          f"{possible_in[name]}/{len(economies)} |")
     lines += ["", "## Per scenario", "", "| scenario | routes | possible |", "| --- | --- | --- |"]
-    for name, resolved in economies.items():
-        lines.append(f"| {name} | {len(resolved[0].routes)} | {len(possible[name])} |")
+    for name, entrances in economies.items():
+        lines.append(f"| {name} | {len(entrances[0])} | {len(possible[name])} |")
     return "\n".join(lines) + "\n"
 
 
@@ -124,13 +131,13 @@ def _problems(economies, possible_in) -> list[str]:
     only when it is starved everywhere it is possible, which means it can never run at all."""
     starved_in: collections.Counter[str] = collections.Counter()
     live_in: collections.Counter[str] = collections.Counter()
-    for resolved in economies.values():
-        for economy in resolved:
-            for index in economy.possible:
-                route = economy.routes[index]
+    for entrances in economies.values():
+        for each in entrances:
+            routes = [route for route, opens in each if opens]
+            for route in routes:
                 live_in[route.name] += 1
-                others = economy.supplied_by(economy.possible - {index})
-                if route.needs and not economy.are_needs_met(route, others):
+                others = set().union(*[other.supplies() for other in routes if other is not route])
+                if route.needs and not route.are_needs_met(others):
                     starved_in[route.name] += 1
     dead = sorted(name for name, count in possible_in.items() if not count)
     starved = sorted(name for name, count in starved_in.items() if count == live_in[name])
@@ -138,7 +145,7 @@ def _problems(economies, possible_in) -> list[str]:
     lines = ["## Worth a look", "",
              "A route absent from every map (oysters, whales) or built by no civilisation in these "
              "campaigns (Folwark) reads as unreachable here and is not necessarily a fault. A "
-             "fixed-force scenario runs no routes at all, by design.", ""]
+             "fixed-force scenario has no resource regions, so no routes at all, by design.", ""]
     if not dead and not starved:
         return lines + ["Nothing: every route is reachable somewhere, and every reachable route "
                         "has something to seed it.", ""]

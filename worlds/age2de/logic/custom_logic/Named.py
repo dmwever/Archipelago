@@ -7,13 +7,14 @@ scenario is a ScenarioQuestion instead. Equal named rules still resolve to one s
 CachedRuleBuilderWorld caches its result per state like any other rule."""
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
 from BaseClasses import CollectionState
 from NetUtils import JSONMessagePart
 
-from rule_builder.rules import Rule, WrapperRule
+from rule_builder.rules import False_, Rule, WrapperRule
 
 from ..built_once import ResolvedOnce
 
@@ -31,9 +32,13 @@ class Named(WrapperRule["Age2World"], ResolvedOnce, game="Age Of Empires II: Def
         return self.resolved_once(world, lambda: self.Resolved(
             self.child.resolve(world),
             self.label,
+            *self._resolved_beside_label(world),
             player=world.player,
             caching_enabled=getattr(world, "rule_caching_enabled", False),
         ))
+
+    def _resolved_beside_label(self, world: "Age2World") -> tuple[Rule.Resolved, ...]:
+        return ()
 
     @override
     def __str__(self) -> str:
@@ -70,8 +75,25 @@ class Named(WrapperRule["Age2World"], ResolvedOnce, game="Age Of Empires II: Def
             return self.label
 
 
+@dataclass
+class RouteRuns(Named, game="Age Of Empires II: Definitive Edition"):
+    leaf: Rule = dataclasses.field(default_factory=False_)
+
+    @override
+    def _resolved_beside_label(self, world: "Age2World") -> tuple[Rule.Resolved, ...]:
+        return (self.leaf.resolve(world),)
+
+    class Resolved(Named.Resolved):
+        leaf: Rule.Resolved
+
+        @property
+        def answer(self) -> Rule.Resolved:
+            return self.leaf
+
+
 def _named_identity(self: Named.Resolved) -> int:
     return hash((type(self).__module__, self.rule_name, self.player, self.label, id(self.child)))
 
 
 Named.Resolved.__hash__ = _named_identity
+RouteRuns.Resolved.__hash__ = _named_identity

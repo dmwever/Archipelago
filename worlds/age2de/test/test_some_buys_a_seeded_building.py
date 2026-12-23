@@ -195,33 +195,32 @@ class SeededCampToyBase(ToyScenarioBase):
 class TestARouteBuildsItsSeededCampWithSomeWood(SeededCampToyBase):
     def test_lumberjacks_at_a_lumber_camp_built_with_some_wood(self):
         lumber_camp = building(Age2BuildingData.LUMBER_CAMP)
-        self.assertTrue(self.runs("Lumberjacks at a built Lumber Camp", lumber_camp))
+        self.assertTrue(self.runs("Lumberjacks at a Lumber Camp", lumber_camp))
 
     def test_the_seed_item_still_runs_the_seeded_route(self):
         lumber_camp = building(Age2BuildingData.LUMBER_CAMP)
         self.assertTrue(self.runs("Lumberjacks at a Lumber Camp", lumber_camp, LUMBER_CAMP_SEED))
 
-    def test_lumberjacks_at_a_mule_cart_built_with_some_wood_and_food(self):
-        mule_cart = building(Age2BuildingData.MULE_CART)
-        self.assertTrue(self.runs("Lumberjacks at a built Mule Cart", mule_cart))
-
     def test_lumberjacks_with_a_base_at_a_built_lumber_camp(self):
         lumber_camp = building(Age2BuildingData.LUMBER_CAMP)
-        route = "Lumberjacks with a Base at a built Lumber Camp or Mule Cart"
+        route = "Lumberjacks with a Base"
         self.assertTrue(self.runs(route, lumber_camp))
 
 
 class TestTradeCogsBuildTheirSeededDockWithSomeWood(SeededCampToyBase):
     COGS_ON_A_BUILT_DOCK = TRADE_COGS[:-1]
+    FEUDAL = (
+        building(Age2BuildingData.MILL),
+        building(Age2BuildingData.BARRACKS),
+        Age2ItemData.FEUDAL_AGE.item_name,
+    )
 
     def test_the_cogs_run_without_the_dock_seed(self):
-        self.assertTrue(self.runs("Trade Cogs, advanced to Feudal", *self.COGS_ON_A_BUILT_DOCK))
+        self.assertTrue(self.runs("Trade Cogs", *self.COGS_ON_A_BUILT_DOCK, *self.FEUDAL))
 
     def test_feudal_age_food_cogs_count_buildings_bought_with_some_wood(self):
-        age_up = (building(Age2BuildingData.MILL), building(Age2BuildingData.BARRACKS))
         feudal_age_food = Age2ItemData.FEUDAL_AGE_FOOD.item_name
-        route = "Trade Cogs, on Feudal Age Food"
-        self.assertTrue(self.runs(route, *TRADE_COGS, *age_up, feudal_age_food))
+        self.assertTrue(self.runs("Trade Cogs", *TRADE_COGS, *self.FEUDAL, feudal_age_food))
 
 
 class TestADefencePaysItsAdvance(Attila1WithoutBledasCampBase):

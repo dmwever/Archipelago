@@ -62,9 +62,6 @@ class Age2PlayerData(enum.IntEnum):
             return f"{self.player_name}'"
         return f"{self.player_name}'s"
 
-    def guard_event(self, scenario_name: str, building: Age2BuildingData) -> str:
-        return f"{scenario_name}: Can Guard {self.name_as_owner} {building.building_name.lower()}"
-
     # Attila 1. Bleda (P2) is ignored. Ruled: the Scythians are an ally.
     ATT1_SCYTHIANS =            1013, "the Scythians",              3, Side.ALLY,  True,  TradeAccess.OPEN,          TradeAccess.CLOSED
     ATT1_PERSIANS =             1014, "the Persians",               4, Side.ENEMY, True,  TradeAccess.CLOSED,        TradeAccess.GUARDED

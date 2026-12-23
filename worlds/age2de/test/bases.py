@@ -19,23 +19,21 @@ from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
 from ..regions.scenarios.ScenarioResourceRegions import (
     Economy,
     ScenarioResourceEntrance,
-    ScenarioResourceEntranceKind,
 )
 
 
-def route_entrances(world: Age2World, scenario, economy: Economy = Economy.WHOLE) -> list[ScenarioResourceEntrance]:
+def route_entrances(world: Age2World, scenario,
+                    economy: Economy = Economy.WHOLE) -> list[ScenarioResourceEntrance]:
+    by_route = world.rules.scenario_resource_rules.route_entrances
     return [
-        entrance for entrance in world.multiworld.get_entrances(world.player)
-            if isinstance(entrance, ScenarioResourceEntrance)
-            and entrance.kind == ScenarioResourceEntranceKind.route
-            and entrance.scenario is scenario
-            and entrance.economy is economy
+        entrance
+        for (owner, route_economy, _), entrances in by_route.items()
+        if owner is scenario and route_economy is economy
+        for entrance in entrances
     ]
 
 
 def set_scenario_entrance_rules_again(world: Age2World, scenario) -> None:
-    """Build the scenario's building, age and resource entrance rules again, for a test that
-    patched the logic under them after the world was built."""
     rules = world.rules
     for entrance in world.multiworld.get_entrances(world.player):
         if isinstance(entrance, ScenarioBuildingEntrance) and entrance.scenario is scenario:
@@ -55,8 +53,6 @@ def running_routes(world: Age2World, scenario, state: CollectionState,
 
 
 def own_easy_source(scenario_logic, resource: Resource) -> Rule:
-    """The scenario's own routes yielding the resource at scale, each as its entrance asks it:
-    its leaf and the regions of its needs."""
     resources = scenario_logic.logic.world.rules.scenario_resource_rules
     running = [
         resources.running(scenario_logic.scenario, route, Economy.WHOLE)

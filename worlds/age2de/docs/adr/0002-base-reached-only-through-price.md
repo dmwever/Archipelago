@@ -92,9 +92,10 @@ would have to be unpicked one rule at a time.
   paid building (`has_building`), and its Build location, asks *some* of its cost. ~~Where its
   seed item is pooled it asks its easy sources in full or its seed item instead, so *some* wood
   never buys a building that can open an economy from nothing.~~ Reversed by #341: where its seed
-  item is pooled it asks *some* of its cost or its seed item. Inside the economy a seeded camp is
+  item is pooled it asks *some* of its cost or its seed item. ~~Inside the economy a seeded camp is
   funded by its seed item or, in a route of its own, by a `wood: some` need; a standing building
-  is free, so a funded camp is still two routes, standing and built (#30).
+  is free, so a funded camp is still two routes, standing and built (#30).~~ Reversed by #350: a
+  route reads its camp's region, standing, paid for or seeded, so a camp is one route (ADR-0008).
 - The Town Center is paid for by the base, never by an easy source. A standing one is free; a built
   one is paid for by the Town Center items, which the location reaches through its own price.
 - A banked pile (`HasResourceAmount`) never pays for a building. It counts the Town Center items,

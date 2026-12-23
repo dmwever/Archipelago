@@ -16,9 +16,11 @@ An economy seed's resources may come from **any** route already yielding them, a
 so one route seeds the next: Lumberjacks with no base yield some wood, which seeds Trade Cogs, whose
 wood at scale seeds Fishing Ships. Routes therefore ask one another in cycles (a cog yields the wood
 a cog needs), which a chain of rules asking rules cannot express: `ScenarioQuestion` fails loudly on
-a question that asks itself. So the routes of a scenario are worked out together, from the state:
+a question that asks itself. ~~So the routes of a scenario are worked out together, from the state:
 start from the routes whose economy seeds are met without any route, and keep switching on any route
-whose economy seed the running routes cover, until nothing changes.
+whose economy seed the running routes cover, until nothing changes.~~ Reversed by #350: each route is
+an entrance into the resource regions it yields, and the region sweep settles the cycles
+(ADR-0008).
 
 ## Considered Options
 

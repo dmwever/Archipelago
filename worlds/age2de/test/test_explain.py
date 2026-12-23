@@ -8,7 +8,7 @@ from BaseClasses import CollectionState
 
 from .bases import Age2RuleTestBase
 from .test_completed_gate import CompletedGateTestBase
-from ..Options import ShuffleVillager, Techsanity, Unitsanity
+from ..Options import MarketTrade, ShuffleVillager, Techsanity, Unitsanity
 from ..explain.Explainer import Explainer, Status
 from ..explain.Layout import _ranges
 from ..explain.Layout import LOG_WIDTH, SAYS, WIDTH, Lines, text, truth
@@ -377,3 +377,35 @@ class TestAPaidAgeReadsAsReached(ExplainTestBase):
         reached = lines.index("Reached Castle Age -> True")
         self.assertEqual("Has Castle Age -> True", lines[reached + 1])
         self.assertNotIn("Can advance to the Castle Age -> True", lines)
+
+
+class TestAFoldedRouteReadsAsOneLine(Age2RuleTestBase):
+    campaigns = ["Attila the Hun"]
+    starting_campaigns = ["Attila the Hun"]
+
+    def route_lines(self, typed: str) -> list[str]:
+        self.build(market_trade=MarketTrade.option_true)
+        answer = self.plain(typed, self.multiworld.get_all_state(False))
+        return [line.strip() for line in answer.splitlines() if line.strip().startswith("Runs ")]
+
+    def test_fish_traps_read_once_with_no_age(self):
+        lines = self.route_lines("Attila 1 Easy food")
+        fish_traps = [line for line in lines if line.startswith("Runs Fish Traps")]
+        self.assertEqual(1, len(fish_traps))
+        self.assertTrue(fish_traps[0].startswith("Runs Fish Traps -> True"), fish_traps)
+
+    def test_market_trade_reads_once_as_its_market(self):
+        for typed in ("Attila 1 Easy food", "Attila 1 Easy wood"):
+            with self.subTest(typed):
+                lines = self.route_lines(typed)
+                self.assertEqual(
+                    ["Runs Market Trade:"],
+                    [line for line in lines if line.startswith("Runs Market Trade")],
+                )
+
+    def test_no_route_reads_an_age_copy(self):
+        for typed in ("Attila 1 Easy food", "Attila 1 Easy wood", "Attila 1 Easy gold"):
+            with self.subTest(typed):
+                copies = [line for line in self.route_lines(typed)
+                          if re.search(r", (advanced to|started in|on Feudal Age Food)", line)]
+                self.assertEqual([], copies)

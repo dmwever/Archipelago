@@ -24,7 +24,8 @@ SCENARIO = Age2ScenarioData.AP_ATTILA_1
 OWNER = Age2PlayerData.ATT1_EASTERN_ROMAN_EMPIRE
 DOCK = Age2BuildingData.DOCK
 MARKET = Age2BuildingData.MARKET
-GUARD_EVENT = OWNER.guard_event(SCENARIO.scenario_name, DOCK)
+GUARD_EVENT = f"{SCENARIO.scenario_name}: Can Guard {OWNER.name_as_owner} dock"
+PERSIANS_GUARD_EVENT = f"{SCENARIO.scenario_name}: Can Guard the Persians' dock"
 DEFEAT_EVENT = OWNER.defeat_event(SCENARIO.scenario_name)
 
 VILLAGER_CAMPS = (
@@ -77,13 +78,25 @@ class GuardedDockTestBase(bases.Age2RuleTestBase):
         return bool(rule.resolve(self.world)(state))
 
 
-class TestTheGuardEventExists(GuardedDockTestBase):
+class TestAGuardIsARuleNotAnEvent(GuardedDockTestBase):
 
-    def test_allies_and_enemies_creates_the_guard_event(self):
+    def test_allies_and_enemies_creates_no_guard_event(self):
         self.build_guarded()
-        event = self.world.get_location(GUARD_EVENT)
-        guard = self.scenario_logic().player_logic.guards(OWNER, DOCK)
-        self.assertEqual(guard.resolve(self.world), event.access_rule)
+        with self.assertRaises(KeyError):
+            self.world.get_location(GUARD_EVENT)
+
+    def test_the_persians_dock_is_not_an_event(self):
+        self.build(partner_trade=PartnerTrade.option_allies_and_enemies)
+        with self.assertRaises(KeyError):
+            self.world.get_location(PERSIANS_GUARD_EVENT)
+
+    def test_no_setting_creates_a_guard_event(self):
+        for partner_trade in (PartnerTrade.option_none, PartnerTrade.option_allies,
+                              PartnerTrade.option_allies_and_enemies):
+            with self.subTest(partner_trade=partner_trade):
+                self.build(partner_trade=partner_trade)
+                guard_events = [name for name in self.location_names() if ": Can Guard " in name]
+                self.assertEqual([], guard_events)
 
     def test_allies_creates_no_guard_event(self):
         self.build_guarded(partner_trade=PartnerTrade.option_allies)
@@ -106,15 +119,15 @@ class TestTheGuardEventExists(GuardedDockTestBase):
 
 
 class TestAGuardedBuildingOpensOnEitherEvent(GuardedDockTestBase):
-    """GUARDED means "once defeated, or guarded": either event opens the dock, neither leaves it
-    shut. The Persians' dock is guarded too, but neither of their events is ever held here."""
+    """GUARDED means "once defeated, or guarded": the guard rule or the defeat event opens the
+    dock, neither leaves it shut. The Persians' dock is guarded too, but is never open here."""
 
     def partner_dock(self):
         return self.scenario_logic().player_logic.can_reach_partner(DOCK)
 
-    def test_the_guard_event_alone_opens_it(self):
-        self.build_guarded()
-        self.assertTrue(self.holds(self.partner_dock(), self.state_with(GUARD_EVENT)))
+    def test_the_guard_rule_alone_opens_it(self):
+        self.build_guarded(guard=lambda _scenario_logic: True_())
+        self.assertTrue(self.holds(self.partner_dock(), self.state_with()))
 
     def test_the_defeat_event_alone_opens_it(self):
         self.build_guarded()
@@ -226,16 +239,19 @@ class TestTheGuardRecordsAndRulesAgree(GuardedDockTestBase):
                 with self.subTest(player=player.name, building=building.name):
                     self.assertIsNot(player.trade_access(building), TradeAccess.GUARDED)
 
-    def test_a_guard_event_names_the_building_it_guards(self):
-        self.assertEqual(f"{SCENARIO.scenario_name}: Can Guard {OWNER.player_name}'s dock",
-                         OWNER.guard_event(SCENARIO.scenario_name, DOCK))
-        self.assertEqual(f"{SCENARIO.scenario_name}: Can Guard {OWNER.player_name}'s market",
-                         OWNER.guard_event(SCENARIO.scenario_name, Age2BuildingData.MARKET))
+    def test_a_guard_rule_names_the_building_it_guards(self):
+        self.build(partner_trade=PartnerTrade.option_allies_and_enemies)
+        attila_1 = self.world.rules.logic.for_scenario(SCENARIO)
+        guard = attila_1.player_logic.guards(OWNER, DOCK)
+        self.assertTrue(guard.label.endswith(f"can guard the route to {OWNER.player_name}'s dock"),
+                        guard.label)
+        burgundy = Age2PlayerData.ATT4_BURGUNDY
+        scenario_logic = self.world.rules.logic.for_scenario(scenario_of(burgundy))
+        market_guard = scenario_logic.player_logic.guards(burgundy, MARKET)
+        self.assertTrue(market_guard.label.endswith("can guard the route to Burgundy's market"),
+                        market_guard.label)
 
     def test_a_name_ending_in_s_takes_a_bare_apostrophe(self):
-        persians = Age2PlayerData.ATT1_PERSIANS
-        self.assertEqual(f"{SCENARIO.scenario_name}: Can Guard the Persians' dock",
-                         persians.guard_event(SCENARIO.scenario_name, DOCK))
         self.assertEqual("Chalons' dock",
                          f"{Age2PlayerData.JOAN4_CHALONS.name_as_owner} dock")
         self.assertEqual("the English's dock",
@@ -285,10 +301,8 @@ class TestTheEnemyDocksAreAsRuled(bases.Age2RuleTestBase):
             with self.subTest(player=player.name):
                 scenario = scenario_of(player)
                 scenario_logic = self.world.rules.logic.for_scenario(scenario)
-                event = self.world.get_location(player.guard_event(scenario.scenario_name, DOCK))
                 guard = scenario_logic.player_logic.guards(player, DOCK)
                 self.assertEqual(scenario_logic.military.can_guard_boats(), guard.child)
-                self.assertEqual(guard.resolve(self.world), event.access_rule)
 
 
 MARKET_RULINGS: dict[Age2PlayerData, TradeAccess] = {
@@ -372,11 +386,9 @@ class TestTheEnemyMarketsAreAsRuled(bases.Age2RuleTestBase):
         burgundy = Age2PlayerData.ATT4_BURGUNDY
         scenario = scenario_of(burgundy)
         scenario_logic = self.world.rules.logic.for_scenario(scenario)
-        event = self.world.get_location(burgundy.guard_event(scenario.scenario_name, MARKET))
         guard = scenario_logic.player_logic.guards(burgundy, MARKET)
         self.assertEqual(scenario_logic.starting_state.can_ally_burgundy(scenario_logic),
                          guard.child)
-        self.assertEqual(guard.resolve(self.world), event.access_rule)
 
     def test_the_locations_ask_the_same_alliance_rule(self):
         """One definition, so a location and the market's guard can never drift apart."""

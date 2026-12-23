@@ -24,6 +24,16 @@ past it, and otherwise by `Attila 1: Advance to Castle Age`, paying the advance;
 `Castle Age` and `Advanced to Castle Age` sit above them, and the age location sits in its global
 advanced region, which only an advance leads to.
 
+The economy follows (DavidWever/home#350). A scenario has a region per resource and strength,
+`Attila 1: Some Wood` and `Attila 1: Wood at Scale`, and until one economy (DavidWever/home#353) a
+second set for the routes that need no defence, `Attila 1: Wood at Scale, needing no defence`. A
+route is an entrance from the scenario into each region it yields, `Attila 1: Wood at Scale from
+Lumberjacks with a Base`, asking its leaf and the regions of its needs; `Attila 1: Some Wood from
+Wood at Scale` leads down a strength. A route reads the building it works at and the age it needs
+as their regions, so its standing, built, started-in and advanced-to copies fold into one route:
+Attila 1 goes from 132 routes to 72. The sweep settles what `EconomyRoutes` worked out by hand
+(ADR-0003).
+
 ## Considered Options
 
 - **A second region per scenario for what P1 built or advanced to** (`Attila 1: Built Barracks`,
@@ -48,10 +58,22 @@ advanced region, which only an advance leads to.
   any other building is `False_`, as the question was always false before.
 - Local Start narrows its candidates by walking back from a target over entrances, regions and
   event locations (DavidWever/home#332).
-- On a region reach the rule graph clears every cached False above that region, including an
-  economy's remembered route answers.
+- On a region reach the rule graph clears every cached False above that region.
 - An age counts for its location only where P1 advanced to it: a scenario that starts in or past
   the age, or whose cap is below it, has no `Advanced to <Age> in <Scenario>` entrance. The cap is
   not asked of the scenario's own age region, because the advance it stands in for never asked it.
-- Only the paid age is a region. The unpaid one the economy asks (`has_reached`) stays a rule while
-  the economy does, since a paid age asks the economy (DavidWever/home#350).
+- Only the paid age is a region. ~~The unpaid one the economy asks (`has_reached`) stays a rule while
+  the economy does, since a paid age asks the economy (DavidWever/home#350).~~ Every price now asks
+  the paid age, a building bought with *some* and a defence as well as a seeded building; the
+  unpaid `has_reached` stays a rule only for what can be built or trained at all
+  (DavidWever/home#350).
+- A route's advance is its age region, which pays for the age-up buildings and asks no other wood: a
+  scenario whose age-up buildings stand advances with no wood at all (DavidWever/home#336, ruling of
+  2026-12-23).
+- A route that needs no defence and reads `<Scenario>: Castle Age` pays that advance as the region
+  does, out of the whole economy's easy food: a small part of one economy arrives before
+  DavidWever/home#353.
+- A guard is a rule, not an event (DavidWever/home#350, R5). The loop it closes, guard to navy to
+  economy to trade, settles in the sweep: an economy question asked while it is still being
+  answered answers with its region.
+- A scenario with a fixed force has no resource regions, as it has no building or age regions.

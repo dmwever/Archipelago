@@ -19,6 +19,10 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.UnitLines import Age2UnitLineData as Line
 from ..locations.Units import Age2UnitData as U
 from ..locations.VillagerJobs import Age2VillagerJobData as Job
+from ..regions.scenarios.ScenarioBuildingRegions import (
+    ScenarioBuildingEntrance,
+    ScenarioBuildingEntranceKind,
+)
 
 BASE = "switch: base"
 VILLAGERS = "switch: villagers"
@@ -92,7 +96,13 @@ BASE_TOWN_CENTER = (
 LUMBERJACKS = (VILLAGERS, job(Job.LUMBERJACK_MALE), building(B.LUMBER_CAMP), LUMBER_CAMP_SEED)
 GOLD_MINERS = (VILLAGERS, job(Job.GOLD_MINER_MALE), building(B.MINING_CAMP))
 TRADE_COGS = (unit(U.TRADE_COG), partner(B.DOCK), building(B.DOCK), DOCK_SEED)
-TRADE_CARTS = (unit(U.TRADE_CART), partner(B.MARKET), building(B.MARKET), MARKET_SEED)
+TRADE_CARTS = (
+    unit(U.TRADE_CART),
+    partner(B.MARKET),
+    building(B.MARKET),
+    MARKET_SEED,
+    building(B.MILL),
+)
 FISHING_SHIPS = (unit(U.FISHING_SHIP), building(B.DOCK))
 RELICS = (building(B.MONASTERY), unit(U.MONK))
 
@@ -185,12 +195,30 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
         self.enter_toy_regions_by_switches()
 
     def enter_toy_regions_by_switches(self) -> None:
-        """The toy scenario is open, and its building, age and resource regions are entered by
-        the rules built over the switches above, not the rules the world was built with."""
         regions = self.world.regions
         regions.add_entrance(Entrance(self.world.player, "The toy scenario is open", regions.origin),
                              regions.scenarios.scenario_regions[self.SCENARIO])
         bases.set_scenario_entrance_rules_again(self.world, self.SCENARIO)
+        buildings = self.scenario.buildings
+        for entrance in self.multiworld.get_entrances(self.world.player):
+            if not isinstance(entrance, ScenarioBuildingEntrance):
+                continue
+            if entrance.scenario is not self.SCENARIO:
+                continue
+            which = entrance.building
+            if entrance.kind == ScenarioBuildingEntranceKind.standing:
+                self.world.set_rule(entrance, Has(standing(which)))
+            elif entrance.kind == ScenarioBuildingEntranceKind.paid_for:
+                self.world.set_rule(
+                    entrance,
+                    Has(building(which)) & buildings.can_pay_some_for(which),
+                )
+            elif entrance.kind == ScenarioBuildingEntranceKind.seeded:
+                self.world.set_rule(
+                    entrance,
+                    Has(building(which)) & buildings.can_pay_seed_for(which),
+                )
+        self.world.rules.scenario_resource_rules.set_scenario_rules(self.SCENARIO)
 
     def switch_defences(self, switch) -> None:
         """The defence layer as three switches, so a test about gathering says what it holds
@@ -245,6 +273,22 @@ class TestLumberjacksStartAnEconomyWithNoBase(ToyScenarioBase):
         self.assert_chain(*GOLD_MINERS)
 
 
+class TestTheTradeCogBootstrap(ToyScenarioBase):
+    MAP = {Tier.BASE: tier(gold_count=500)}
+
+    def test_lumberjacks_of_some_start_the_cogs(self):
+        self.toy(self.MAP)
+        state = self.state(*LUMBERJACKS, *TRADE_COGS, gold=100)
+        self.assertIn("Trade Cogs", self.running(state))
+        self.assertTrue(self.easy(Resource.WOOD, state))
+
+    def test_the_cogs_never_seed_their_own_wood(self):
+        self.toy(self.MAP)
+        state = self.state(*TRADE_COGS, gold=100)
+        self.assertNotIn("Trade Cogs", self.running(state))
+        self.assertFalse(self.some(Resource.WOOD, state))
+
+
 class TestNoBaseAndNoPartnerDockIsNoEconomy(ToyScenarioBase):
 
     def test_no_easy_source_holds(self):
@@ -264,7 +308,7 @@ class TestTradeCartsRunOnCogWood(ToyScenarioBase):
     def test_trade_carts_run_with_no_base(self):
         self.toy({})
         state = self.state(*TRADE_COGS, *TRADE_CARTS, wood=400, gold=100)
-        self.assertIn("Trade Carts, started in Feudal", self.running(state))
+        self.assertIn("Trade Carts", self.running(state))
 
 
 class TestFishingShipsNeedWoodAtScale(ToyScenarioBase):
@@ -303,12 +347,12 @@ class TestMarketTradeSeededByWoodAtScale(ToyScenarioBase):
 
     def test_wood_at_scale_seeds_market_trade(self):
         self.toy(self.MAP, market_trade=MarketTrade.option_true)
-        state = self.state(SCENARIO_WOOD, building(B.MARKET), MARKET_SEED)
+        state = self.state(SCENARIO_WOOD, building(B.MARKET), MARKET_SEED, building(B.MILL))
         self.assertTrue(self.easy(Resource.STONE, state))
 
     def test_wood_buys_the_market_without_its_seed_item(self):
         self.toy(self.MAP, market_trade=MarketTrade.option_true)
-        state = self.state(*self.FINITE_SOURCES, building(B.MARKET))
+        state = self.state(*self.FINITE_SOURCES, building(B.MARKET), building(B.MILL))
         self.assertTrue(self.easy(Resource.WOOD, state))
         self.assertTrue(self.easy(Resource.STONE, state))
 
@@ -401,7 +445,7 @@ class TestPerSourceCamps(ToyScenarioBase):
     def test_hunt_counts_with_each_of_its_camps(self):
         second_town_center = (MORE_TCS, *BASE_TOWN_CENTER, *LUMBERJACKS, job(Job.STONE_MINER_MALE))
         for camp in ((building(B.MILL), *LUMBERJACKS), (building(B.FOLWARK), *LUMBERJACKS),
-                     (building(B.MULE_CART), MULE_CART_SEED), second_town_center):
+                     second_town_center):
             with self.subTest(camp=camp):
                 self.toy({Tier.BASE: tier(hunt_count=2000, stone_count=100)})
                 self.assertTrue(self.easy(Resource.FOOD, self.state(*self.HUNTERS, *camp, food=50)))

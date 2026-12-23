@@ -51,6 +51,9 @@ class ScenarioQuestion(Rule["Age2World"], game="Age Of Empires II: Definitive Ed
         """One line for the logic explanation, instead of the whole subtree behind it."""
         raise NotImplementedError
 
+    def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
+        raise RecursionError(f"{self.key()} asks itself; the rule would never terminate")
+
     def answered(self, world: 'Age2World') -> Rule.Resolved:
         """The cache lives on Logic, which is the per-seed rule-building context."""
         logic = world.rules.logic
@@ -58,7 +61,7 @@ class ScenarioQuestion(Rule["Age2World"], game="Age Of Empires II: Definitive Ed
         answer = logic.scenario_answers.get(key)
         if answer is None:
             if key in logic.scenario_answers_open:
-                raise RecursionError(f"{key} asks itself; the rule would never terminate")
+                return self.answer_while_open(logic.for_scenario(self.scenario)).resolve(world)
             logic.scenario_answers_open.add(key)
             try:
                 answer = self.answer(logic.for_scenario(self.scenario)).resolve(world)
@@ -260,6 +263,10 @@ class ScenarioHasEasyResource(ScenarioQuestion, game="Age Of Empires II: Definit
         return scenario.economy.yields(self.resource, Strength.AT_SCALE, Economy.WHOLE)
 
     @override
+    def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
+        return scenario.economy.region(self.resource, Strength.AT_SCALE, Economy.WHOLE)
+
+    @override
     def describe(self, scenario: Age2ScenarioData) -> str:
         return f"{scenario.scenario_name} can easily gather {self.resource.name.lower()}"
 
@@ -278,6 +285,10 @@ class ScenarioHasSomeResource(ScenarioQuestion, game="Age Of Empires II: Definit
         return scenario.economy.yields(self.resource, Strength.SOME, Economy.NEEDING_NO_DEFENCE)
 
     @override
+    def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
+        return scenario.economy.region(self.resource, Strength.SOME, Economy.NEEDING_NO_DEFENCE)
+
+    @override
     def describe(self, scenario: Age2ScenarioData) -> str:
         return f"{scenario.scenario_name} can gather some {self.resource.name.lower()}"
 
@@ -294,6 +305,10 @@ class ScenarioHasHousing(ScenarioQuestion, game="Age Of Empires II: Definitive E
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
         return scenario.economy.yields(RouteResource.HOUSING, self.strength, Economy.NEEDING_NO_DEFENCE)
+
+    @override
+    def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
+        return scenario.economy.region(RouteResource.HOUSING, self.strength, Economy.NEEDING_NO_DEFENCE)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:

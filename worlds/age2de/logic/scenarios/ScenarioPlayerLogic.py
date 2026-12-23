@@ -60,9 +60,6 @@ class ScenarioPlayerLogic:
                     f"{guarded.building_name.lower()}", rule)
         return self._guards[(player, building)]
 
-    def has_guarded(self, player: Age2PlayerData, building: Age2BuildingData) -> Rule:
-        return Has(player.guard_event(self.scenario.scenario.scenario_name, building))
-
     # -- trade --------------------------------------------------------------------------------
 
     def can_reach_partner(self, building: Age2BuildingData) -> Rule:
@@ -88,5 +85,5 @@ class ScenarioPlayerLogic:
         if access is TradeAccess.ONCE_DEFEATED:
             return self.has_defeated(player)
         if access is TradeAccess.GUARDED:
-            return self.has_defeated(player) | self.has_guarded(player, building)
+            return self.has_defeated(player) | self.guards(player, building)
         return False_()

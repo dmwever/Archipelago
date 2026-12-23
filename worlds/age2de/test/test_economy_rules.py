@@ -230,9 +230,9 @@ class TestEndlessFood(EconomyTestBase):
         attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
         endless = [
             route for route in attila_1.scenario_specific_routes()
-            if route.name == "Farmers" or route.name.startswith("Fish Traps")
+            if route.name in ("Farmers", "Fish Traps")
         ]
-        self.assertEqual(4, len(endless))
+        self.assertEqual(2, len(endless))
         for route in endless:
             with self.subTest(route.name):
                 self.assertEqual(Strength.AT_SCALE, route.needs[Resource.WOOD])
@@ -259,7 +259,7 @@ class TestMarketTrade(EconomyTestBase):
         dependencies = {
             dependency
             for route in attila_1.market_routes()
-            for dependency in self.resolved(route.leaf).item_dependencies()
+            for dependency in items_behind(self.world, self.resolved(route.leaf))
         }
         self.assertIn(Age2BuildingData.MARKET.item.item_name, dependencies)
 
@@ -268,15 +268,7 @@ class TestMarketTrade(EconomyTestBase):
         self.build(market_trade=True)
         attila_1 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1).routes
         needs = [route.needs for route in attila_1.market_routes()]
-        self.assertEqual(
-            [
-                {Resource.WOOD: Strength.AT_SCALE},
-                {Resource.WOOD: Strength.AT_SCALE},
-                {Resource.WOOD: Strength.AT_SCALE, Resource.FOOD: Strength.SOME},
-                {Resource.WOOD: Strength.AT_SCALE},
-            ],
-            needs,
-        )
+        self.assertEqual([{Resource.WOOD: Strength.AT_SCALE}], needs)
 
     def test_bledas_standing_market_trades_with_no_age_asked(self):
         self.build(market_trade=True)
@@ -284,7 +276,7 @@ class TestMarketTrade(EconomyTestBase):
         state = self.state_with(Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name)
         standing = next(
             route for route in attila_1.market_routes()
-            if route.name == "Market Trade at a standing Market"
+            if route.name == "Market Trade"
         )
         self.assertEqual({Resource.WOOD: Strength.AT_SCALE}, standing.needs)
         self.assertTrue(standing.leaf.resolve(self.world)(state))

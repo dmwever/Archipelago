@@ -151,8 +151,8 @@ class TestRelicsHouseOnlyATrainedMonk(HousingBase):
                   if name.startswith("Relics")}
         standing = {name: needs for name, needs in relics.items() if "standing Monk" in name}
         trained = {name: needs for name, needs in relics.items() if "standing Monk" not in name}
-        self.assertEqual(4, len(standing))
-        self.assertEqual(4, len(trained))
+        self.assertEqual(1, len(standing))
+        self.assertEqual(1, len(trained))
         self.assertEqual([], [name for name, needs in standing.items() if HOUSING in needs])
         self.assertEqual([], [name for name, needs in trained.items()
                               if needs.get(HOUSING) != Strength.SOME])
@@ -163,7 +163,7 @@ class TestNoItemYieldsHousing(HousingBase):
     def test_market_trade_yields_no_housing(self):
         self.build_shuffled(market_trade=MarketTrade.option_true)
         market = [route for route in self.scenario(Age2ScenarioData.AP_ATTILA_2).routes.market_routes()]
-        self.assertEqual(4, len(market))
+        self.assertEqual(1, len(market))
         self.assertEqual([], [route.name for route in market if HOUSING in route.yields])
 
     def test_every_route_resource_an_item_carries_is_an_item_resource(self):

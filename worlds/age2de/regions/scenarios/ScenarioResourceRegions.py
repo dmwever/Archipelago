@@ -10,6 +10,7 @@ from ...logic.custom_logic.EconomyRoute import YIELDS, Strength, Yield
 
 if TYPE_CHECKING:
     from ...logic.custom_logic.EconomyRoute import EconomyRoute
+    from ...logic.scenarios.ScenarioRoutesLogic import ScenarioRoutesLogic
     from ..Regions import Regions
     from ..ScenarioRegions import ScenarioRegion
 
@@ -17,6 +18,16 @@ if TYPE_CHECKING:
 class Economy(enum.Enum):
     WHOLE = ""
     NEEDING_NO_DEFENCE = ", needing no defence"
+
+    def routes(self, routes: ScenarioRoutesLogic) -> list[EconomyRoute]:
+        if self is Economy.WHOLE:
+            return list(routes.every_route())
+        return list(routes.ungated_routes())
+
+    def runs_label(self, scenario: Age2ScenarioData, route: EconomyRoute) -> str:
+        if self is Economy.WHOLE:
+            return f"{scenario.scenario_name} runs {route.name}"
+        return f"{scenario.scenario_name}, ungated runs {route.name}"
 
 
 class ScenarioResourceRegion(Region):

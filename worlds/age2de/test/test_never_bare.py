@@ -40,7 +40,8 @@ from ..Options import (
     Unitsanity,
 )
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
-from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
+from ..logic.custom_logic.EconomyRoute import Strength
+from ..regions.scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
 from . import bases
 
 ALLOWLIST = pathlib.Path(__file__).with_name("never_bare_allowlist.txt")
@@ -152,6 +153,8 @@ class BareAsks:
             if isinstance(region, ScenarioResourceRegion):
                 return frozenset({region.made}) & frozenset(Resource)
             ways = self.world.regions.explain_entrance_rules(rule.region_name)
+            if not ways.children:
+                return frozenset()
             paid = frozenset.intersection(*[self.pays_for(way) for way in ways.children])
             buildable = self.buildable_in(ways)
             return paid | own_cost(self.asks(buildable)[1]) if buildable is not None else paid
@@ -436,6 +439,33 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         feudal = scourge.ages.can_advance(Age2AgeData.FEUDAL).resolve(world)
         self.assertLessEqual(advance_cost(scourge, Age2AgeData.FEUDAL), walk.pays_for(feudal))
+
+    def test_an_unpaid_entrance_into_a_resource_region_is_named(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        entrance = world.multiworld.get_entrance(
+            "The Scourge of God: Wood at Scale from Lumberjacks with a Base", world.player)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        bare = scourge.buildings.can_build_unpaid(Age2BuildingData.UNIVERSITY).resolve(world)
+        original = entrance.access_rule
+        explained = dict(world.regions._entrance_rules)
+        entrance.access_rule = bare
+        try:
+            found = findings()
+        finally:
+            entrance.access_rule = original
+            world.regions._entrance_rules = explained
+        self.assertIn(
+            f"{entrance.name}: The Scourge of God can build a University "
+            "(unpaid: food, gold, stone, wood)",
+            found,
+        )
+
+    def test_a_resource_region_pays_for_its_resource(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        walk = BareAsks(world)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        wood = scourge.economy.region(Resource.WOOD, Strength.AT_SCALE, Economy.WHOLE).resolve(world)
+        self.assertEqual(frozenset({Resource.WOOD}), walk.pays_for(wood))
 
 
 class TestTheWalkCountsTheAdvance(unittest.TestCase):

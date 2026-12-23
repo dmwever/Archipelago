@@ -654,9 +654,10 @@ class Explainer:
     def _depth(self, rule: Rule.Resolved) -> int:
         """How deep a part's breakdown goes: an item 0, a group of items 1, a question
         one more than its answer, any other group one more than its deepest part."""
-        return self._measure(rule, frozenset())[0]
+        return self._measure(rule, frozenset(), {})[0]
 
-    def _measure(self, rule: Rule.Resolved, path: frozenset[int]) -> tuple[int, bool]:
+    def _measure(self, rule: Rule.Resolved, path: frozenset[int],
+                 looped_here: dict[int, int]) -> tuple[int, bool]:
         """The depth, and whether it passed through a question asked inside itself. Such a loop
         counts as deep where it closes - it never bottoms out - so it sorts last; a depth that went
         through one depends on where it was entered, so only the others are kept - the order
@@ -666,22 +667,26 @@ class Explainer:
             return known, False
         if id(rule) in path:
             return LOOPED, True
+        if id(rule) in looped_here:
+            return looped_here[id(rule)], True
         looped = False
         items = self._items(rule, "", None)
         if items is not None:
             depth = 0 if len(items[1]) == 1 else 1
         elif isinstance(rule, _NAMED):
-            inner, looped = self._measure(self._answer(rule), path | {id(rule)})
+            inner, looped = self._measure(self._answer(rule), path | {id(rule)}, looped_here)
             depth = 1 + inner
         elif isinstance(rule, _GROUPS):
             depth = 0
             for child in rule.children:
-                inner, loop = self._measure(child, path | {id(rule)})
+                inner, loop = self._measure(child, path | {id(rule)}, looped_here)
                 depth, looped = max(depth, inner), looped or loop
             depth += 1
         else:
             depth = 0
-        if not looped:
+        if looped:
+            looped_here[id(rule)] = depth
+        else:
             self._depths[id(rule)] = depth
         return depth, looped
 

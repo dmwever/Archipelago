@@ -80,14 +80,11 @@ class Kind(enum.Enum):
     ENTRANCE = "entrance"
     ANY_REGION = "any region"
 
-    def answerer(self, recorder: Recorder, name: str | list[str]) -> Callable[[CollectionState], bool] | None:
+    def answerer(self, recorder: Recorder, name: str) -> Callable[[CollectionState], bool] | None:
         if self is Kind.REGION:
             if name not in recorder.multiworld.regions.region_cache[recorder.player]:
                 return never
             return recorder.multiworld.get_region(name, recorder.player).can_reach
-        if self is Kind.ANY_REGION:
-            regions = [Kind.REGION.answerer(recorder, one) for one in name]
-            return lambda state: any(region(state) for region in regions)
         if self is Kind.ENTRANCE:
             if name not in recorder.multiworld.regions.entrance_cache[recorder.player]:
                 return never
@@ -346,22 +343,29 @@ class Recorder:
             value = getattr(node, name, None)
             if value is not None:
                 yield value
-        possible = getattr(node, "possible", None)
-        route_running = getattr(node, "route_running", None)
-        if possible is not None and route_running is not None:
-            yield from (route_running(index) for index in sorted(possible))
 
-    def answerers_for(self, labels: list[str], keys: dict[str, dict[str, str]]) -> dict[str, Callable[[CollectionState], bool]]:
+    def answerers_for(
+        self,
+        labels: list[str],
+        keys: dict[str, dict[str, str | list[str]]],
+    ) -> dict[str, Callable[[CollectionState], bool]]:
         answerers = {}
         for label in labels:
             if label in keys:
                 (kind, name), = keys[label].items()
-                answerer = Kind(kind).answerer(self, name)
+                if Kind(kind) is Kind.ANY_REGION:
+                    answerer = self.any_region_answerer(name)
+                else:
+                    answerer = Kind(kind).answerer(self, name)
             else:
                 answerer = Kind.NAMED.answerer(self, label)
             if answerer is not None:
                 answerers[label] = answerer
         return answerers
+
+    def any_region_answerer(self, names: list[str]) -> Callable[[CollectionState], bool]:
+        regions = [Kind.REGION.answerer(self, name) for name in names]
+        return lambda state: any(region(state) for region in regions)
 
     def blank(self, seed: int, local_start: list[str], pool: list[str]) -> Recording:
         world = self.multiworld.worlds[self.player]

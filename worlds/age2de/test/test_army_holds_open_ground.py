@@ -208,7 +208,7 @@ class TestTheAfloatGateIgnoresALandArmy(ArmyToyBase):
 class TestACastleAgeArmyPaysItsAdvanceAndItsCastle(ArmyToyBase):
     ARMY_LINES = {Line.TARKAN_LINE: {Resource.FOOD, Resource.GOLD}}
     TARKANS = army(Line.TARKAN_LINE)
-    EASY_STONE = (SCENARIO_WOOD, building(B.MARKET), MARKET_SEED)
+    EASY_STONE = (SCENARIO_WOOD, building(B.MARKET), MARKET_SEED, building(B.MILL))
     PAID = (
         *CASTLE_ADVANCE_WORKERS,
         *FARMERS,

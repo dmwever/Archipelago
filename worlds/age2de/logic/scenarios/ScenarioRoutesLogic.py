@@ -178,10 +178,7 @@ class ScenarioRoutesLogic:
     def has_building(self, building: Age2BuildingData) -> Rule:
         return self.scenario.has_building(building)
 
-    def has_advanced(self, age: Age2AgeData) -> Rule:
-        return self.scenario.ages.can_advance(age)
-
-    def at(self, building: Age2BuildingData) -> str:
+    def _at(self, building: Age2BuildingData) -> str:
         return f"at {a_or_an(building.building_name)} {building.building_name}"
 
     # -- villagers gathering some -------------------------------------------------------------
@@ -189,7 +186,7 @@ class ScenarioRoutesLogic:
     def villager_routes_of_some(self) -> list[EconomyRoute]:
         lumberjacks = [
             EconomyRoute(
-                name=f"Lumberjacks {self.at(dropsite)}",
+                name=f"Lumberjacks {self._at(dropsite)}",
                 yields={Resource.WOOD: Strength.SOME},
                 leaf=self.economy.chops_some_at(self.has_building(dropsite)),
             )
@@ -197,7 +194,7 @@ class ScenarioRoutesLogic:
         ]
         gatherers = [
             EconomyRoute(
-                name=f"{gatherer.name} {self.at(dropsite)}",
+                name=f"{gatherer.name} {self._at(dropsite)}",
                 yields={gatherer.resource: Strength.SOME},
                 leaf=self.economy.gathers_some_at(
                     self.has_building(dropsite),
@@ -212,7 +209,7 @@ class ScenarioRoutesLogic:
 
     # -- lumberjacks at scale -----------------------------------------------------------------
 
-    def has_lumberjacks_with_a_base(self) -> Rule:
+    def _has_lumberjacks_with_a_base(self) -> Rule:
         return (
             self.scenario.has_vils()
             & self.economy.has_job(Job.LUMBERJACK_MALE)
@@ -225,7 +222,7 @@ class ScenarioRoutesLogic:
                 name="Lumberjacks with a Base",
                 yields={Resource.WOOD: Strength.AT_SCALE},
                 leaf=(
-                    self.has_lumberjacks_with_a_base()
+                    self._has_lumberjacks_with_a_base()
                     & Or(
                         self.has_building(Age2BuildingData.LUMBER_CAMP),
                         self.has_building(Age2BuildingData.MULE_CART),
@@ -237,9 +234,9 @@ class ScenarioRoutesLogic:
                 name="Lumberjacks with a Base at a second Town Center",
                 yields={Resource.WOOD: Strength.AT_SCALE},
                 leaf=(
-                    self.has_lumberjacks_with_a_base()
+                    self._has_lumberjacks_with_a_base()
                     & self.scenario.buildings.can_build_tc_as_camp()
-                    & self.has_advanced(Age2AgeData.CASTLE)
+                    & self.scenario.ages.can_advance(Age2AgeData.CASTLE)
                 ),
                 needs=SECOND_TOWN_CENTER_NEEDS,
             ),
@@ -249,7 +246,7 @@ class ScenarioRoutesLogic:
 
     def relic_routes(self) -> list[EconomyRoute]:
         monastery = self.has_building(Age2BuildingData.MONASTERY)
-        castle = self.has_advanced(Age2AgeData.CASTLE)
+        castle = self.scenario.ages.can_advance(Age2AgeData.CASTLE)
         return [
             EconomyRoute(
                 name="Relics at a Monastery",
@@ -281,7 +278,7 @@ class ScenarioRoutesLogic:
             EconomyRoute(
                 name="Fish Traps",
                 yields={Resource.FOOD: Strength.AT_SCALE},
-                leaf=self.economy.can_work_fish_traps() & self.has_advanced(Age2AgeData.FEUDAL),
+                leaf=self.economy.can_work_fish_traps() & self.scenario.ages.can_advance(Age2AgeData.FEUDAL),
                 needs={Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE},
             ),
         ]
@@ -296,7 +293,7 @@ class ScenarioRoutesLogic:
             TRADE_SEED_WOOD_AT_SEA,
             excluding=dock_seed,
         )
-        feudal = self.has_advanced(Age2AgeData.FEUDAL)
+        feudal = self.scenario.ages.can_advance(Age2AgeData.FEUDAL)
         cogs = self.economy.can_run_trade_cogs(self.has_building(Age2BuildingData.DOCK)) & feudal
         carts = self.economy.can_run_trade_carts() & feudal
         cog_yields = {Resource.WOOD: Strength.AT_SCALE, Resource.GOLD: Strength.AT_SCALE}
@@ -441,13 +438,13 @@ class ScenarioRoutesLogic:
                             self.scenario.buildings.can_build_tc_as_camp(),
                         ),
                     )
-                    & self.has_advanced(Age2AgeData.CASTLE)
+                    & self.scenario.ages.can_advance(Age2AgeData.CASTLE)
                 ),
                 needs=SECOND_TOWN_CENTER_NEEDS,
             ))
             routes.extend(
                 EconomyRoute(
-                    name=f"Villagers gathering {gathering} with a Base {self.at(camp)}",
+                    name=f"Villagers gathering {gathering} with a Base {self._at(camp)}",
                     yields={resource: Strength.AT_SCALE},
                     leaf=self.has_villagers_at_scale(gathering, sources_at(camp, self.has_building(camp))),
                     needs={Resource.FOOD: Strength.SOME, RouteResource.HOUSING: Strength.AT_SCALE},
@@ -462,7 +459,7 @@ class ScenarioRoutesLogic:
         boat_needs = {Resource.WOOD: Strength.AT_SCALE, RouteResource.HOUSING: Strength.AT_SCALE}
         villager_and_boat_needs = {**boat_needs, Resource.FOOD: Strength.SOME}
         second_town_center_needs = {**villager_and_boat_needs, Resource.STONE: Strength.SOME}
-        castle = self.has_advanced(Age2AgeData.CASTLE)
+        castle = self.scenario.ages.can_advance(Age2AgeData.CASTLE)
         return [
             EconomyRoute(
                 name="Fishing Ships gathering food",

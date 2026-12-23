@@ -32,3 +32,14 @@ class EconomyRoute:
 
     def is_yielding_resource_at_strength(self, resource: Yield, strength: Strength) -> bool:
         return resource in self.yields and self.yields[resource] >= strength
+
+    def supplies(self) -> set[tuple[Yield, Strength]]:
+        return {
+            (made, weaker)
+            for made, strength in self.yields.items()
+            for weaker in Strength
+            if weaker <= strength
+        }
+
+    def are_needs_met(self, supplied: set[tuple[Yield, Strength]]) -> bool:
+        return all((made, strength) in supplied for made, strength in self.needs.items())

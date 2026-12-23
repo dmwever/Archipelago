@@ -140,7 +140,7 @@ class TestTheCastleNeedsEasyStone(DefenceToyBase):
 
     def test_ungated_easy_stone_does(self):
         self.toy(self.MAP, market_trade=MarketTrade.option_true)
-        market = (SCENARIO_WOOD, building(B.MARKET), MARKET_SEED)
+        market = (SCENARIO_WOOD, building(B.MARKET), MARKET_SEED, building(B.MILL))
         self.assertTrue(self.easy(Resource.GOLD, self.state(*self.MINERS, *market)))
 
 
@@ -181,8 +181,6 @@ CASTLE_AGE_UP_BUILDINGS = (
     Age2ItemData.FEUDAL_AGE.item_name,
     Age2ItemData.CASTLE_AGE.item_name,
 )
-"""The Lumber Camp and Mining Camp below pay for Feudal; the Blacksmith and the Stable, which
-stands on a Barracks, pay for Castle (#350's ruling: a defence pays its advance in full)."""
 CASTLE_ADVANCE_WORKERS = (
     *BASE_SWITCHES,
     *BASE_TOWN_CENTER,

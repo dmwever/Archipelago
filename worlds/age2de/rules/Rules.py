@@ -65,7 +65,6 @@ class Rules:
             scenario.set_entrance_rules()
             scenario.set_rules()
             scenario.set_defeat_event_rules()
-            scenario.set_guard_event_rules()
         if self.world.tracks_completion:
             self.set_completed_events()
                 

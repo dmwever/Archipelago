@@ -473,12 +473,15 @@ class ScenarioResourceLogic:
             self.yields(resource, Strength.AT_SCALE, Economy.NEEDING_NO_DEFENCE),
         )
 
+    def region(self, made: Yield, strength: Strength, economy: Economy) -> Rule:
+        return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength, economy))
+
     def yields(self, made: Yield, strength: Strength, economy: Economy) -> Rule:
         if (made, strength) in self.certain_yields(economy):
             return True_()
         if (made, strength) not in self.possible_yields(economy):
             return False_()
-        return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength, economy))
+        return self.region(made, strength, economy)
 
     @built_once
     def possible_yields(self, economy: Economy) -> frozenset[tuple[Yield, Strength]]:
@@ -490,22 +493,18 @@ class ScenarioResourceLogic:
 
     def _settled_yields(self, economy: Economy,
                         holds: Callable[[Rule.Resolved], bool]) -> frozenset[tuple[Yield, Strength]]:
-        """What the routes yield before any item is held: the economy's least fixpoint, with a
-        route counting when its leaf `holds` and its needs are already yielded."""
-        routes = self.scenario.routes
-        waiting = list(routes.every_route() if economy is Economy.WHOLE else routes.ungated_routes())
+        waiting = economy.routes(self.scenario.routes)
         supplied: set[tuple[Yield, Strength]] = set()
         changed = True
         while changed:
             changed = False
             for route in list(waiting):
-                if not all((made, strength) in supplied for made, strength in route.needs.items()):
+                if not route.are_needs_met(supplied):
                     continue
                 waiting.remove(route)
                 if not holds(route.leaf.resolve(self.world)):
                     continue
-                for made, strength in route.yields.items():
-                    supplied.update((made, weaker) for weaker in Strength if weaker <= strength)
+                supplied |= route.supplies()
                 changed = True
         return frozenset(supplied)
 
