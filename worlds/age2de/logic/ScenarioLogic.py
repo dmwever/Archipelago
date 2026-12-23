@@ -12,7 +12,7 @@ from rule_builder.rules import CanReachRegion, False_, Has, Or, Rule, True_
 
 from ..items.Items import Age2ItemData, Resource
 from .built_once import built_once
-from .custom_logic.EconomyRoutes import Strength
+from .custom_logic.EconomyRoute import Strength
 from .custom_logic.Named import Named
 from .custom_logic.ScenarioQuestions import a_or_an
 from ..locations.Players import Age2PlayerData
@@ -208,7 +208,7 @@ class ScenarioLogic:
             self.starting_state.starts_with_building[building]
             | (self.buildings.can_build_unpaid(building)
                & self.can_pay_some_for(building)
-               & self.ages.can_advance_in_economy(building.age))
+               & self.ages.can_advance(building.age))
         )
 
     def can_pay_some_for(self, building: Age2BuildingData) -> Rule:

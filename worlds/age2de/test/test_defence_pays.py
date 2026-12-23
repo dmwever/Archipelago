@@ -9,19 +9,18 @@ import inspect
 import unittest
 from unittest import mock
 
-from rule_builder.rules import False_, Rule
+from rule_builder.rules import False_
 
 from . import bases
 from ..Options import ExistingTechs, MarketTrade
 from ..items.Items import Age2ItemData, Resource
-from ..locations.Ages import Age2AgeData
 from ..locations.Buildings import Age2BuildingData as B
 from ..locations.connections.ScenarioResources import Tier
-from ..locations.Scenarios import Age2ScenarioData
 from ..locations.UnitLines import Age2UnitLineData as Line
 from ..locations.Units import Age2UnitData as U
 from ..locations.VillagerJobs import Age2VillagerJobData as Job
 from ..logic.scenarios.ScenarioResourceLogic import ScenarioResourceLogic
+from ..regions.scenarios.ScenarioResourceRegions import Economy
 from .test_economy_catalog import (
     BASE,
     BASE_SWITCHES,
@@ -175,12 +174,22 @@ class TestTheSecondTownCenterPays(DefenceToyBase):
 
 OPEN_GOLD_MAP = {Tier.OPEN: tier(gold_count=2000), Tier.BASE: tier(stone_count=100)}
 FARMERS = (building(B.FARM), job(Job.FARMER_MALE))
+CASTLE_AGE_UP_BUILDINGS = (
+    building(B.BLACKSMITH),
+    building(B.STABLE),
+    building(B.BARRACKS),
+    Age2ItemData.FEUDAL_AGE.item_name,
+    Age2ItemData.CASTLE_AGE.item_name,
+)
+"""The Lumber Camp and Mining Camp below pay for Feudal; the Blacksmith and the Stable, which
+stands on a Barracks, pay for Castle (#350's ruling: a defence pays its advance in full)."""
 CASTLE_ADVANCE_WORKERS = (
     *BASE_SWITCHES,
     *BASE_TOWN_CENTER,
     *LUMBERJACKS,
     *TestOpenGroundIsFreeOfSomeAndHeldAtScale.MINERS,
     STONE_OF_SOME,
+    *CASTLE_AGE_UP_BUILDINGS,
 )
 
 
@@ -202,9 +211,8 @@ class TestASecondTownCenterDefendsOnUngatedFarmers(DefenceToyBase):
 
     def test_the_farmers_wood_is_the_lumberjacks_with_a_base(self):
         self.toy_started_in_dark_age()
-        ungated = self.scenario.routes.ungated_economy_routes().resolve(self.world)
         state = self.state(*CASTLE_ADVANCE_WORKERS, *FARMERS)
-        running = {ungated.routes[index].name for index in ungated.running(state)}
+        running = bases.running_routes(self.world, self.SCENARIO, state, Economy.NEEDING_NO_DEFENCE)
         self.assertLessEqual({"Farmers", "Lumberjacks with a Base"}, running)
 
 
@@ -217,6 +225,9 @@ class TestFeudalWallsAndTowersPayTheirAdvance(DefenceToyBase):
         STONE_OF_SOME,
         building(B.PALISADE_WALL),
         building(B.WATCH_TOWER),
+        building(B.LUMBER_CAMP),
+        building(B.MINING_CAMP),
+        Age2ItemData.FEUDAL_AGE.item_name,
     )
 
     def fortified(self, *switches: str) -> bool:
@@ -330,25 +341,6 @@ class TestTheGatesTakeNoGuard(unittest.TestCase):
         self.assertEqual(["self"], list(inspect.signature(gates).parameters))
 
 
-class TestTheEconomyNeverAdvancesToImperial(bases.Age2RuleTestBase):
-    campaigns = ["Attila the Hun"]
-    starting_campaigns = ["Attila the Hun"]
-
-    def advances_to_imperial(self, scenario: Age2ScenarioData) -> Rule.Resolved:
-        scenario_logic = self.world.rules.logic.for_scenario(scenario)
-        return scenario_logic.ages.can_advance_in_economy(Age2AgeData.IMPERIAL).resolve(self.world)
-
-    def test_no_scenario_started_below_imperial_advances_to_it_in_the_economy(self):
-        self.build(existing_techs=ExistingTechs.option_start_in_dark_age)
-        for scenario in self.world.rules.logic.scenarios:
-            with self.subTest(scenario.scenario.name):
-                self.assertTrue(self.advances_to_imperial(scenario.scenario).always_false)
-
-    def test_a_scenario_started_in_imperial_is_already_there(self):
-        self.build()
-        self.assertTrue(self.advances_to_imperial(Age2ScenarioData.AP_ATTILA_6).always_true)
-
-
 class TestTheUngatedRoutesReachNoGate(bases.Age2RuleTestBase):
     """A gate asks the ungated routes to price a defence, so no route in that group may read a
     gate. One filed in the wrong group is reached while its own question is still open, and
@@ -383,7 +375,7 @@ class TestTheUngatedRoutesReachNoGate(bases.Age2RuleTestBase):
             ungated = [route.name for route in routes.ungated_routes()]
             gated = [route.name for route in routes.gated_routes()]
             with self.subTest(scenario.scenario.name):
-                self.assertEqual([route.name for route in routes.economy_routes().routes],
+                self.assertEqual([route.name for route in routes.every_route()],
                                  ungated + gated)
                 self.assertEqual(set(), set(ungated) & set(gated))
 

@@ -10,6 +10,7 @@ from ..locations.Players import TRADE_BUILDINGS
 from ..locations.Scenarios import Age2ScenarioData
 from .scenarios.ScenarioAgeRegions import ScenarioAgeRegions
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegions
+from .scenarios.ScenarioResourceRegions import ScenarioResourceRegions
 
 if TYPE_CHECKING:
     from .Regions import Regions
@@ -42,6 +43,7 @@ class ScenarioRegions:
         self.scenario_regions: dict[Age2ScenarioData, ScenarioRegion] = {}
         self.ages = ScenarioAgeRegions(regions)
         self.buildings = ScenarioBuildingRegions(regions)
+        self.resources = ScenarioResourceRegions(regions)
 
     def create(self) -> None:
         for campaign in self.world.pool.campaigns.enabled:
@@ -50,6 +52,7 @@ class ScenarioRegions:
                 source = self.create_scenario_region(scenario, source)
         self.ages.create()
         self.buildings.create()
+        self.resources.create()
 
     def create_scenario_region(self, scenario: Age2ScenarioData, source: Region) -> ScenarioRegion:
         region = self.regions.add_scenario_region(scenario)

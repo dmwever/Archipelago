@@ -8,7 +8,7 @@ from NetUtils import JSONMessagePart
 
 from rule_builder.rules import Or, Rule
 
-from .EconomyRoutes import EconomyRoutesYield, RouteResource, Strength
+from .EconomyRoute import RouteResource, Strength
 
 from ...items.Items import Resource
 from ...locations.Ages import Age2AgeData
@@ -16,6 +16,7 @@ from ...locations.Buildings import Age2BuildingData
 from ...locations.Scenarios import Age2ScenarioData
 from ...locations.Techs import Age2TechData
 from ...locations.Units import Age2UnitData
+from ...regions.scenarios.ScenarioResourceRegions import Economy
 
 _SOUNDS_LIKE_YOU = ("Uni", "Use", "Usu", "Eu")
 
@@ -245,37 +246,6 @@ class ScenarioHasReached(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
 
 @dataclass
-class ScenarioHasEconomyRoutes(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
-
-    @override
-    def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.routes.economy_routes()
-
-    @override
-    def describe(self, scenario: Age2ScenarioData) -> str:
-        return scenario.scenario_name
-
-    @override
-    def _instantiate(self, world: 'Age2World') -> Rule.Resolved:
-        return self.answered(world)
-
-
-@dataclass
-class ScenarioHasUngatedRoutes(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
-    @override
-    def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.routes.ungated_economy_routes()
-
-    @override
-    def describe(self, scenario: Age2ScenarioData) -> str:
-        return f"{scenario.scenario_name}, ungated"
-
-    @override
-    def _instantiate(self, world: 'Age2World') -> Rule.Resolved:
-        return self.answered(world)
-
-
-@dataclass
 class ScenarioHasEasyResource(ScenarioQuestion, game="Age Of Empires II: Definitive Edition"):
     """Whether this scenario can bring a resource in freely: enough of it to keep paying."""
 
@@ -287,11 +257,7 @@ class ScenarioHasEasyResource(ScenarioQuestion, game="Age Of Empires II: Definit
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return EconomyRoutesYield(
-            economy=scenario.economy.has_economy_routes(),
-            resource=self.resource,
-            strength=Strength.AT_SCALE,
-        )
+        return scenario.economy.yields(self.resource, Strength.AT_SCALE, Economy.WHOLE)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
@@ -309,11 +275,7 @@ class ScenarioHasSomeResource(ScenarioQuestion, game="Age Of Empires II: Definit
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return EconomyRoutesYield(
-            economy=scenario.economy.has_ungated_routes(),
-            resource=self.resource,
-            strength=Strength.SOME,
-        )
+        return scenario.economy.yields(self.resource, Strength.SOME, Economy.NEEDING_NO_DEFENCE)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
@@ -331,11 +293,7 @@ class ScenarioHasHousing(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return EconomyRoutesYield(
-            economy=scenario.economy.has_ungated_routes(),
-            resource=RouteResource.HOUSING,
-            strength=self.strength,
-        )
+        return scenario.economy.yields(RouteResource.HOUSING, self.strength, Economy.NEEDING_NO_DEFENCE)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:

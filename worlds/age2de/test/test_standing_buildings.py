@@ -167,9 +167,8 @@ class TestJoan4FrenchCampStands(bases.Age2RuleTestBase):
         with Starting Lumber Camp Wood withheld."""
         self.build()
         scenario = self.joan_4()
-        economy = scenario.economy.has_economy_routes().resolve(self.world)
         state = self.state_without(Age2ItemData.LUMBER_CAMP_WOOD.item_name)
-        running = {economy.routes[index].name for index in economy.running(state)}
+        running = bases.running_routes(self.world, scenario.scenario, state)
         self.assertIn("Lumberjacks at a Lumber Camp", running)
 
 

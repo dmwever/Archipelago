@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Collection, Mapping
+from typing import TYPE_CHECKING, Callable, Collection, Mapping
 
-from rule_builder.rules import And, False_, Or, Rule, True_
+from rule_builder.rules import And, CanReachRegion, False_, Or, Rule, True_
 
 from ...items.Items import Resource
 from ...locations.Buildings import Age2BuildingData
@@ -11,14 +11,13 @@ from ...locations.connections.ScenarioResources import Tier
 from ...locations.Ages import Age2AgeData
 from ...locations.Units import Age2UnitData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
+from ...regions.scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
 from ..built_once import built_once
-from ..custom_logic.EconomyRoutes import EconomyRoutesYield, Strength
+from ..custom_logic.EconomyRoute import Strength, Yield
 from ..custom_logic.ScenarioQuestions import (
     ScenarioHasEasyResource,
-    ScenarioHasEconomyRoutes,
     ScenarioHasHousing,
     ScenarioHasSomeResource,
-    ScenarioHasUngatedRoutes,
 )
 from .ScenarioBuildingLogic import (
     FISHERMAN_DROPSITES,
@@ -459,12 +458,6 @@ class ScenarioResourceLogic:
         }
 
     # -- aggregates ---------------------------------------------------------------------------
-    def has_economy_routes(self) -> Rule:
-        return ScenarioHasEconomyRoutes(scenario=self.scenario.scenario)
-
-    def has_ungated_routes(self) -> Rule:
-        return ScenarioHasUngatedRoutes(scenario=self.scenario.scenario)
-
     def has_easy_source(self, resource: Resource) -> Rule:
         return ScenarioHasEasyResource(scenario=self.scenario.scenario, resource=resource)
 
@@ -475,11 +468,46 @@ class ScenarioResourceLogic:
         return ScenarioHasHousing(scenario=self.scenario.scenario, strength=strength)
 
     def has_ungated_easy_source(self, resource: Resource) -> Rule:
-        return EconomyRoutesYield(
-            economy=self.has_ungated_routes(),
-            resource=resource,
-            strength=Strength.AT_SCALE,
+        return self.scenario.named(
+            f"can easily gather {resource.name.lower()}, needing no defence",
+            self.yields(resource, Strength.AT_SCALE, Economy.NEEDING_NO_DEFENCE),
         )
+
+    def yields(self, made: Yield, strength: Strength, economy: Economy) -> Rule:
+        if (made, strength) in self.certain_yields(economy):
+            return True_()
+        if (made, strength) not in self.possible_yields(economy):
+            return False_()
+        return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength, economy))
+
+    @built_once
+    def possible_yields(self, economy: Economy) -> frozenset[tuple[Yield, Strength]]:
+        return self._settled_yields(economy, lambda leaf: not leaf.always_false)
+
+    @built_once
+    def certain_yields(self, economy: Economy) -> frozenset[tuple[Yield, Strength]]:
+        return self._settled_yields(economy, lambda leaf: leaf.always_true)
+
+    def _settled_yields(self, economy: Economy,
+                        holds: Callable[[Rule.Resolved], bool]) -> frozenset[tuple[Yield, Strength]]:
+        """What the routes yield before any item is held: the economy's least fixpoint, with a
+        route counting when its leaf `holds` and its needs are already yielded."""
+        routes = self.scenario.routes
+        waiting = list(routes.every_route() if economy is Economy.WHOLE else routes.ungated_routes())
+        supplied: set[tuple[Yield, Strength]] = set()
+        changed = True
+        while changed:
+            changed = False
+            for route in list(waiting):
+                if not all((made, strength) in supplied for made, strength in route.needs.items()):
+                    continue
+                waiting.remove(route)
+                if not holds(route.leaf.resolve(self.world)):
+                    continue
+                for made, strength in route.yields.items():
+                    supplied.update((made, weaker) for weaker in Strength if weaker <= strength)
+                changed = True
+        return frozenset(supplied)
 
     # -- what units and techs ask -------------------------------------------------------------
 

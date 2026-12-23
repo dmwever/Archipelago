@@ -110,8 +110,9 @@ class TestEasyFoodNeedsABase(BaseThroughPriceTestBase):
             mock.patch.object(resource_logic, "can_run_trade_cogs", return_value=True_()),
         ):
             self.world.rules.logic.forget_answers()
+            bases.set_scenario_entrance_rules_again(self.world, Age2ScenarioData.AP_ATTILA_3)
             food = self.raw_or_endless_food(Age2ScenarioData.AP_ATTILA_3)
-        self.assertTrue(self.holds(food, self.state_without(VILLAGER_LINE)))
+        self.assertTrue(self.holds(food, self.with_every_scenario_open(self.state_without(VILLAGER_LINE))))
 
 
 class TestJoan3ClimbsOnlyAcrossTheWater(BaseThroughPriceTestBase):

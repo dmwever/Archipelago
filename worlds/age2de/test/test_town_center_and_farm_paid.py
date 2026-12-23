@@ -47,10 +47,9 @@ class TestABaseStoodByAScenarioItemIsItsOwnDropsite(bases.Age2RuleTestBase):
     def test_farmers_and_lumberjacks_with_a_base_run_on_the_tayichiud_base_alone(self):
         self.build()
         revenge = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_GENGHIS_2)
-        economy = revenge.economy.has_economy_routes().resolve(self.world)
         state = self.state_without(TOWN_CENTER_WOOD, TOWN_CENTER_STONE)
         self.assertTrue(state.has(Age2ItemData.AP_GENGHIS_2_TAYICHIUD_BASE.item_name, self.world.player))
-        running = {economy.routes[index].name for index in economy.running(state)}
+        running = bases.running_routes(self.world, revenge.scenario, state)
         self.assertLessEqual({"Farmers", "Lumberjacks with a Base"}, running)
 
 class TestOwnFarmerPaysSomeOfItsFarm(ToyScenarioBase):

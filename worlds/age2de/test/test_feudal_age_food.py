@@ -110,7 +110,6 @@ class TestAttila1CogsWaitOnFeudal(bases.Age2RuleTestBase):
             unitsanity=Unitsanity.option_all,
         )
         scourge = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
-        self.economy = scourge.economy.has_economy_routes().resolve(self.world)
         fishing_ships = scourge.economy.has_fishing_ships().resolve(self.world)
         banked_food = [item.item_name for item in CATEGORY_TO_ITEMS[StartingResources]
                        if item.type.type is Resource.FOOD]
@@ -119,8 +118,8 @@ class TestAttila1CogsWaitOnFeudal(bases.Age2RuleTestBase):
 
     def cogs_run(self, *given: str) -> bool:
         state = self.state_without(*[name for name in self.no_food if name not in given])
-        return any(self.economy.routes[index].name.startswith("Trade Cogs")
-                   for index in self.economy.running(state))
+        running = bases.running_routes(self.world, Age2ScenarioData.AP_ATTILA_1, state)
+        return any(name.startswith("Trade Cogs") for name in running)
 
     def test_with_no_food_route_and_no_banked_food_no_cogs_run(self):
         self.assertFalse(self.cogs_run())
@@ -157,7 +156,6 @@ class TestAttila1MarketTradeWaitsOnFeudal(bases.Age2RuleTestBase):
             unitsanity=Unitsanity.option_all,
         )
         scourge = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
-        self.economy = scourge.economy.has_economy_routes().resolve(self.world)
         fishing_ships = scourge.economy.has_fishing_ships().resolve(self.world)
         banked_food = [item.item_name for item in CATEGORY_TO_ITEMS[StartingResources]
                        if item.type.type is Resource.FOOD]
@@ -166,8 +164,8 @@ class TestAttila1MarketTradeWaitsOnFeudal(bases.Age2RuleTestBase):
 
     def market_trade_runs(self, *given: str) -> bool:
         state = self.state_without(*[name for name in self.no_food if name not in given])
-        return any(self.economy.routes[index].name.startswith("Market Trade")
-                   for index in self.economy.running(state))
+        running = bases.running_routes(self.world, Age2ScenarioData.AP_ATTILA_1, state)
+        return any(name.startswith("Market Trade") for name in running)
 
     def test_with_no_food_route_and_no_feudal_age_food_market_trade_does_not_run(self):
         self.assertFalse(self.market_trade_runs())

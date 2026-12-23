@@ -15,7 +15,7 @@ from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
 from ..locations.UnitLocations import VILLAGER_LINES
 from ..locations.connections.UnitBuildings import BUILDING_TO_UNITS_ITEM
-from .custom_logic.EconomyRoutes import Strength
+from .custom_logic.EconomyRoute import Strength
 
 NOT_CAVEMAN = OptionFilter(Caveman, Caveman.option_false)
 IS_CAVEMAN = OptionFilter(Caveman, Caveman.option_true)

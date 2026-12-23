@@ -14,7 +14,6 @@ from ..items.Items import Age2ItemData, Campaign, Resource
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Scenarios import Age2ScenarioData
 from ..logic.custom_logic.AgeUpRequirement import AgeUpRequirement
-from ..logic.custom_logic.EconomyRoutes import EconomyRouteRunning
 from ..logic.custom_logic.Named import Named
 from ..logic.custom_logic.ScenarioCompleted import ScenarioCompleted
 from ..logic.custom_logic.ScenarioQuestions import ScenarioQuestion
@@ -43,7 +42,7 @@ _SOURCE_NAMES = {
 }
 """What a source that is more than one question is called, by the map count it gathers."""
 
-_NAMED = (ScenarioQuestion.Resolved, Named.Resolved, EconomyRouteRunning.Resolved)
+_NAMED = (ScenarioQuestion.Resolved, Named.Resolved)
 """What /explain shows by name, one line with its rule behind a marker: questions, named rules, and
 economy routes."""
 

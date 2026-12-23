@@ -9,7 +9,7 @@ from ..items.Items import Age2ItemData, Resource, Resources, SeedResources
 from ..locations.Buildings import BuildingOption
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Units import Age2UnitData
-from ..logic.custom_logic.EconomyRoutes import RouteResource, Strength, Yield
+from ..logic.custom_logic.EconomyRoute import RouteResource, Strength, Yield
 from ..Options import MarketTrade, PartnerTrade
 
 HOUSE = Age2ItemData.HOUSE.item_name
@@ -41,22 +41,18 @@ class HousingBase(bases.Age2RuleTestBase):
     def housing(self, scenario: Age2ScenarioData, strength: Strength) -> Rule:
         return self.scenario(scenario).economy.has_housing(strength)
 
-    def economy(self, scenario: Age2ScenarioData):
-        return self.scenario(scenario).economy.has_economy_routes().resolve(self.world)
-
     def running(self, scenario: Age2ScenarioData, state: CollectionState) -> set[str]:
-        economy = self.economy(scenario)
-        return {economy.routes[index].name for index in economy.running(state)}
+        return bases.running_routes(self.world, scenario, state)
 
     def needs(self, scenario: Age2ScenarioData) -> dict[str, dict[Yield, Strength]]:
         return {route.name: dict(route.needs)
-                for route in self.scenario(scenario).routes.economy_routes().routes}
+                for route in self.scenario(scenario).routes.every_route()}
 
     def housing_producers(self, scenario: Age2ScenarioData, strength: Strength) -> set[str]:
-        economy = self.economy(scenario)
         return {
-            economy.routes[index].name for index in economy.possible
-                if economy.routes[index].is_yielding_resource_at_strength(HOUSING, strength)
+            entrance.route.name for entrance in bases.route_entrances(self.world, scenario)
+                if not entrance.access_rule.always_false
+                and entrance.route.is_yielding_resource_at_strength(HOUSING, strength)
         }
 
 
@@ -127,8 +123,8 @@ class TestASingleUnitNeedsSomeHousing(HousingBase):
         self.assertEqual({"a little of its own housing", "Houses"},
                          self.housing_producers(Age2ScenarioData.AP_JOAN_4, Strength.SOME))
         some = self.housing(Age2ScenarioData.AP_JOAN_4, Strength.SOME)
-        self.assertTrue(self.holds(some, self.state_without(HOUSE)))
-        self.assertFalse(self.holds(some, self.state_without(HOUSE, FRENCH_CAMP)))
+        self.assertTrue(self.holds(some, self.with_every_scenario_open(self.state_without(HOUSE))))
+        self.assertFalse(self.holds(some, self.with_every_scenario_open(self.state_without(HOUSE, FRENCH_CAMP))))
 
     def test_genghis_2_trains_one_from_the_start_with_no_house(self):
         self.build_shuffled()

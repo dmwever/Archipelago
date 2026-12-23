@@ -12,6 +12,7 @@ from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.connections.GameCosts import TECHS_WITHOUT_COST, UNITS_WITHOUT_COST
 from ..Options import ShuffleVillager
+from ..generation.LocalStart import items_behind
 
 
 class TestEverythingIsPriced(unittest.TestCase):
@@ -130,8 +131,8 @@ class TestVillagersCostFood(bases.Age2RuleTestBase):
 
     def test_a_shuffled_villager_wants_the_starting_food_item(self):
         self.build(shuffle_villager=ShuffleVillager.option_yes)
-        wanted = set(self.world.rules.logic.units.can_get_villager_anywhere()
-                     .resolve(self.world).item_dependencies())
+        wanted = items_behind(self.world, self.world.rules.logic.units.can_get_villager_anywhere()
+                              .resolve(self.world))
         self.assertIn(Age2ItemData.STARTING_VILLAGER_FOOD.item_name, wanted)
 
 

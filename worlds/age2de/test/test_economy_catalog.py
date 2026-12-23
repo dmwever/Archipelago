@@ -2,7 +2,7 @@ import contextlib
 import unittest
 from unittest import mock
 
-from BaseClasses import CollectionState
+from BaseClasses import CollectionState, Entrance
 from rule_builder.rules import False_, Has, True_
 
 from . import bases
@@ -135,9 +135,6 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
         switch(scenario, "has_water_access", lambda: True_())
         switch(scenario.buildings, "can_build_unpaid", lambda which: Has(building(which)))
         switch(scenario.buildings, "can_build_tc", lambda: Has(building(B.TOWN_CENTER)))
-        switch(scenario, "has_building",
-               lambda which: starting_state.starts_with_building[which]
-               | scenario.buildings.can_build(which))
         switch(scenario.ages, "has_reached", lambda age: True_())
         switch(scenario.player_logic, "can_reach_partner", lambda which: Has(partner(which)))
         switch(scenario.units, "can_field_unpaid",
@@ -185,6 +182,15 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
             }),
         ))
         self.world.rules.logic.forget_answers()
+        self.enter_toy_regions_by_switches()
+
+    def enter_toy_regions_by_switches(self) -> None:
+        """The toy scenario is open, and its building, age and resource regions are entered by
+        the rules built over the switches above, not the rules the world was built with."""
+        regions = self.world.regions
+        regions.add_entrance(Entrance(self.world.player, "The toy scenario is open", regions.origin),
+                             regions.scenarios.scenario_regions[self.SCENARIO])
+        bases.set_scenario_entrance_rules_again(self.world, self.SCENARIO)
 
     def switch_defences(self, switch) -> None:
         """The defence layer as three switches, so a test about gathering says what it holds
@@ -211,8 +217,7 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
         return bool(self.scenario.economy.has_some_source(resource).resolve(self.world)(state))
 
     def running(self, state: CollectionState) -> set[str]:
-        economy = self.scenario.economy.has_economy_routes().resolve(self.world)
-        return {economy.routes[index].name for index in economy.running(state)}
+        return bases.running_routes(self.world, self.SCENARIO, state)
 
 
 class TestLumberjacksStartAnEconomyWithNoBase(ToyScenarioBase):

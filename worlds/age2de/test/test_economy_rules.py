@@ -16,8 +16,9 @@ from ..locations.Players import Age2PlayerData, TradeAccess
 from ..locations.connections.ScenarioResources import Tier, total
 from ..locations.Scenarios import Age2ScenarioData
 from ..logic.scenarios import ScenarioResourceLogic as economy_module
-from ..logic.custom_logic.EconomyRoutes import Strength
+from ..logic.custom_logic.EconomyRoute import Strength
 from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource
+from ..generation.LocalStart import items_behind
 
 
 class EconomyTestBase(bases.Age2RuleTestBase):
@@ -171,7 +172,7 @@ class TestAttila3Gold(EconomyTestBase):
         rule = self.economy(Age2ScenarioData.AP_ATTILA_3).has_easy_source(Resource.GOLD)
         wanted = {Age2ItemData.AP_ATTILA_3_RED_GOLD.item_name,
                   Age2ItemData.AP_ATTILA_3_GREEN_GOLD.item_name}
-        self.assertTrue(wanted <= set(self.resolved(rule).item_dependencies()))
+        self.assertTrue(wanted <= items_behind(self.world, self.resolved(rule)))
 
     def test_the_lumps_matter_when_the_map_is_short(self):
         """Whether Attila 3 needs them is a tuning question - its 4800 in the ground sits against

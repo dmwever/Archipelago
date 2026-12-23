@@ -4,7 +4,7 @@ from . import bases
 from ..Options import ExistingTechs, PartnerTrade
 from ..items.Items import Age2ItemData, Resource
 from ..locations.Scenarios import Age2ScenarioData
-from ..logic.custom_logic.EconomyRoutes import RouteResource, Strength
+from ..logic.custom_logic.EconomyRoute import RouteResource, Strength
 
 HOUSED = {RouteResource.HOUSING: Strength.AT_SCALE}
 
@@ -18,12 +18,11 @@ class EconomyCapitalBase(bases.Age2RuleTestBase):
 
     def needs(self, scenario: Age2ScenarioData) -> dict[str, dict[Resource, Strength]]:
         routes = self.world.rules.logic.for_scenario(scenario).routes
-        return {route.name: dict(route.needs) for route in routes.economy_routes().routes}
+        return {route.name: dict(route.needs) for route in routes.every_route()}
 
     def possible(self, scenario: Age2ScenarioData) -> set[str]:
-        economy = self.world.rules.logic.for_scenario(scenario).economy
-        resolved = economy.has_economy_routes().resolve(self.world)
-        return {resolved.routes[index].name for index in resolved.possible}
+        return {entrance.route.name for entrance in bases.route_entrances(self.world, scenario)
+                if not entrance.access_rule.always_false}
 
     def started_in(self, scenario: Age2ScenarioData) -> dict[str, dict[Resource, Strength]]:
         return {name: needs for name, needs in self.needs(scenario).items()

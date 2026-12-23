@@ -84,10 +84,6 @@ class TestSomeWoodBuysASeededLumberCampAndDock(Attila1WithoutBledasCampBase):
     def test_they_pay_the_feudal_advance(self):
         self.assertTrue(self.holds(self.attila_1().ages.can_advance(Age2AgeData.FEUDAL), self.state))
 
-    def test_the_economy_advances_to_feudal(self):
-        feudal = self.attila_1().ages.can_advance_in_economy(Age2AgeData.FEUDAL)
-        self.assertTrue(self.holds(feudal, self.state))
-
     def test_a_watch_tower_fortifies_attila_1(self):
         self.assertTrue(self.holds(self.attila_1().buildings.is_fortified(), self.state))
 
@@ -102,9 +98,8 @@ class TestWithNoWoodAndNoSeedItemTheyCountForNothing(Attila1WithoutBledasCampBas
         self.assertFalse(self.holds(self.attila_1().has_building(Age2BuildingData.LUMBER_CAMP), self.state))
         self.assertFalse(self.holds(self.attila_1().has_building(Age2BuildingData.DOCK), self.state))
 
-    def test_the_economy_does_not_advance_to_feudal(self):
-        feudal = self.attila_1().ages.can_advance_in_economy(Age2AgeData.FEUDAL)
-        self.assertFalse(self.holds(feudal, self.state))
+    def test_feudal_is_not_paid_for(self):
+        self.assertFalse(self.holds(self.attila_1().ages.can_advance(Age2AgeData.FEUDAL), self.state))
 
     def test_no_watch_tower_fortifies_attila_1(self):
         self.assertFalse(self.holds(self.attila_1().buildings.is_fortified(), self.state))
@@ -165,7 +160,7 @@ class TestABuildingBoughtWithSomePaysItsAge(Attila1WithoutBledasCampBase):
         state = self.state_with(*WITHOUT_BLEDAS_CAMP)
         ages = self.attila_1().ages
         self.assertTrue(self.holds(ages.has_reached(Age2AgeData.FEUDAL), state))
-        self.assertFalse(self.holds(ages.can_advance_in_economy(Age2AgeData.FEUDAL), state))
+        self.assertFalse(self.holds(ages.can_advance(Age2AgeData.FEUDAL), state))
 
     def test_some_wood_buys_no_archery_range_before_its_age_is_paid(self):
         self.assertFalse(self.range_with(*WITHOUT_BLEDAS_CAMP, *ARCHERY_RANGE_ITEMS))
@@ -227,3 +222,19 @@ class TestTradeCogsBuildTheirSeededDockWithSomeWood(SeededCampToyBase):
         feudal_age_food = Age2ItemData.FEUDAL_AGE_FOOD.item_name
         route = "Trade Cogs, on Feudal Age Food"
         self.assertTrue(self.runs(route, *TRADE_COGS, *age_up, feudal_age_food))
+
+
+class TestADefencePaysItsAdvance(Attila1WithoutBledasCampBase):
+    def setUp(self):
+        self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
+
+    def without(self, item: str) -> tuple[str, ...]:
+        return tuple(name for name in WITHOUT_BLEDAS_CAMP if name != item)
+
+    def test_one_age_up_building_leaves_feudal_unpaid(self):
+        state = self.state_with(*self.without(Age2BuildingData.DOCK.item.item_name))
+        self.assertFalse(self.holds(self.attila_1().ages.can_advance(Age2AgeData.FEUDAL), state))
+
+    def test_a_watch_tower_on_some_wood_and_food_alone_fortifies_nothing(self):
+        state = self.state_with(*self.without(Age2BuildingData.DOCK.item.item_name))
+        self.assertFalse(self.holds(self.attila_1().buildings.is_fortified(), state))

@@ -16,7 +16,7 @@ from ..locations.Techs import Age2TechData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
-from ..logic.custom_logic.EconomyRoutes import Strength
+from ..logic.custom_logic.EconomyRoute import Strength
 from .Lookup import Explained
 
 if TYPE_CHECKING:

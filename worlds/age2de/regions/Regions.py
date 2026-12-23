@@ -12,6 +12,7 @@ from .TechRegions import TechRegion, TechRegions
 from .UnitRegions import UnitRegion, UnitRegions
 from .scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
+from .scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
     from ..locations.Scenarios import Age2ScenarioData
     from ..locations.Techs import Age2TechData
     from ..locations.UnitLocations import UnitLocation
+    from ..logic.custom_logic.EconomyRoute import Strength, Yield
 
 
 class Regions:
@@ -96,6 +98,13 @@ class Regions:
     def add_scenario_building_region(self, scenario: Age2ScenarioData,
                                      building: Age2BuildingData) -> ScenarioBuildingRegion:
         region = ScenarioBuildingRegion(self.world.player, self.world.multiworld, scenario, building)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_resource_region(self, scenario: Age2ScenarioData, made: Yield, strength: Strength,
+                                     economy: Economy) -> ScenarioResourceRegion:
+        region = ScenarioResourceRegion(self.world.player, self.world.multiworld, scenario, made, strength,
+                                        economy)
         self.world.multiworld.regions.append(region)
         return region
 

@@ -98,7 +98,7 @@ class ScenarioBuildingLogic:
     def _tc_as_defence(self) -> Rule:
         return (self._can_defend_with(B.TOWN_CENTER)
                 & self.scenario.ages.has_reached(Age2AgeData.CASTLE)
-                & self.scenario.ages.can_advance_in_economy(Age2AgeData.CASTLE))
+                & self.scenario.ages.can_advance(Age2AgeData.CASTLE))
 
     @built_once
     def can_build_tc_as_camp(self) -> Rule:
@@ -124,7 +124,7 @@ class ScenarioBuildingLogic:
             return False_()
         return (buildable
                 & self.scenario.economy.can_pay_some([Resource.STONE])
-                & self.scenario.ages.can_advance_in_economy(Age2AgeData.CASTLE))
+                & self.scenario.ages.can_advance(Age2AgeData.CASTLE))
 
     @built_once
     def is_fortified(self) -> Rule:
@@ -141,7 +141,7 @@ class ScenarioBuildingLogic:
         buildable = self.can_build_unpaid(building)
         if isinstance(buildable, False_):
             return False_()
-        advance = self.scenario.ages.can_advance_in_economy(building.age)
+        advance = self.scenario.ages.can_advance(building.age)
         return buildable & self.scenario.can_pay_some_for(building) & advance
 
     @built_once

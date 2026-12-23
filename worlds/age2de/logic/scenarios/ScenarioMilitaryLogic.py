@@ -8,7 +8,7 @@ from ...locations.Ages import Age2AgeData
 from ...locations.UnitLines import Age2UnitLineData
 from ...locations.connections.UnitRoles import ROLE_TO_LINES, UnitRole
 from ..built_once import built_once
-from ..custom_logic.EconomyRoutes import Strength
+from ..custom_logic.EconomyRoute import Strength
 
 if TYPE_CHECKING:
     from ..ScenarioLogic import ScenarioLogic
@@ -71,7 +71,7 @@ class ScenarioMilitaryLogic:
             rules.append(
                 rule
                 & self.scenario.economy.can_pay_some(wage)
-                & self.scenario.ages.can_advance_in_economy(first_tier.age)
+                & self.scenario.ages.can_advance(first_tier.age)
                 & self.scenario.units.can_pay_some_for_training_building(first_tier)
             )
         if not rules:

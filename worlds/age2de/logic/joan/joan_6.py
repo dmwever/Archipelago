@@ -9,7 +9,7 @@ from ...locations.UnitLines import Age2UnitLineData
 
 from ...locations.Units import Age2UnitData as U
 from ...locations.Heroes import Age2HeroData as H
-from ..custom_logic.EconomyRoutes import Strength
+from ..custom_logic.EconomyRoute import Strength
 from ..ScenarioLogic import ScenarioStartingState
 from ...locations.Players import Age2PlayerData
 

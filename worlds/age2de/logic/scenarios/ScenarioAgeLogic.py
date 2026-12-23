@@ -47,30 +47,6 @@ class ScenarioAgeLogic:
         starts there."""
         return self.world.pool.ages.start_age(self.scenario.scenario)
 
-    @built_once
-    def can_advance_in_economy(self, age: Age2AgeData) -> Rule:
-        if age <= self.start_age:
-            return True_()
-        if age is Age2AgeData.IMPERIAL:
-            return False_()
-        economy = self.scenario.economy
-        rule = (
-            economy.can_pay_some([Resource.WOOD])
-            & self.scenario.has_building(Age2BuildingData.TOWN_CENTER)
-        )
-        for advanced in Age2AgeData:
-            if not self.start_age < advanced <= age:
-                continue
-            if advanced is Age2AgeData.FEUDAL:
-                rule = rule & (economy.can_pay_some([Resource.FOOD]) | self.has_seed_item(advanced))
-            elif advanced is Age2AgeData.CASTLE:
-                rule = (
-                    rule
-                    & economy.has_ungated_easy_source(Resource.FOOD)
-                    & economy.can_pay_some([Resource.GOLD])
-                )
-        return rule
-
     def has_started_in(self, age: Age2AgeData) -> Rule:
         if self.scenario.scenario.fixed_force or age > self.start_age:
             return False_()

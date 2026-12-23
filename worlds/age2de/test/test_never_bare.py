@@ -19,7 +19,6 @@ from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..logic.Logic import Logic
 from ..logic.custom_logic.AgeUpRequirement import AGE_UP_BUILDINGS, AgeUpRequirement
-from ..logic.custom_logic.EconomyRoutes import EconomyRouteRunning, EconomyRoutes
 from ..logic.custom_logic.Named import Named
 from ..logic.custom_logic.ResourceAmount import HasResourceAmount
 from ..logic.ScenarioLogic import ScenarioLogic
@@ -41,6 +40,7 @@ from ..Options import (
     Unitsanity,
 )
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
+from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from . import bases
 
 ALLOWLIST = pathlib.Path(__file__).with_name("never_bare_allowlist.txt")
@@ -101,7 +101,6 @@ class BareAsks:
         self.subjects = subjects(world.rules.logic)
         self.bare_asks_by_rule: dict[tuple[int, frozenset[Resource]], frozenset[str]] = {}
         self.paid_by_rule: dict[int, frozenset[Resource]] = {}
-        self.economies: dict[int, EconomyRoutes.Resolved] = {}
 
     def asks(self, rule: Rule.Resolved) -> Subject:
         if not isinstance(rule, ScenarioQuestion.Resolved) or rule.description not in self.subjects:
@@ -140,8 +139,6 @@ class BareAsks:
             return frozenset({subject})
         if isinstance(rule, HasResourceAmount.Resolved):
             return frozenset({rule.resource})
-        if isinstance(rule, EconomyRouteRunning.Resolved):
-            return frozenset(rule.route.yields)
         if isinstance(rule, Has.Resolved):
             return self.paid_by_seed_items([rule.item_name])
         if isinstance(rule, HasAll.Resolved):
@@ -151,6 +148,9 @@ class BareAsks:
         if isinstance(rule, Or.Resolved):
             return frozenset.intersection(*[self.pays_for(child) for child in rule.children])
         if isinstance(rule, CanReachRegion.Resolved):
+            region = self.world.get_region(rule.region_name)
+            if isinstance(region, ScenarioResourceRegion):
+                return frozenset({region.made}) & frozenset(Resource)
             ways = self.world.regions.explain_entrance_rules(rule.region_name)
             paid = frozenset.intersection(*[self.pays_for(way) for way in ways.children])
             buildable = self.buildable_in(ways)
@@ -188,12 +188,6 @@ class BareAsks:
                 return set()
             named = ", ".join(sorted(resource.name.lower() for resource in unpaid))
             return {f"{rule.description} (unpaid: {named})"}
-        if isinstance(rule, EconomyRoutes.Resolved):
-            self.economies[id(rule)] = rule
-            return set()
-        if isinstance(rule, EconomyRouteRunning.Resolved):
-            self.economies[id(rule.economy)] = rule.economy
-            return set()
         if isinstance(rule, ScenarioQuestion.Resolved):
             return set(self.bare_asks_under(rule.answer, paid))
         if isinstance(rule, And.Resolved):
@@ -206,19 +200,6 @@ class BareAsks:
         if isinstance(rule, WrapperRule.Resolved):
             return set(self.bare_asks_under(rule.child, paid))
         return set()
-
-    def bare_asks_in_economies(self) -> set[str]:
-        found: set[str] = set()
-        done: set[int] = set()
-        while len(done) < len(self.economies):
-            for key, economy in list(self.economies.items()):
-                if key in done:
-                    continue
-                done.add(key)
-                for route in economy.routes:
-                    for description in self.bare_asks_under(route.leaf, frozenset(route.needs)):
-                        found.add(f"{economy.label} runs {route.name}: {description}")
-        return found
 
 @functools.cache
 def maximal_world(existing_techs: int) -> Age2World:
@@ -237,7 +218,7 @@ def bare_asks(world: Age2World) -> set[str]:
             f"{spot.name}: {description}"
             for description in walk.bare_asks_under(spot.access_rule, frozenset())
         )
-    return found | walk.bare_asks_in_economies()
+    return found
 
 def subjects(logic: Logic) -> dict[str, Subject]:
     found: dict[str, Subject] = {}

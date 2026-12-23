@@ -77,12 +77,21 @@ class Kind(enum.Enum):
     REGION = "region"
     LOCATION = "location"
     NAMED = "named"
+    ENTRANCE = "entrance"
+    ANY_REGION = "any region"
 
-    def answerer(self, recorder: Recorder, name: str) -> Callable[[CollectionState], bool] | None:
+    def answerer(self, recorder: Recorder, name: str | list[str]) -> Callable[[CollectionState], bool] | None:
         if self is Kind.REGION:
             if name not in recorder.multiworld.regions.region_cache[recorder.player]:
                 return never
             return recorder.multiworld.get_region(name, recorder.player).can_reach
+        if self is Kind.ANY_REGION:
+            regions = [Kind.REGION.answerer(recorder, one) for one in name]
+            return lambda state: any(region(state) for region in regions)
+        if self is Kind.ENTRANCE:
+            if name not in recorder.multiworld.regions.entrance_cache[recorder.player]:
+                return never
+            return recorder.multiworld.get_entrance(name, recorder.player).can_reach
         if self is Kind.LOCATION:
             return recorder.multiworld.get_location(name, recorder.player).can_reach
         if name not in recorder.labelled:

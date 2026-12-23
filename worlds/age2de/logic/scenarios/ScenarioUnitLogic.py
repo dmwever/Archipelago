@@ -26,7 +26,7 @@ from ...locations.connections.UnitRoles import (
 )
 from ...locations.connections.VillagerJobResources import scenario_has_job_resource
 from ..built_once import built_once
-from ..custom_logic.EconomyRoutes import Strength
+from ..custom_logic.EconomyRoute import Strength
 from ..custom_logic.ScenarioQuestions import ScenarioCanTrain
 
 MONKS_CAN_COUNTER = OptionFilter(MonksCanCounter, MonksCanCounter.option_true)

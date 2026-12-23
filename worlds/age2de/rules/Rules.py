@@ -15,6 +15,7 @@ from .TechRules import TechRules
 from .UnitRules import UnitRules
 from .scenarios.ScenarioAgeRules import ScenarioAgeRules
 from .scenarios.ScenarioBuildingRules import ScenarioBuildingRules
+from .scenarios.ScenarioResourceRules import ScenarioResourceRules
 from rule_builder.rules import Rule
 # Imported for its side effect: binds Age2ScenarioData.<member>.rules, used in set_rules below.
 from ..locations.connections import ScenarioDataRules  # noqa: F401
@@ -31,6 +32,7 @@ class Rules:
     filler_rules: FillerRules
     age_rules: AgeRules
     scenario_age_rules: ScenarioAgeRules
+    scenario_resource_rules: ScenarioResourceRules
     scenario_rules: list[ScenarioRules]
     logic: Logic
     
@@ -43,6 +45,7 @@ class Rules:
         self.unit_rules = UnitRules(self)
         self.age_rules = AgeRules(self)
         self.scenario_age_rules = ScenarioAgeRules(self)
+        self.scenario_resource_rules = ScenarioResourceRules(self)
         self.filler_rules = FillerRules(self)
         self.scenario_rules = []
 
@@ -70,6 +73,7 @@ class Rules:
         self.scenario_age_rules.set_rules()
         self.building_rules.set_rules()
         self.scenario_building_rules.set_rules()
+        self.scenario_resource_rules.set_rules()
         self.tech_rules.set_rules()
         # After the scenario rules, which is where the per-scenario logic it reads is built.
         self.unit_rules.set_rules()

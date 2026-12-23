@@ -4,8 +4,6 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from rule_builder.rules import And, CanReachRegion, NestedRule, Rule, WrapperRule
 
-from .custom_logic.EconomyRoutes import EconomyRoutes
-
 if TYPE_CHECKING:
     from BaseClasses import CollectionState
 
@@ -27,7 +25,7 @@ class RuleGraph:
         if id(rule) in self.askers:
             return
         self.askers[id(rule)] = []
-        if isinstance(rule, EconomyRoutes.Resolved) or not rule.caching_enabled:
+        if not rule.caching_enabled:
             self.uncached.add(id(rule))
         asked = self.asked_by(rule)
         if isinstance(rule, And.Resolved) and rule.caching_enabled:
