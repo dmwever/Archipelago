@@ -35,7 +35,8 @@ class ScenarioBuildingRules:
             return scenario.buildings.can_build_paid_for(entrance.building)
         if entrance.kind == ScenarioBuildingEntranceKind.seeded:
             return scenario.buildings.can_build_seeded(entrance.building)
-        if entrance.kind in (ScenarioBuildingEntranceKind.built, ScenarioBuildingEntranceKind.global_building,
-                             ScenarioBuildingEntranceKind.global_built):
+        if entrance.kind == ScenarioBuildingEntranceKind.global_built:
+            return scenario.buildings.can_build(entrance.building)
+        if entrance.kind == ScenarioBuildingEntranceKind.global_building:
             return None
         raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")

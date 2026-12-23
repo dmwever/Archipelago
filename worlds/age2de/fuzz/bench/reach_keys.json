@@ -1,4 +1,13 @@
 {
+ "A Barbarian Betrothal can advance to the Castle Age": {
+  "region": "A Barbarian Betrothal: Castle Age"
+ },
+ "A Barbarian Betrothal can advance to the Feudal Age": {
+  "region": "A Barbarian Betrothal: Feudal Age"
+ },
+ "A Barbarian Betrothal can advance to the Imperial Age": {
+  "region": "A Barbarian Betrothal: Imperial Age"
+ },
  "A Barbarian Betrothal has a Barracks, standing or paid for": {
   "region": "A Barbarian Betrothal: Barracks"
  },
@@ -103,6 +112,15 @@
  },
  "A Barbarian Betrothal has an Outpost, standing or paid for": {
   "region": "A Barbarian Betrothal: Outpost"
+ },
+ "A Life of Revenge can advance to the Castle Age": {
+  "region": "A Life of Revenge: Castle Age"
+ },
+ "A Life of Revenge can advance to the Feudal Age": {
+  "region": "A Life of Revenge: Feudal Age"
+ },
+ "A Life of Revenge can advance to the Imperial Age": {
+  "region": "A Life of Revenge: Imperial Age"
  },
  "A Life of Revenge has a Barracks, standing or paid for": {
   "region": "A Life of Revenge: Barracks"
@@ -209,6 +227,15 @@
  "A Life of Revenge has an Outpost, standing or paid for": {
   "region": "A Life of Revenge: Outpost"
  },
+ "A Perfect Martyr can advance to the Castle Age": {
+  "region": "A Perfect Martyr: Castle Age"
+ },
+ "A Perfect Martyr can advance to the Feudal Age": {
+  "region": "A Perfect Martyr: Feudal Age"
+ },
+ "A Perfect Martyr can advance to the Imperial Age": {
+  "region": "A Perfect Martyr: Imperial Age"
+ },
  "A Perfect Martyr has a Barracks, standing or paid for": {
   "region": "A Perfect Martyr: Barracks"
  },
@@ -313,6 +340,15 @@
  },
  "A Perfect Martyr has an Outpost, standing or paid for": {
   "region": "A Perfect Martyr: Outpost"
+ },
+ "An Unlikely Messiah can advance to the Castle Age": {
+  "region": "An Unlikely Messiah: Castle Age"
+ },
+ "An Unlikely Messiah can advance to the Feudal Age": {
+  "region": "An Unlikely Messiah: Feudal Age"
+ },
+ "An Unlikely Messiah can advance to the Imperial Age": {
+  "region": "An Unlikely Messiah: Imperial Age"
  },
  "An Unlikely Messiah has a Barracks, standing or paid for": {
   "region": "An Unlikely Messiah: Barracks"
@@ -419,6 +455,15 @@
  "An Unlikely Messiah has an Outpost, standing or paid for": {
   "region": "An Unlikely Messiah: Outpost"
  },
+ "Crucible can advance to the Castle Age": {
+  "region": "Crucible: Castle Age"
+ },
+ "Crucible can advance to the Feudal Age": {
+  "region": "Crucible: Feudal Age"
+ },
+ "Crucible can advance to the Imperial Age": {
+  "region": "Crucible: Imperial Age"
+ },
  "Crucible has a Barracks, standing or paid for": {
   "region": "Crucible: Barracks"
  },
@@ -523,6 +568,15 @@
  },
  "Crucible has an Outpost, standing or paid for": {
   "region": "Crucible: Outpost"
+ },
+ "Into China can advance to the Castle Age": {
+  "region": "Into China: Castle Age"
+ },
+ "Into China can advance to the Feudal Age": {
+  "region": "Into China: Feudal Age"
+ },
+ "Into China can advance to the Imperial Age": {
+  "region": "Into China: Imperial Age"
  },
  "Into China has a Barracks, standing or paid for": {
   "region": "Into China: Barracks"
@@ -629,6 +683,15 @@
  "Into China has an Outpost, standing or paid for": {
   "region": "Into China: Outpost"
  },
+ "Pax Mongolica can advance to the Castle Age": {
+  "region": "Pax Mongolica: Castle Age"
+ },
+ "Pax Mongolica can advance to the Feudal Age": {
+  "region": "Pax Mongolica: Feudal Age"
+ },
+ "Pax Mongolica can advance to the Imperial Age": {
+  "region": "Pax Mongolica: Imperial Age"
+ },
  "Pax Mongolica has a Barracks, standing or paid for": {
   "region": "Pax Mongolica: Barracks"
  },
@@ -733,6 +796,15 @@
  },
  "Pax Mongolica has an Outpost, standing or paid for": {
   "region": "Pax Mongolica: Outpost"
+ },
+ "The Catalunian Fields can advance to the Castle Age": {
+  "region": "The Catalunian Fields: Castle Age"
+ },
+ "The Catalunian Fields can advance to the Feudal Age": {
+  "region": "The Catalunian Fields: Feudal Age"
+ },
+ "The Catalunian Fields can advance to the Imperial Age": {
+  "region": "The Catalunian Fields: Imperial Age"
  },
  "The Catalunian Fields has a Barracks, standing or paid for": {
   "region": "The Catalunian Fields: Barracks"
@@ -839,6 +911,15 @@
  "The Catalunian Fields has an Outpost, standing or paid for": {
   "region": "The Catalunian Fields: Outpost"
  },
+ "The Cleansing of the Loire can advance to the Castle Age": {
+  "region": "The Cleansing of the Loire: Castle Age"
+ },
+ "The Cleansing of the Loire can advance to the Feudal Age": {
+  "region": "The Cleansing of the Loire: Feudal Age"
+ },
+ "The Cleansing of the Loire can advance to the Imperial Age": {
+  "region": "The Cleansing of the Loire: Imperial Age"
+ },
  "The Cleansing of the Loire has a Barracks, standing or paid for": {
   "region": "The Cleansing of the Loire: Barracks"
  },
@@ -943,6 +1024,15 @@
  },
  "The Cleansing of the Loire has an Outpost, standing or paid for": {
   "region": "The Cleansing of the Loire: Outpost"
+ },
+ "The Fall of Rome can advance to the Castle Age": {
+  "region": "The Fall of Rome: Castle Age"
+ },
+ "The Fall of Rome can advance to the Feudal Age": {
+  "region": "The Fall of Rome: Feudal Age"
+ },
+ "The Fall of Rome can advance to the Imperial Age": {
+  "region": "The Fall of Rome: Imperial Age"
  },
  "The Fall of Rome has a Barracks, standing or paid for": {
   "region": "The Fall of Rome: Barracks"
@@ -1049,6 +1139,15 @@
  "The Fall of Rome has an Outpost, standing or paid for": {
   "region": "The Fall of Rome: Outpost"
  },
+ "The Great Ride can advance to the Castle Age": {
+  "region": "The Great Ride: Castle Age"
+ },
+ "The Great Ride can advance to the Feudal Age": {
+  "region": "The Great Ride: Feudal Age"
+ },
+ "The Great Ride can advance to the Imperial Age": {
+  "region": "The Great Ride: Imperial Age"
+ },
  "The Great Ride has a Barracks, standing or paid for": {
   "region": "The Great Ride: Barracks"
  },
@@ -1153,6 +1252,15 @@
  },
  "The Great Ride has an Outpost, standing or paid for": {
   "region": "The Great Ride: Outpost"
+ },
+ "The Horde Rides West can advance to the Castle Age": {
+  "region": "The Horde Rides West: Castle Age"
+ },
+ "The Horde Rides West can advance to the Feudal Age": {
+  "region": "The Horde Rides West: Feudal Age"
+ },
+ "The Horde Rides West can advance to the Imperial Age": {
+  "region": "The Horde Rides West: Imperial Age"
  },
  "The Horde Rides West has a Barracks, standing or paid for": {
   "region": "The Horde Rides West: Barracks"
@@ -1259,6 +1367,15 @@
  "The Horde Rides West has an Outpost, standing or paid for": {
   "region": "The Horde Rides West: Outpost"
  },
+ "The Maid of Orleans can advance to the Castle Age": {
+  "region": "The Maid of Orleans: Castle Age"
+ },
+ "The Maid of Orleans can advance to the Feudal Age": {
+  "region": "The Maid of Orleans: Feudal Age"
+ },
+ "The Maid of Orleans can advance to the Imperial Age": {
+  "region": "The Maid of Orleans: Imperial Age"
+ },
  "The Maid of Orleans has a Barracks, standing or paid for": {
   "region": "The Maid of Orleans: Barracks"
  },
@@ -1363,6 +1480,15 @@
  },
  "The Maid of Orleans has an Outpost, standing or paid for": {
   "region": "The Maid of Orleans: Outpost"
+ },
+ "The Promise can advance to the Castle Age": {
+  "region": "The Promise: Castle Age"
+ },
+ "The Promise can advance to the Feudal Age": {
+  "region": "The Promise: Feudal Age"
+ },
+ "The Promise can advance to the Imperial Age": {
+  "region": "The Promise: Imperial Age"
  },
  "The Promise has a Barracks, standing or paid for": {
   "region": "The Promise: Barracks"
@@ -1469,6 +1595,15 @@
  "The Promise has an Outpost, standing or paid for": {
   "region": "The Promise: Outpost"
  },
+ "The Rising can advance to the Castle Age": {
+  "region": "The Rising: Castle Age"
+ },
+ "The Rising can advance to the Feudal Age": {
+  "region": "The Rising: Feudal Age"
+ },
+ "The Rising can advance to the Imperial Age": {
+  "region": "The Rising: Imperial Age"
+ },
  "The Rising has a Barracks, standing or paid for": {
   "region": "The Rising: Barracks"
  },
@@ -1573,6 +1708,15 @@
  },
  "The Rising has an Outpost, standing or paid for": {
   "region": "The Rising: Outpost"
+ },
+ "The Scourge of God can advance to the Castle Age": {
+  "region": "The Scourge of God: Castle Age"
+ },
+ "The Scourge of God can advance to the Feudal Age": {
+  "region": "The Scourge of God: Feudal Age"
+ },
+ "The Scourge of God can advance to the Imperial Age": {
+  "region": "The Scourge of God: Imperial Age"
  },
  "The Scourge of God has a Barracks, standing or paid for": {
   "region": "The Scourge of God: Barracks"
@@ -1679,6 +1823,15 @@
  "The Scourge of God has an Outpost, standing or paid for": {
   "region": "The Scourge of God: Outpost"
  },
+ "The Siege of Paris can advance to the Castle Age": {
+  "region": "The Siege of Paris: Castle Age"
+ },
+ "The Siege of Paris can advance to the Feudal Age": {
+  "region": "The Siege of Paris: Feudal Age"
+ },
+ "The Siege of Paris can advance to the Imperial Age": {
+  "region": "The Siege of Paris: Imperial Age"
+ },
  "The Siege of Paris has a Barracks, standing or paid for": {
   "region": "The Siege of Paris: Barracks"
  },
@@ -1783,6 +1936,15 @@
  },
  "The Siege of Paris has an Outpost, standing or paid for": {
   "region": "The Siege of Paris: Outpost"
+ },
+ "The Walls of Constantinople can advance to the Castle Age": {
+  "region": "The Walls of Constantinople: Castle Age"
+ },
+ "The Walls of Constantinople can advance to the Feudal Age": {
+  "region": "The Walls of Constantinople: Feudal Age"
+ },
+ "The Walls of Constantinople can advance to the Imperial Age": {
+  "region": "The Walls of Constantinople: Imperial Age"
  },
  "The Walls of Constantinople has a Barracks, standing or paid for": {
   "region": "The Walls of Constantinople: Barracks"

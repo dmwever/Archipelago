@@ -94,7 +94,7 @@ class ScenarioAgeLogic:
             return False_()
         if age <= self.start_age:
             return True_()
-        label = f"{self.scenario.scenario.scenario_name} can advance to the {age.age_name}"
+        label = f"{self.scenario.scenario.scenario_name} reached {age.age_name}"
         return Named(CanReachRegion(ScenarioAgeRegion.region_name(self.scenario.scenario, age)), label=label)
 
     @built_once

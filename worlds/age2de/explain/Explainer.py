@@ -571,7 +571,8 @@ class Explainer:
 
     def _answer(self, named: Rule.Resolved) -> Rule.Resolved:
         if isinstance(named.answer, CanReachRegion.Resolved):
-            return self.world.regions.explain_entrance_rules(named.answer.region_name)
+            ways = self.world.regions.explain_entrance_rules(named.answer.region_name)
+            return ways.children[0] if len(ways.children) == 1 else ways
         return named.answer
 
     def _only_child(self, rule: Rule.Resolved) -> Rule.Resolved | None:

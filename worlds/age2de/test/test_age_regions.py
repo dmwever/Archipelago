@@ -24,18 +24,16 @@ class AgeRegionTestBase(bases.Age2RuleTestBase):
 
 class TestAnAgeIsARegionPerScenario(AgeRegionTestBase):
 
-    def test_an_age_advanced_to_is_reached_from_its_advanced_region(self):
+    def test_an_age_advanced_to_is_entered_by_its_advance_alone(self):
         self.build(shuffle_ages=True)
-        self.assertEqual({f"{SCOURGE}: Feudal Age reached": f"{SCOURGE}: Advanced to Feudal Age"},
-                         self.entrances_into(f"{SCOURGE}: Feudal Age"))
         self.assertEqual({f"{SCOURGE}: Advance to Feudal Age": SCOURGE},
-                         self.entrances_into(f"{SCOURGE}: Advanced to Feudal Age"))
+                         self.entrances_into(f"{SCOURGE}: Feudal Age"))
 
     def test_an_age_started_in_is_entered_from_the_scenario_and_never_advanced_to(self):
         self.build(shuffle_ages=True)
         self.assertEqual({f"{WALLS}: Started in Castle Age": WALLS},
                          self.entrances_into(f"{WALLS}: Castle Age"))
-        self.assertNotIn(f"{WALLS}: Advanced to Castle Age", self.region_names())
+        self.assertFalse([name for name in self.region_names() if ": Advanced to " in name])
 
     def test_the_advance_entrance_asks_the_paid_advance(self):
         self.build(shuffle_ages=True)
@@ -50,7 +48,7 @@ class TestAnAgeIsARegionPerScenario(AgeRegionTestBase):
         scourge = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         resolved = scourge.ages.can_advance(Age2AgeData.FEUDAL).resolve(self.world)
         self.assertEqual(f"{SCOURGE}: Feudal Age", resolved.child.region_name)
-        self.assertEqual(f"{SCOURGE} can advance to the Feudal Age", resolved.label)
+        self.assertEqual(f"{SCOURGE} reached Feudal Age", resolved.label)
 
     def test_a_locked_scenario_s_age_reaches_nothing(self):
         self.build(shuffle_ages=True)
@@ -74,7 +72,7 @@ class TestTheAgeLocationSitsInItsGlobalAdvancedRegion(AgeRegionTestBase):
         self.build(shuffle_ages=True)
         self.assertEqual("Advanced to Feudal Age",
                          self.world.get_location(Age2AgeData.FEUDAL.location_name).parent_region.name)
-        self.assertEqual({f"Advanced to Feudal Age in {SCOURGE}": f"{SCOURGE}: Advanced to Feudal Age"},
+        self.assertEqual({f"Advanced to Feudal Age in {SCOURGE}": f"{SCOURGE}: Feudal Age"},
                          self.entrances_into("Advanced to Feudal Age"))
         into_castle = self.entrances_into("Castle Age")
         self.assertEqual("Advanced to Castle Age", into_castle["Castle Age reached"])
@@ -82,7 +80,8 @@ class TestTheAgeLocationSitsInItsGlobalAdvancedRegion(AgeRegionTestBase):
 
     def test_an_age_above_the_scenario_s_cap_never_counts_for_its_location(self):
         self.build(shuffle_ages=True)
-        self.assertIn(f"{SCOURGE}: Advanced to Imperial Age", self.region_names())
+        self.assertEqual({f"{SCOURGE}: Advance to Imperial Age": SCOURGE},
+                         self.entrances_into(f"{SCOURGE}: Imperial Age"))
         self.assertNotIn(f"Advanced to Imperial Age in {SCOURGE}",
                          self.entrances_into("Advanced to Imperial Age"))
 

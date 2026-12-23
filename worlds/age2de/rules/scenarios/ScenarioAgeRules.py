@@ -27,7 +27,7 @@ class ScenarioAgeRules:
     def rule_for(self, entrance: ScenarioAgeEntrance) -> Rule | None:
         if entrance.kind == ScenarioAgeEntranceKind.advance:
             return self.logic.for_scenario(entrance.scenario).ages.can_advance_in_run(entrance.age)
-        if entrance.kind in (ScenarioAgeEntranceKind.started_in, ScenarioAgeEntranceKind.reached,
-                             ScenarioAgeEntranceKind.global_age, ScenarioAgeEntranceKind.global_advanced):
+        if entrance.kind in (ScenarioAgeEntranceKind.started_in, ScenarioAgeEntranceKind.global_age,
+                             ScenarioAgeEntranceKind.global_advanced):
             return None
         raise ValueError(f"{entrance.name} is of no known kind: {entrance.kind}")

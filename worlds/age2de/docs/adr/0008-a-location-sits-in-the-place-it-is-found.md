@@ -8,22 +8,28 @@ A location sits in the region where it is found, and the rules sit on the entran
 the ways P1 gets there, asking about P1's items and prices (DavidWever/home#304, #336). The reason
 is clarity, not speed: regions fill no faster than the tuned rules (DavidWever/home#303).
 
-Buildings come first (DavidWever/home#348). Each scenario has a region per building it can have,
-`Attila 1: Barracks`, entered by `Attila 1: Barracks standing` and `Attila 1: Barracks built`; the
-built one, `Attila 1: Built Barracks`, by `Attila 1: Barracks paid for` and, where the options seed
-it, `Attila 1: Barracks seeded`. Global `Barracks` and `Built Barracks` sit above them for the
-locations that mean "anywhere": a Build location sits in its global built region, a Research
+Buildings come first (DavidWever/home#348). Each scenario has one region per building it can have,
+`Attila 1: Barracks`, entered by `Attila 1: Barracks standing`, `Attila 1: Barracks paid for` and,
+where the options seed it, `Attila 1: Barracks seeded`. Global `Barracks` and `Built Barracks` sit
+above them for the locations that mean "anywhere": `Barracks in Attila 1` leads to the first freely,
+and `Built Barracks in Attila 1` to the second only when the Barracks was paid for or seeded, so a
+standing one never counts. A Build location sits in its global built region, a Research
 location in its own `<Tech> researched` region, entered from the building that researches it and,
 for a handed-over tech, from the scenario that hands it over. One scenario opens the next through
 `Complete <Scenario>`.
 
-Ages come next (DavidWever/home#349), in the same shape. A scenario has a region per age it can
-stand in, `Attila 1: Castle Age`, entered by `Attila 1: Started in Castle Age` or by
-`Attila 1: Castle Age reached` from `Attila 1: Advanced to Castle Age`, which only
-`Attila 1: Advance to Castle Age` enters, paying the advance. Global `Castle Age` and
-`Advanced to Castle Age` sit above them, and the age location sits in its global advanced region.
+Ages come next (DavidWever/home#349), in the same shape. A scenario has one region per age,
+`Attila 1: Castle Age`, entered by `Attila 1: Started in Castle Age` where the scenario starts in or
+past it, and otherwise by `Attila 1: Advance to Castle Age`, paying the advance; never both. Global
+`Castle Age` and `Advanced to Castle Age` sit above them, and the age location sits in its global
+advanced region, which only an advance leads to.
 
 ## Considered Options
+
+- **A second region per scenario for what P1 built or advanced to** (`Attila 1: Built Barracks`,
+  `Attila 1: Advanced to Castle Age`), as first written in DavidWever/home#336. Replaced in #349:
+  the rule on the way into the global built region does the same, and an age is either started in
+  or advanced to, never both, so it needs no rule at all.
 
 - **Rules on locations** (today before 0.4.0). Rejected: one question is a deep tree that repeats
   the same building, age and economy questions wherever it is asked.

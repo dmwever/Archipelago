@@ -368,3 +368,12 @@ class TestMetRequirementsAreShown(CompletedGateTestBase):
         cleansing = self.chapter(self.joan, 3)
         view = self.chapter_view("Own Hunter (Male)", cleansing, self.state_without())
         self.assertIn("Has male villagers -> True", view)
+
+
+class TestAPaidAgeReadsAsReached(ExplainTestBase):
+    def test_the_age_line_reads_reached(self):
+        answer = self.plain("The Scourge of God Reach Castle Age", self.multiworld.get_all_state(False))
+        lines = [line.strip() for line in answer.splitlines()]
+        reached = lines.index("Reached Castle Age -> True")
+        self.assertEqual("Has Castle Age -> True", lines[reached + 1])
+        self.assertNotIn("Can advance to the Castle Age -> True", lines)

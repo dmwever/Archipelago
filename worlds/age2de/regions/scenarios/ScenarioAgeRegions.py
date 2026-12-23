@@ -25,21 +25,8 @@ class ScenarioAgeRegion(Region):
         return f"{scenario.scenario_name}: {age.age_name}"
 
 
-class ScenarioAdvancedRegion(Region):
-    def __init__(self, player: int, multiworld: MultiWorld, scenario: Age2ScenarioData,
-                 age: Age2AgeData) -> None:
-        super().__init__(self.region_name(scenario, age), player, multiworld)
-        self.scenario = scenario
-        self.age = age
-
-    @staticmethod
-    def region_name(scenario: Age2ScenarioData, age: Age2AgeData) -> str:
-        return f"{scenario.scenario_name}: Advanced to {age.age_name}"
-
-
 class ScenarioAgeEntranceKind:
     started_in = "started in"
-    reached = "reached"
     advance = "advance"
     global_age = "global age"
     global_advanced = "global advanced"
@@ -68,9 +55,7 @@ class ScenarioAge:
         if self.is_started_in():
             self.add_started_in_entrance()
         else:
-            self.advanced_region = self.regions.add_scenario_advanced_region(self.scenario, self.age)
             self.add_advance_entrance()
-            self.add_reached_entrance()
         ages = self.regions.ages
         if self.age in ages.age_regions:
             self.add_global_age_entrance(ages.age_regions[self.age])
@@ -93,12 +78,6 @@ class ScenarioAge:
         name = f"{self.scenario_region.name}: Advance to {self.age.age_name}"
         entrance = ScenarioAgeEntrance(self.world.player, name, self.scenario_region, self.scenario,
                                        self.age, self.scenario, ScenarioAgeEntranceKind.advance)
-        self.regions.add_entrance(entrance, self.advanced_region)
-
-    def add_reached_entrance(self) -> None:
-        name = f"{self.region.name} reached"
-        entrance = ScenarioAgeEntrance(self.world.player, name, self.advanced_region, self.scenario,
-                                       self.age, self.age, ScenarioAgeEntranceKind.reached)
         self.regions.add_entrance(entrance, self.region)
 
     def add_global_age_entrance(self, target: AgeRegion) -> None:
@@ -109,7 +88,7 @@ class ScenarioAge:
 
     def add_global_advanced_entrance(self, target: AdvancedRegion) -> None:
         name = f"{target.name} in {self.scenario_region.name}"
-        entrance = ScenarioAgeEntrance(self.world.player, name, self.advanced_region, self.scenario,
+        entrance = ScenarioAgeEntrance(self.world.player, name, self.region, self.scenario,
                                        self.age, self.scenario, ScenarioAgeEntranceKind.global_advanced)
         self.regions.add_entrance(entrance, target)
 

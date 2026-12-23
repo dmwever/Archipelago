@@ -10,8 +10,8 @@ from .BuildingRegions import BuildingRegion, BuildingRegions, BuiltRegion
 from .ScenarioRegions import ScenarioRegion, ScenarioRegions
 from .TechRegions import TechRegion, TechRegions
 from .UnitRegions import UnitRegion, UnitRegions
-from .scenarios.ScenarioAgeRegions import ScenarioAdvancedRegion, ScenarioAgeRegion
-from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion, ScenarioBuiltRegion
+from .scenarios.ScenarioAgeRegions import ScenarioAgeRegion
+from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -83,12 +83,6 @@ class Regions:
         self.world.multiworld.regions.append(region)
         return region
 
-    def add_scenario_advanced_region(self, scenario: Age2ScenarioData,
-                                     age: Age2AgeData) -> ScenarioAdvancedRegion:
-        region = ScenarioAdvancedRegion(self.world.player, self.world.multiworld, scenario, age)
-        self.world.multiworld.regions.append(region)
-        return region
-
     def add_building_region(self, building: Age2BuildingData) -> BuildingRegion:
         region = BuildingRegion(self.world.player, self.world.multiworld, building)
         self.world.multiworld.regions.append(region)
@@ -102,12 +96,6 @@ class Regions:
     def add_scenario_building_region(self, scenario: Age2ScenarioData,
                                      building: Age2BuildingData) -> ScenarioBuildingRegion:
         region = ScenarioBuildingRegion(self.world.player, self.world.multiworld, scenario, building)
-        self.world.multiworld.regions.append(region)
-        return region
-
-    def add_scenario_built_region(self, scenario: Age2ScenarioData,
-                                  building: Age2BuildingData) -> ScenarioBuiltRegion:
-        region = ScenarioBuiltRegion(self.world.player, self.world.multiworld, scenario, building)
         self.world.multiworld.regions.append(region)
         return region
 

@@ -23,7 +23,7 @@ from ..logic.custom_logic.ScenarioQuestions import (
     ScenarioHasSomeResource,
     ScenarioQuestion,
 )
-from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion, ScenarioBuiltRegion
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 from ..rules.attila_rules.attila_4 import Attila4Rules
 
 TOWN_CENTER_ITEMS = (
@@ -228,12 +228,11 @@ class TestATownCenterIsPaidByItsItems(BuildingsPaidTestBase):
                 self.assertFalse(self.build_town_center(self.state_without(withheld)))
 
     def test_a_standing_town_center_still_needs_the_items_for_another(self):
-        built = ScenarioBuiltRegion(self.world.player, self.multiworld, Age2ScenarioData.AP_ATTILA_3,
-                                    Age2BuildingData.TOWN_CENTER).name
-        self.assertTrue(self.can_reach_region(built, self.state_without()))
+        built = self.multiworld.get_entrance("Built Town Center in The Walls of Constantinople", self.world.player)
+        self.assertTrue(built.can_reach(self.state_without()))
         for withheld in TOWN_CENTER_ITEMS:
             with self.subTest(withheld=withheld):
-                self.assertFalse(self.can_reach_region(built, self.state_without(withheld)))
+                self.assertFalse(built.can_reach(self.state_without(withheld)))
 
     def test_a_base_without_a_standing_town_center_needs_both_town_center_items(self):
         for withheld in TOWN_CENTER_ITEMS:

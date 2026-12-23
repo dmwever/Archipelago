@@ -14,7 +14,7 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
 from ..locations.VillagerJobs import Age2VillagerJobData
 from ..logic.scenarios import ScenarioResourceLogic as economy_module
-from ..regions.scenarios.ScenarioAgeRegions import ScenarioAdvancedRegion
+from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 
 TOWN_CENTER_ITEMS = (
     Age2ItemData.TOWN_CENTER_WOOD.item_name,
@@ -34,7 +34,7 @@ class BaseThroughPriceTestBase(bases.Age2RuleTestBase):
         return rule.resolve(self.world)(state)
 
     def advances(self, scenario: Age2ScenarioData, age: Age2AgeData, state: CollectionState) -> bool:
-        return self.can_reach_region(ScenarioAdvancedRegion.region_name(scenario, age), state)
+        return self.can_reach_region(ScenarioAgeRegion.region_name(scenario, age), state)
 
 
 class TestAttila1PaysForItsTownCenter(BaseThroughPriceTestBase):
