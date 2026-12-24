@@ -11,11 +11,10 @@ class Age2HeroData(enum.IntEnum):
         obj._value_ = value
         return obj
 
-    def __init__(self, id: int, location_name: str, hero_name: str, game_id: int) -> None:
+    def __init__(self, id: int, location_name: str, unit_name: str, game_id: int) -> None:
         self.id = id
         self.location_name = location_name
-        self.hero_name = hero_name
-        self.unit_name = hero_name
+        self.unit_name = unit_name
         self.game_id = game_id
 
     # 584 - 799 = Heroes, picking up after the villager jobs. Ordered by game id.
@@ -41,5 +40,5 @@ class Age2HeroData(enum.IntEnum):
     HUNTING_WOLF        = 605, "Own Hunting Wolf", "Hunting Wolf", 700
 
 
-NAME_TO_HERO: dict[str, Age2HeroData] = {hero.hero_name: hero for hero in Age2HeroData}
+NAME_TO_HERO: dict[str, Age2HeroData] = {hero.unit_name: hero for hero in Age2HeroData}
 GAME_ID_TO_HERO: dict[int, Age2HeroData] = {hero.game_id: hero for hero in Age2HeroData}

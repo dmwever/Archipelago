@@ -9,11 +9,10 @@ class Age2EscortUnitData(enum.IntEnum):
         obj._value_ = value
         return obj
 
-    def __init__(self, id: int, location_name: str, escort_name: str, game_id: int) -> None:
+    def __init__(self, id: int, location_name: str, unit_name: str, game_id: int) -> None:
         self.id = id
         self.location_name = location_name
-        self.escort_name = escort_name
-        self.unit_name = escort_name
+        self.unit_name = unit_name
         self.game_id = game_id
 
     # 600 - 799 = Escort objectives, picking up after the heroes.
@@ -22,7 +21,7 @@ class Age2EscortUnitData(enum.IntEnum):
     HUNNIC_HORSE = 606, "Own Hunnic Horse", "Hunnic Horse", 1869
 
 
-NAME_TO_ESCORT: dict[str, Age2EscortUnitData] = {escort.escort_name: escort
+NAME_TO_ESCORT: dict[str, Age2EscortUnitData] = {escort.unit_name: escort
                                                  for escort in Age2EscortUnitData}
 GAME_ID_TO_ESCORT: dict[int, Age2EscortUnitData] = {escort.game_id: escort
                                                     for escort in Age2EscortUnitData}

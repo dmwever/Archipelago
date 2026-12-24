@@ -235,11 +235,11 @@ class UnitPool:
     def town_center_grants(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
         return target in self._civs.civilization(scenario).town_center_units
 
-    def grants_in(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
+    def any_grants(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
         return (self.startup_grants(scenario, target) or self.trigger_grants(scenario, target)
                 or self.town_center_grants(scenario, target))
 
-    def trainers_in(self, scenario: Age2ScenarioData,
+    def any_trainable_buildings(self, scenario: Age2ScenarioData,
                     unit: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> list[Age2BuildingData]:
         if not isinstance(unit, Age2UnitData):
             return []

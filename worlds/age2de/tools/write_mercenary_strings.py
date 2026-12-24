@@ -2,8 +2,6 @@ import argparse
 import pathlib
 
 from worlds.age2de.items.Items import CATEGORY_TO_ITEMS, Age2ItemData, Mercenary
-from worlds.age2de.locations.Heroes import Age2HeroData
-from worlds.age2de.locations.Units import Age2UnitData
 
 LANGUAGES = [
     "br",
@@ -30,17 +28,12 @@ STRINGS_FILE = pathlib.Path("strings", "key-value", "key-value-modded-strings-ut
 def strings_file(ageipelago: pathlib.Path, language: str) -> pathlib.Path:
     return ageipelago / RESOURCES / language / STRINGS_FILE
 
-def display_name(unit: Age2UnitData | Age2HeroData) -> str:
-    if isinstance(unit, Age2HeroData):
-        return unit.hero_name
-    return unit.unit_name
-
 def mercenary_name(mercenary: Age2ItemData) -> str:
     return mercenary.item_name
 
 def mercenary_description(mercenary: Age2ItemData) -> str:
     units = ", ".join(
-        f"{display_name(mercenary_unit.unit)} ×{mercenary_unit.count}"
+        f"{mercenary_unit.unit.unit_name} ×{mercenary_unit.count}"
         for mercenary_unit in mercenary.type.units
     )
     return f"{mercenary_name(mercenary)}\\n{units}"

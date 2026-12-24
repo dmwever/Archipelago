@@ -54,7 +54,7 @@ class UnitTableAgreementBase(UnitPoolTestBase):
         )
 
     def place_name(self, place) -> str:
-        for attribute in ("unit_name", "job_name", "hero_name", "escort_name", "line_name"):
+        for attribute in ("unit_name", "job_name", "line_name"):
             name = getattr(place, attribute, None)
             if name:
                 return name

@@ -5,7 +5,6 @@ import unittest
 from ..items.Items import CATEGORY_TO_ITEMS, Mercenary
 from ..tools.write_mercenary_strings import (
     LANGUAGES,
-    display_name,
     mercenary_name,
     render_strings_file,
     strings_file,
@@ -20,10 +19,10 @@ class TestMercenaryStrings(unittest.TestCase):
     def setUp(self) -> None:
         self.mercenaries = sorted(CATEGORY_TO_ITEMS[Mercenary], key=lambda item: item.id)
 
-    def test_every_unit_has_a_display_name(self) -> None:
+    def test_every_unit_has_a_unit_name(self) -> None:
         for mercenary in self.mercenaries:
             for mercenary_unit in mercenary.type.units:
-                self.assertTrue(display_name(mercenary_unit.unit), mercenary.item_name)
+                self.assertTrue(mercenary_unit.unit.unit_name, mercenary.item_name)
 
     def test_every_mercenary_has_a_short_name(self) -> None:
         for mercenary in self.mercenaries:

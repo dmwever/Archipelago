@@ -163,7 +163,7 @@ class TestOwnHorseIsUnchanged(HunnicHorseTestBase):
 
     def test_own_horse_keeps_its_identity(self):
         horse = Age2EscortUnitData.HORSE
-        self.assertEqual((horse.id, horse.location_name, horse.escort_name, horse.game_id),
+        self.assertEqual((horse.id, horse.location_name, horse.unit_name, horse.game_id),
                          (601, "Own Horse", "Horse", 814))
         self.assertEqual(ESCORT_NAME_STRINGS[horse], 21052)
 

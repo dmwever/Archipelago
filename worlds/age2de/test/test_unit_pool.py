@@ -417,13 +417,13 @@ class TestHeroes(UnitPoolTestBase):
     def test_a_hero_has_one_region_entered_from_each_granting_scenario(self):
         world = self.build(unitsanity=Unitsanity.option_all)
         for hero in world.pool.units.heroes:
-            region = world.multiworld.get_region(hero.hero_name, 1)
+            region = world.multiworld.get_region(hero.unit_name, 1)
             self.assertEqual([location.name for location in region.locations],
                              [hero.location_name])
             granting = {scenario for scenario in world.pool.scenarios.included
                         if hero in scenario.startup_units + scenario.trigger_units}
             ways_in = {entrance.parent_region.scenario for entrance in
-                       world.multiworld.get_region(hero.hero_name, 1).entrances}
+                       world.multiworld.get_region(hero.unit_name, 1).entrances}
             self.assertEqual(ways_in, granting, hero.name)
 
     def test_attila_arrives_by_trigger_in_one_scenario_and_on_the_map_in_another(self):
@@ -440,7 +440,7 @@ class TestHeroes(UnitPoolTestBase):
                            include_unique_units=IncludeUniqueUnits.option_both)
         names = {item.name for item in world.multiworld.itempool}
         for hero in Age2HeroData:
-            self.assertNotIn(hero.hero_name, names, hero.name)
+            self.assertNotIn(hero.unit_name, names, hero.name)
 
     def test_every_hero_location_is_reachable(self):
         """Bleda and Constable Richemont arrive only through a grant with no mercenary item

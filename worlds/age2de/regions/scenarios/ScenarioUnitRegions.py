@@ -46,18 +46,18 @@ class ScenarioUnitEntrance(Entrance):
 
 class ScenarioUnit:
     def __init__(self, regions: Regions, scenario_region: ScenarioRegion, unit: Unit,
-                 trainers: list[ScenarioBuildingRegion]) -> None:
+                 trainable_buildings: list[ScenarioBuildingRegion]) -> None:
         self.regions = regions
         self.world = regions.world
         self.scenario = scenario_region.scenario
         self.scenario_region = scenario_region
         self.unit = unit
-        self.trainers = trainers
+        self.trainable_buildings = trainable_buildings
 
     def create(self) -> None:
         self.region = self.regions.add_scenario_unit_region(self.scenario, self.unit)
-        for trainer in self.trainers:
-            self.add_trained_entrance(trainer)
+        for building in self.trainable_buildings:
+            self.add_trained_entrance(building)
         units = self.world.pool.units
         if units.startup_grants(self.scenario, self.unit):
             self.add_at_the_start_entrance()
@@ -107,16 +107,17 @@ class ScenarioUnitRegions:
     def create(self) -> None:
         for scenario, scenario_region in self.regions.scenarios.scenario_regions.items():
             for unit in self.regions.units.unit_regions:
-                trainers = self.trainers(scenario, unit)
-                if trainers or self.is_granted(scenario, unit):
-                    scenario_unit = ScenarioUnit(self.regions, scenario_region, unit, trainers)
+                trainable_buildings = self.trainable_buildings(scenario, unit)
+                if trainable_buildings or self.is_granted(scenario, unit):
+                    scenario_unit = ScenarioUnit(self.regions, scenario_region, unit, trainable_buildings)
                     scenario_unit.create()
                     self.unit_regions[scenario, unit] = scenario_unit.region
 
-    def trainers(self, scenario: Age2ScenarioData, unit: Unit) -> list[ScenarioBuildingRegion]:
+    def trainable_buildings(self, scenario: Age2ScenarioData, unit: Unit) -> list[ScenarioBuildingRegion]:
         buildings = self.regions.scenarios.buildings.building_regions
-        return [buildings[scenario, building] for building in self.world.pool.units.trainers_in(scenario, unit)
+        return [buildings[scenario, building]
+                for building in self.world.pool.units.any_trainable_buildings(scenario, unit)
                 if (scenario, building) in buildings]
 
     def is_granted(self, scenario: Age2ScenarioData, unit: Unit) -> bool:
-        return self.world.pool.units.grants_in(scenario, unit)
+        return self.world.pool.units.any_grants(scenario, unit)
