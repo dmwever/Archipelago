@@ -22,6 +22,7 @@ from ..locations.Buildings import Age2BuildingData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Civilizations import Age2CivData
 from ..locations.EscortUnits import Age2EscortUnitData
+from ..locations.FillerLocations import Age2FillerLocationData
 from ..locations.Heroes import Age2HeroData
 from ..locations.Locations import Age2LocationType, Age2ScenarioLocationData
 from ..locations.Scenarios import CAMPAIGN_TO_SCENARIOS, Age2ScenarioData
@@ -145,7 +146,9 @@ class TestIdsUnchanged(unittest.TestCase):
             now.update({f"{kind.__name__}.{data.name}": data.id for data in kind})
         self.assertEqual(before["locations"], now)
         self.assertEqual(set(before["items"].values()), set(Items.item_id_to_name))
-        self.assertEqual(set(before["locations"].values()), set(LocationMapping.location_id_to_name))
+        milestones = {milestone.id for milestone in Age2FillerLocationData}
+        self.assertEqual(set(before["locations"].values()) | milestones,
+                         set(LocationMapping.location_id_to_name))
 
 
 class TestGroups(unittest.TestCase):

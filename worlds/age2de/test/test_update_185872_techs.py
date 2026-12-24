@@ -9,6 +9,7 @@ from ..generation.pools.TechPool import TechPool
 from ..locations.Ages import Age2AgeData
 from ..locations.Buildings import Age2BuildingData
 from ..locations.Civilizations import Age2CivData
+from ..locations.FillerLocations import Age2FillerLocationData
 from ..locations.Techs import Age2TechData, TechOption
 from ..locations.connections.CivilizationTechs import CIV_TO_TECHS
 from ..locations.connections.GameStrings import TECH_NAME_STRINGS, extended_tooltip_id
@@ -179,6 +180,7 @@ NEW_ITEM_NAMES = {"Cranequins", "Clerical Recruitment (Saxons)", "Shield Wall (S
                   "Vendel Legacy (Varangians)", "Gothikon (Varangians)", "Hamask (Danes)",
                   "Northmen's Fury (Danes)"}
 NEW_LOCATION_NAMES = {f"Research {name}" for name in NEW_ITEM_NAMES}
+MILESTONE_LOCATION_NAMES = {milestone.location_name for milestone in Age2FillerLocationData}
 
 
 def fingerprint(table: dict[str, int], leave_out: set[str]) -> tuple[int, str]:
@@ -197,7 +199,7 @@ class TestNoExistingIdMoved(unittest.TestCase):
 
     def test_every_location_id_from_before_is_unchanged(self):
         self.assertEqual(
-            fingerprint(Age2World.location_name_to_id, NEW_LOCATION_NAMES),
+            fingerprint(Age2World.location_name_to_id, NEW_LOCATION_NAMES | MILESTONE_LOCATION_NAMES),
             (949, "cfd4c5b60e0bdfc7fb34d6032c95eb131bf126d8b9812f0fb579c8715e97591f"))
 
     def test_the_new_ids_continue_the_tech_sequence(self):

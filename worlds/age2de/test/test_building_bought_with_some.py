@@ -20,6 +20,7 @@ class BoughtWithSomeTestBase(bases.Age2RuleTestBase):
     def build_attila_1(self, *starved: Resource, **options) -> ScenarioLogic:
         with starving(*starved):
             self.build(**options)
+        bases.starve(self.world, easy=starved)
         return self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
 
     def holds(self, rule: Rule, state: CollectionState) -> bool:

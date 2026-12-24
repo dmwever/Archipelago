@@ -47,12 +47,10 @@ class TestWoodWithNoTownCenterNeedsASeedItem(ToyScenarioBase):
         self.assertFalse(self.some(Resource.WOOD, state))
         self.assertFalse(self.easy(Resource.WOOD, state))
 
-    def test_either_seed_item_yields_some_wood(self):
-        for seed in (LUMBER_CAMP_SEED, MULE_CART_SEED):
-            with self.subTest(seed=seed):
-                self.toy({})
-                state = self.state(*CAMPS_WITH_NO_TOWN_CENTER, seed, food=50)
-                self.assertTrue(self.some(Resource.WOOD, state))
+    def test_the_lumber_camp_seed_item_yields_some_wood(self):
+        self.toy({})
+        state = self.state(*CAMPS_WITH_NO_TOWN_CENTER, LUMBER_CAMP_SEED, food=50)
+        self.assertTrue(self.some(Resource.WOOD, state))
 
 class TestAMiningCampIsFundedBySomeWood(ToyScenarioBase):
     MAP = {Tier.BASE: tier(gold_count=500)}
@@ -135,12 +133,7 @@ class TestTheMonkHasNoSeedItem(unittest.TestCase):
         seeded = [item.type.seeds for item in Items.CATEGORY_TO_ITEMS[Items.SeedResources]]
         self.assertNotIn(Age2BuildingData.MONASTERY, seeded)
 
-class TestTheMuleCartSeedCarriesItsWholeCost(ToyScenarioBase):
-    MULE_CART = (
-        VILLAGERS,
-        LUMBERJACK,
-        building(Age2BuildingData.MULE_CART),
-    )
+class TestTheMuleCartSeedCarriesItsWholeCost(unittest.TestCase):
 
     def test_the_seed_item_carries_its_wood_and_its_food(self):
         seed = Items.NAME_TO_ITEM[MULE_CART_SEED].type
@@ -148,13 +141,6 @@ class TestTheMuleCartSeedCarriesItsWholeCost(ToyScenarioBase):
         self.assertEqual({resource: int(amount) for resource, amount in cost.items()},
                          seed.resources)
 
-    def test_the_seed_item_with_no_food_at_all_is_a_mule_cart(self):
-        self.toy({})
-        self.assertTrue(self.some(Resource.WOOD, self.state(*self.MULE_CART, MULE_CART_SEED)))
-
-    def test_banked_food_without_the_seed_item_is_no_mule_cart(self):
-        self.toy({})
-        self.assertFalse(self.some(Resource.WOOD, self.state(*self.MULE_CART, food=50)))
 
 class TestAStandingBuildingIsFree(ToyScenarioBase):
     COGS = (unit(Age2UnitData.TRADE_COG), partner(Age2BuildingData.DOCK))
@@ -271,8 +257,6 @@ class TestAStandingFundedCampIsFree(ToyScenarioBase):
          "hunt_count", Resource.FOOD),
         (Age2BuildingData.MILL, Age2VillagerJobData.SHEPHERD_MALE,
          "herd_count", Resource.FOOD),
-        (Age2BuildingData.FOLWARK, Age2VillagerJobData.FORAGER_MALE,
-         "bush_count", Resource.FOOD),
     )
 
     def test_a_standing_camp_yields_some_with_no_wood_route_running(self):

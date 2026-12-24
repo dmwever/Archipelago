@@ -15,6 +15,7 @@ from ..locations.Units import Age2UnitData
 from ..logic.ScenarioLogic import ScenarioLogic
 from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioHasSomeResource
+from . import bases
 from .test_age_price import BLEDAS_CAMP, START_IN_DARK_AGE, AgePriceTestBase
 
 TOWN_CENTER_ITEMS = (
@@ -43,7 +44,8 @@ def feeding(easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = ()) ->
 
 class TestACastleStartAsksNoAdvance(AgePriceTestBase):
     def answers(self, **options) -> dict[str, bool]:
-        self.build_starving(easy=(Resource.WOOD,), **options)
+        self.build(**options)
+        bases.shut_advances(self.world, Age2ScenarioData.AP_ATTILA_3)
         attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
         state = self.state_without()
         return {
@@ -69,6 +71,7 @@ class TestAnAdvanceAsksNoVillagersBeyondBuilders(AgePriceTestBase):
     def setUp(self):
         with feeding(easy=(Resource.WOOD,), some=(Resource.FOOD,)):
             self.build(shuffle_villager=ShuffleVillager.option_yes)
+        bases.feed(self.world, easy=(Resource.WOOD,), some=(Resource.FOOD,))
 
     def test_the_town_center_items_advance_with_no_villager_line_and_no_villager_food(self):
         self.assertTrue(self.advances_to_feudal_without(*VILLAGERS))

@@ -210,6 +210,7 @@ class TestAStandingBuildingOpensItsRegion(bases.Age2RuleTestBase):
     def test_the_paid_for_entrance_asks_for_payment(self):
         with starving(*Resource):
             self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
+        bases.starve(self.world, easy=tuple(Resource))
         universities = [entrance for (_, building), entrance in self.entrances("paid_for").items()
                         if building is Age2BuildingData.UNIVERSITY]
         self.assertTrue(universities)

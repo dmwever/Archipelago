@@ -2,7 +2,7 @@ import unittest
 import logging
 import sys
 
-from BaseClasses import CollectionState
+from BaseClasses import CollectionState, Entrance
 from NetUtils import JSONMessagePart
 from rule_builder.rules import False_, Or, Rule
 
@@ -14,11 +14,12 @@ from ..explain.Layout import SAYS
 from ..generation import LocalStart
 from ..items.Items import Resource
 from ..logic.custom_logic.EconomyRoute import Strength
-from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance
+from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance, ScenarioAgeEntranceKind
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
 from ..regions.scenarios.ScenarioResourceRegions import (
     Economy,
     ScenarioResourceEntrance,
+    ScenarioResourceRegion,
 )
 
 
@@ -45,6 +46,36 @@ def set_scenario_entrance_rules_again(world: Age2World, scenario) -> None:
         if rule is not None:
             world.set_rule(entrance, rule)
     rules.scenario_resource_rules.set_scenario_rules(scenario)
+
+
+def resource_regions(world: Age2World, easy: tuple[Resource, ...],
+                     some: tuple[Resource, ...]) -> list[ScenarioResourceRegion]:
+    return [region for region in world.multiworld.get_regions(world.player)
+            if isinstance(region, ScenarioResourceRegion)
+            and region.made in (easy if region.strength is Strength.AT_SCALE else some)]
+
+
+def starve(world: Age2World, easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = ()) -> None:
+    for region in resource_regions(world, easy, some):
+        for entrance in region.entrances:
+            world.set_rule(entrance, False_())
+    world.regions._entrance_rules.clear()
+
+
+def feed(world: Age2World, easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = ()) -> None:
+    regions = world.regions
+    for region in resource_regions(world, easy, some):
+        source = regions.scenarios.scenario_regions[region.scenario]
+        regions.add_entrance(Entrance(world.player, f"{region.name} fed", source), region)
+    regions._entrance_rules.clear()
+
+
+def shut_advances(world: Age2World, scenario) -> None:
+    for entrance in world.multiworld.get_entrances(world.player):
+        if (isinstance(entrance, ScenarioAgeEntrance) and entrance.scenario is scenario
+                and entrance.kind == ScenarioAgeEntranceKind.advance):
+            world.set_rule(entrance, False_())
+    world.regions._entrance_rules.clear()
 
 
 def running_routes(world: Age2World, scenario, state: CollectionState,

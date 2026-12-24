@@ -10,7 +10,9 @@ from ..locations.Civilizations import Age2CivData
 from ..locations.Scenarios import CAMPAIGN_TO_SCENARIOS
 from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
+from ..generation.LocalStart import items_behind
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
+from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from .bases import Age2RuleTestBase
 from . import bases
 
@@ -35,9 +37,12 @@ class TestTechItemsDoNotGate(Age2RuleTestBase):
         # afforded, and the economy reaches units, which do ask for their upgrade items - so the
         # wider "no technology item anywhere" is not the claim being made here.
         world = self.build(techsanity=Techsanity.option_all)
+        economy = {region.name for region in world.multiworld.get_regions(world.player)
+                   if isinstance(region, ScenarioResourceRegion)}
         for tech in world.pool.techs.shuffled:
             with self.subTest(tech=tech.name):
-                wanted = self.item_requirements(tech.location_name)
+                location = world.get_location(tech.location_name)
+                wanted = items_behind(world, location, self.scenario_region_names() | economy)
                 link = tech
                 while link is not None:
                     self.assertNotIn(link.item.item_name, wanted, link.name)

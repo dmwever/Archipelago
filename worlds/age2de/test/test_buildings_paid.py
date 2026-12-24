@@ -81,11 +81,15 @@ def asks_easy_stone(rule: Rule.Resolved, seen: dict[int, bool]) -> bool:
 class BuildingsPaidTestBase(bases.Age2RuleTestBase):
     def build_starving(self, *resources: Resource, **options) -> Age2World:
         with starving(*resources):
-            return self.build(**options)
+            world = self.build(**options)
+        bases.starve(world, easy=resources)
+        return world
 
     def build_starving_entirely(self, *resources: Resource, **options) -> Age2World:
         with starving_entirely(*resources):
-            return self.build(**options)
+            world = self.build(**options)
+        bases.starve(world, easy=resources, some=resources)
+        return world
 
     def scenario_logic(self, scenario: Age2ScenarioData) -> ScenarioLogic:
         return self.world.rules.logic.for_scenario(scenario)

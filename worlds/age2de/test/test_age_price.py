@@ -65,7 +65,9 @@ class AgePriceTestBase(bases.Age2RuleTestBase):
         **options,
     ) -> Age2World:
         with starving(easy, some):
-            return self.build(**options)
+            world = self.build(**options)
+        bases.starve(world, easy, some)
+        return world
 
     def scenario_logic(self, scenario: Age2ScenarioData) -> ScenarioLogic:
         return self.world.rules.logic.for_scenario(scenario)
@@ -111,14 +113,9 @@ class TestThePriceIsPaidOnlyByTheAdvance(unittest.TestCase):
 
 
 class TestACastleStartPaysNoFeudalOrCastlePrice(AgePriceTestBase):
-    def attila_3_holds(
-        self,
-        site: Callable[[ScenarioLogic], Rule],
-        easy: tuple[Resource, ...] = (),
-        some: tuple[Resource, ...] = (),
-        **options,
-    ) -> bool:
-        self.build_starving(easy, some, **options)
+    def attila_3_holds(self, site: Callable[[ScenarioLogic], Rule], **options) -> bool:
+        self.build(**options)
+        bases.shut_advances(self.world, Age2ScenarioData.AP_ATTILA_3)
         attila_3 = self.scenario_logic(Age2ScenarioData.AP_ATTILA_3)
         return self.holds(site(attila_3), self.with_every_scenario_open(self.state_without(FEUDAL_AGE_FOOD)))
 
@@ -126,22 +123,18 @@ class TestACastleStartPaysNoFeudalOrCastlePrice(AgePriceTestBase):
         return {
             "build": self.attila_3_holds(
                 lambda attila_3: attila_3.buildings.can_build(Age2BuildingData.UNIVERSITY),
-                some=(Resource.FOOD, Resource.GOLD),
                 **options,
             ),
             "research": self.attila_3_holds(
                 lambda attila_3: attila_3.techs.can_research(Age2TechData.HUSBANDRY),
-                some=(Resource.FOOD, Resource.GOLD),
                 **options,
             ),
             "train past the Feudal price": self.attila_3_holds(
                 lambda attila_3: attila_3.units.can_train(Age2UnitData.ARCHER),
-                some=(Resource.FOOD,),
                 **options,
             ),
             "train past the Castle price": self.attila_3_holds(
                 lambda attila_3: attila_3.units.can_train(Age2UnitData.CAVALRY_ARCHER),
-                easy=(Resource.FOOD,),
                 **options,
             ),
         }
