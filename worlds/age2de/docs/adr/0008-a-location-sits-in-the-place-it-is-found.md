@@ -34,6 +34,14 @@ as their regions, so its standing, built, started-in and advanced-to copies fold
 Attila 1 goes from 132 routes to 72. The sweep settles what `EconomyRoutes` worked out by hand
 (ADR-0003).
 
+Units close the map (DavidWever/home#351). A scenario has a region per unit tier, hero and escort
+it can have, `The Scourge of God: Mangudai`, with one entrance per way in: `trained at <Building>`
+from that scenario's building region, `at the start`, `granted` for every hand-over by item or
+trigger, and `from the first Town Center`. Global `Mangudai` holds `Own Mangudai`, entered by
+`Mangudai in The Scourge of God`; under caveman `Militia with caveman` enters `Militia` from the
+start. A line, `Militia Line`, holds `Own Militia Line` and is entered from each of its tiers'
+global regions.
+
 ## Considered Options
 
 - **A second region per scenario for what P1 built or advanced to** (`Attila 1: Built Barracks`,
@@ -77,3 +85,11 @@ Attila 1 goes from 132 routes to 72. The sweep settles what `EconomyRoutes` work
   economy to trade, settles in the sweep: an economy question asked while it is still being
   answered answers with its region.
 - A scenario with a fixed force has no resource regions, as it has no building or age regions.
+- Fielding and countering never read the unit regions: a unit handed over counts for its Own
+  location, but fields no army (DavidWever/home#351).
+- A unit with one way in is still a region, so the spoiler shows its path.
+- A `trained at` entrance leaves the building's region, which pays for the building; its own rule
+  asks the unit's *some* price, housing and age.
+- A villager handed over or standing at the start counts for Own Villager of its sex, as one
+  trained does (DavidWever/home#336, ruling of 2026-12-24). A villager job's location stays a rule,
+  in the menu region, until DavidWever/home#367.

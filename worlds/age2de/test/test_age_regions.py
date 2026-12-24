@@ -5,7 +5,7 @@ from ..locations.Ages import Age2AgeData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Scenarios import Age2ScenarioData
 from ..Options import ExistingTechs
-from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance, ScenarioAgeEntranceKind
+from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance, ScenarioAgeEntranceKind, ScenarioAgeRegion
 
 SCOURGE = "The Scourge of God"
 WALLS = "The Walls of Constantinople"
@@ -62,8 +62,9 @@ class TestAnAgeIsARegionPerScenario(AgeRegionTestBase):
 
     def test_a_fixed_force_scenario_has_no_age_regions(self):
         self.build(shuffle_ages=True, enabled_campaigns={"Joan of Arc"}, starting_campaigns={"Joan of Arc"})
-        prefix = f"{Age2ScenarioData.AP_JOAN_1.scenario_name}: "
-        self.assertEqual([], [name for name in self.region_names() if name.startswith(prefix)])
+        self.assertEqual([], [region.name for region in self.multiworld.get_regions(self.world.player)
+                              if isinstance(region, ScenarioAgeRegion)
+                              and region.scenario is Age2ScenarioData.AP_JOAN_1])
 
 
 class TestTheAgeLocationSitsInItsGlobalAdvancedRegion(AgeRegionTestBase):

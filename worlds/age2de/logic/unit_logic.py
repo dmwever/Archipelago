@@ -8,14 +8,11 @@ from rule_builder.rules import False_, Has, HasAll, HasAny, Or, Rule, True_
 from ..Options import (Caveman, ShuffleVillager, Unitsanity, UnitsanityItems,
                        upgrade_techs_shuffled)
 from ..items.Items import Age2ItemData
-from ..locations.EscortUnits import Age2EscortUnitData
-from ..locations.Heroes import Age2HeroData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
 from ..locations.UnitLocations import VILLAGER_LINES
 from ..locations.connections.UnitBuildings import BUILDING_TO_UNITS_ITEM
-from .custom_logic.EconomyRoute import Strength
 
 NOT_CAVEMAN = OptionFilter(Caveman, Caveman.option_false)
 IS_CAVEMAN = OptionFilter(Caveman, Caveman.option_true)
@@ -34,13 +31,6 @@ class UnitLogic:
 
     # -- owning ------------------------------------------------------------------------------
 
-    def can_own_anywhere(self, unit: Age2UnitData) -> Rule:
-        owned = (self.can_train_anywhere(unit) | self.is_granted_anywhere(unit)
-                 | self.can_convert(unit))
-        if unit is Age2UnitData.MILITIA:
-            return owned | IS_CAVEMAN
-        return owned
-
     def survives_caveman(self, unit: Age2UnitData) -> Rule:
         return NOT_CAVEMAN | self.can_restore(unit)
 
@@ -49,49 +39,6 @@ class UnitLogic:
         if tech is None or not self.world.pool.techs.includes(tech):
             return self.has_unit_items(unit)
         return self.has_unit_items(unit) & Has(tech.item.item_name)
-
-    def can_own_line_anywhere(self, line: Age2UnitLineData) -> Rule:
-        return Or(*[self.can_own_anywhere(unit) for unit in line.units
-                    if self.world.pool.units.includes(unit)])
-
-    def can_convert(self, unit: Age2UnitData) -> Rule:
-        return False_()
-
-    def is_granted_anywhere(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
-        rules: list[Rule] = []
-        for scenario in self.logic.scenarios:
-            answer = scenario.units.is_granted(target)
-            if isinstance(answer, False_):
-                continue
-            rules.append(scenario.is_unlocked() & answer)
-        return Or(*rules)
-
-    # -- training ----------------------------------------------------------------------------
-
-    def can_train_anywhere(self, unit: Age2UnitData) -> Rule:
-        if not self.world.pool.units.is_trainable_unit(unit) or not unit.logic_buildings:
-            return False_()
-        rules: list[Rule] = []
-        for scenario in self.logic.scenarios:
-            answer = scenario.units.can_train(unit)
-            if isinstance(answer, False_):
-                continue
-            rules.append(scenario.is_unlocked() & answer)
-        return Or(*rules)
-
-    def can_get_villager_anywhere(self) -> Rule:
-        villager, food = Age2UnitData.VILLAGER_MALE, Age2ItemData.STARTING_VILLAGER_FOOD.type
-        rules: list[Rule] = []
-        for scenario in self.logic.scenarios:
-            answer = scenario.units.can_train_unpaid(villager)
-            if isinstance(answer, False_):
-                continue
-            rules.append(scenario.is_unlocked() & answer
-                         & scenario.economy.can_pay_some(food.resources)
-                         & scenario.economy.has_housing(Strength.SOME)
-                         & scenario.units.can_pay_for_training_building(villager))
-        return Or(*rules)
-
 
     def has_profession_item(self, job: Age2VillagerJobData) -> Rule:
         if self.world.options.shuffle_villager != ShuffleVillager.option_include_professions:

@@ -8,7 +8,7 @@ from rule_builder.rules import False_, Rule
 
 from . import bases
 from .. import Age2World
-from ..Options import ExistingTechs, ShuffleVillager
+from ..Options import ExistingTechs, ShuffleVillager, Unitsanity
 from ..items.Items import Age2ItemData, Resource
 from ..locations.Ages import Age2AgeData
 from ..locations.Buildings import Age2BuildingData
@@ -204,8 +204,12 @@ class TestTheCastleLocationsPayForTheCastle(AgePriceTestBase):
 
 
 class TestAUnitLocationPaysItsAgeAndItsBuilding(AgePriceTestBase):
+    def build(self, **options) -> Age2World:
+        options.setdefault("unitsanity", Unitsanity.option_all)
+        return super().build(**options)
+
     def can_train(self, unit: Age2UnitData, state: CollectionState) -> bool:
-        return self.holds(self.world.rules.logic.units.can_train_anywhere(unit), state)
+        return self.can_reach(unit.location_name, state)
 
     def test_an_archer_is_trained_when_fed(self):
         self.build(**START_IN_DARK_AGE)

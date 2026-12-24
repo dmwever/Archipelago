@@ -15,6 +15,7 @@ class Age2HeroData(enum.IntEnum):
         self.id = id
         self.location_name = location_name
         self.hero_name = hero_name
+        self.unit_name = hero_name
         self.game_id = game_id
 
     # 584 - 799 = Heroes, picking up after the villager jobs. Ordered by game id.

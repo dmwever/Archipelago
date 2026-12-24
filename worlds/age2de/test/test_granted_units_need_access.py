@@ -1,4 +1,4 @@
-from ..Options import Caveman, Unitsanity
+from ..Options import Caveman, IncludeUniqueUnits, ShuffleVillager, Unitsanity
 from ..items.Items import Age2ItemData as I
 from ..items.Items import CATEGORY_TO_ITEMS, Mercenary
 from ..locations.Buildings import Age2BuildingData as B
@@ -8,6 +8,7 @@ from ..locations.Scenarios import Age2ScenarioData as S
 from ..locations.Techs import Age2TechData as T
 from ..locations.Units import Age2UnitData as U
 from ..logic.ScenarioLogic import ScenarioStartingState
+from ..regions.scenarios.ScenarioUnitRegions import ScenarioUnitEntranceKind
 from .bases import Age2RuleTestBase
 
 EVERY_CAMPAIGN = [campaign.campaign_name for campaign in Age2CampaignData]
@@ -233,13 +234,20 @@ class TestBuildingsComeWithTheHandOver(GrantTestBase):
 
 class TestEveryHandOverIsAuthored(GrantTestBase):
 
-    def test_each_scenario_authors_exactly_the_units_its_triggers_hand_over(self):
-        self.build()
+    def granted_entrances(self, scenario) -> set:
+        return {entrance.unit
+                for (owner, _unit), region in self.world.regions.scenarios.units.unit_regions.items()
+                if owner is scenario
+                for entrance in region.entrances if entrance.kind == ScenarioUnitEntranceKind.granted}
+
+    def test_the_granted_entrances_equal_the_authored_trigger_units(self):
+        self.build(include_unique_units=IncludeUniqueUnits.option_both,
+                   shuffle_villager=ShuffleVillager.option_include_professions)
         for scenario_logic in self.world.rules.logic.scenarios:
             scenario = scenario_logic.scenario
             with self.subTest(scenario.scenario_name):
-                self.assertEqual(set(scenario.trigger_units),
-                                 set(scenario_logic.starting_state.obtains_unit))
+                self.assertEqual(self.granted_entrances(scenario), set(scenario.trigger_units))
+                self.assertEqual(set(scenario.trigger_units), set(scenario_logic.starting_state.obtains_unit))
 
     def test_nothing_derives_a_grant_from_a_roster(self):
         self.assertFalse(hasattr(ScenarioStartingState, "default_mercenary_grants"))
@@ -272,10 +280,29 @@ class TestOnlyTheGatedMercenariesCostMoreThanTheirItem(GrantTestBase):
                                      "hand-over needs")
 
 
+class TestAHandedOverVillagerCounts(GrantTestBase):
+    campaigns = ["Attila the Hun"]
+    starting_campaigns = ["Attila the Hun"]
+
+    def test_attila_1s_roman_villagers_own_a_villager_of_each_sex_without_training_one(self):
+        self.build(shuffle_villager=ShuffleVillager.option_include_professions)
+        state = self.state_with(I.AP_ATTILA_1_ROMAN_VILLAGERS.item_name)
+        self.assertTrue(self.can_reach(U.VILLAGER_MALE.location_name, state))
+        self.assertTrue(self.can_reach(U.VILLAGER_FEMALE.location_name, state))
+        self.assertFalse(self.can_reach(U.VILLAGER_MALE.location_name, self.state_with()))
+
+
 class TestCavemanHandsOutMilitia(GrantTestBase):
     caveman = Caveman.option_true
 
     def test_own_militia_asks_for_nothing_under_caveman(self):
         self.build()
-        owned = self.world.rules.logic.units.can_own_anywhere(U.MILITIA).resolve(self.world)
-        self.assertTrue(owned(self.state_with()))
+        self.assertTrue(self.can_reach_region(U.MILITIA.unit_name, self.state_with()))
+
+
+class TestNoCavemanNoFreeMilitia(GrantTestBase):
+
+    def test_own_militia_has_no_way_in_from_the_menu(self):
+        self.build()
+        self.assertNotIn(f"{U.MILITIA.unit_name} with caveman",
+                         {entrance.name for entrance in self.multiworld.get_entrances(self.world.player)})

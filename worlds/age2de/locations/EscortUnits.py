@@ -13,6 +13,7 @@ class Age2EscortUnitData(enum.IntEnum):
         self.id = id
         self.location_name = location_name
         self.escort_name = escort_name
+        self.unit_name = escort_name
         self.game_id = game_id
 
     # 600 - 799 = Escort objectives, picking up after the heroes.

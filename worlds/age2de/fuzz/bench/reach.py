@@ -69,33 +69,6 @@ class Tally:
         return Tally(self.opened + other.opened, self.closed + other.closed, self.generations + 1)
 
 
-def never(state: CollectionState) -> bool:
-    return False
-
-
-class Kind(enum.Enum):
-    REGION = "region"
-    LOCATION = "location"
-    NAMED = "named"
-    ENTRANCE = "entrance"
-    ANY_REGION = "any region"
-
-    def answerer(self, recorder: Recorder, name: str) -> Callable[[CollectionState], bool] | None:
-        if self is Kind.REGION:
-            if name not in recorder.multiworld.regions.region_cache[recorder.player]:
-                return never
-            return recorder.multiworld.get_region(name, recorder.player).can_reach
-        if self is Kind.ENTRANCE:
-            if name not in recorder.multiworld.regions.entrance_cache[recorder.player]:
-                return never
-            return recorder.multiworld.get_entrance(name, recorder.player).can_reach
-        if self is Kind.LOCATION:
-            return recorder.multiworld.get_location(name, recorder.player).can_reach
-        if name not in recorder.labelled:
-            return None
-        return recorder.labelled[name]
-
-
 @dataclass
 class Recording:
     seed: int
@@ -344,28 +317,8 @@ class Recorder:
             if value is not None:
                 yield value
 
-    def answerers_for(
-        self,
-        labels: list[str],
-        keys: dict[str, dict[str, str | list[str]]],
-    ) -> dict[str, Callable[[CollectionState], bool]]:
-        answerers = {}
-        for label in labels:
-            if label in keys:
-                (kind, name), = keys[label].items()
-                if Kind(kind) is Kind.ANY_REGION:
-                    answerer = self.any_region_answerer(name)
-                else:
-                    answerer = Kind(kind).answerer(self, name)
-            else:
-                answerer = Kind.NAMED.answerer(self, label)
-            if answerer is not None:
-                answerers[label] = answerer
-        return answerers
-
-    def any_region_answerer(self, names: list[str]) -> Callable[[CollectionState], bool]:
-        regions = [Kind.REGION.answerer(self, name) for name in names]
-        return lambda state: any(region(state) for region in regions)
+    def answerers_for(self, labels: list[str]) -> dict[str, Callable[[CollectionState], bool]]:
+        return {label: self.labelled[label] for label in labels if label in self.labelled}
 
     def blank(self, seed: int, local_start: list[str], pool: list[str]) -> Recording:
         world = self.multiworld.worlds[self.player]
@@ -414,7 +367,7 @@ class Recorder:
         recording = self.blank(seed, local_start, self.own_pool)
         recording.labels = list(self.labelled)
         asker = Asker(self.multiworld, self.player, self.own_pool, self.locations, recording.labels,
-                      self.answerers_for(recording.labels, {}))
+                      self.answerers_for(recording.labels))
         book = SetBook(roll_sets(seed, len(self.own_pool), rounds))
         recording.smallest = {}
         recording.near_misses = {}
@@ -424,14 +377,14 @@ class Recorder:
             recording.near_misses[name] = [book.index_for(fewer) for fewer in asker.near_misses(held)]
         return self.fill(recording, asker, book.sets)
 
-    def answer(self, baseline: Recording, local_start: list[str], keys: dict[str, dict[str, str]]) -> Recording:
+    def answer(self, baseline: Recording, local_start: list[str]) -> Recording:
         recording = self.blank(baseline.seed, local_start, baseline.pool)
         recording.smallest = baseline.smallest
         recording.near_misses = baseline.near_misses
         recording.labels = baseline.labels
         labels = baseline.labels if baseline.is_deep else []
         asker = Asker(self.multiworld, self.player, baseline.pool, self.locations, labels,
-                      self.answerers_for(labels, keys))
+                      self.answerers_for(labels))
         return self.fill(recording, asker, [baseline.held(index) for index in range(len(baseline.sets))])
 
 

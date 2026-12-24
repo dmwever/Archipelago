@@ -131,8 +131,8 @@ class TestVillagersCostFood(bases.Age2RuleTestBase):
 
     def test_a_shuffled_villager_wants_the_starting_food_item(self):
         self.build(shuffle_villager=ShuffleVillager.option_yes)
-        wanted = items_behind(self.world, self.world.rules.logic.units.can_get_villager_anywhere()
-                              .resolve(self.world))
+        wanted = items_behind(self.world,
+                              self.world.get_location(Age2UnitLineData.VILLAGER_MALE_LINE.location_name))
         self.assertIn(Age2ItemData.STARTING_VILLAGER_FOOD.item_name, wanted)
 
 

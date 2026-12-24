@@ -105,9 +105,12 @@ class ScenarioBuildingRegions:
     def __init__(self, regions: Regions) -> None:
         self.regions = regions
         self.world = regions.world
+        self.building_regions: dict[tuple[Age2ScenarioData, Age2BuildingData], ScenarioBuildingRegion] = {}
 
     def create(self) -> None:
         for scenario, scenario_region in self.regions.scenarios.scenario_regions.items():
             for building in Age2BuildingData:
                 if self.world.pool.buildings.can_stand(scenario, building):
-                    ScenarioBuilding(self.regions, scenario_region, building).create()
+                    scenario_building = ScenarioBuilding(self.regions, scenario_region, building)
+                    scenario_building.create()
+                    self.building_regions[scenario, building] = scenario_building.region

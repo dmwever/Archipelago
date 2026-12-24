@@ -73,10 +73,10 @@ def routes_for(world: Age2World, data: Explained) -> list[Route]:
         return [_age(world, data)]
     if isinstance(data, Age2VillagerJobData):
         return [_job(world, data)]
-    if isinstance(data, (Age2HeroData, Age2EscortUnitData)):   # before the villager check, as
-        return _granted(world, data, [data])                   # UnitRules.location_rule orders it
+    if isinstance(data, (Age2HeroData, Age2EscortUnitData)):
+        return _granted(world, data, [data])
     if world.pool.units.is_villager_location(data):
-        return [_villager(world)]
+        return [_villager(world), *_granted(world, data, [])]
     tiers = ([unit for unit in data.units if world.pool.units.includes(unit)]
              if isinstance(data, Age2UnitLineData) else [data])
     return [*_trained(world, tiers), *_granted(world, data, tiers),

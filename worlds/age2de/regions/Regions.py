@@ -9,10 +9,11 @@ from .AgeRegions import AdvancedRegion, AgeRegion, AgeRegions
 from .BuildingRegions import BuildingRegion, BuildingRegions, BuiltRegion
 from .ScenarioRegions import ScenarioRegion, ScenarioRegions
 from .TechRegions import TechRegion, TechRegions
-from .UnitRegions import UnitRegion, UnitRegions
+from .UnitRegions import LineRegion, Unit, UnitRegion, UnitRegions
 from .scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 from .scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
+from .scenarios.ScenarioUnitRegions import ScenarioUnitRegion
 
 if TYPE_CHECKING:
     from .. import Age2World
@@ -20,7 +21,7 @@ if TYPE_CHECKING:
     from ..locations.Buildings import Age2BuildingData
     from ..locations.Scenarios import Age2ScenarioData
     from ..locations.Techs import Age2TechData
-    from ..locations.UnitLocations import UnitLocation
+    from ..locations.UnitLines import Age2UnitLineData
     from ..logic.custom_logic.EconomyRoute import Strength, Yield
 
 
@@ -39,9 +40,9 @@ class Regions:
     def create(self) -> None:
         self.ages.create()
         self.buildings.create()
+        self.units.create()
         self.scenarios.create()
         self.techs.create()
-        self.units.create()
 
     def explain_entrance_rules(self, region_name: str) -> Or.Resolved:
         if region_name not in self._entrance_rules:
@@ -114,8 +115,18 @@ class Regions:
         self.world.multiworld.regions.append(region)
         return region
 
-    def add_unit_region(self, target: UnitLocation, unit_locations: list[UnitLocation]) -> UnitRegion:
-        region = UnitRegion(self.world.player, self.world.multiworld, target, unit_locations)
+    def add_unit_region(self, unit: Unit) -> UnitRegion:
+        region = UnitRegion(self.world.player, self.world.multiworld, unit)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_line_region(self, line: Age2UnitLineData) -> LineRegion:
+        region = LineRegion(self.world.player, self.world.multiworld, line)
+        self.world.multiworld.regions.append(region)
+        return region
+
+    def add_scenario_unit_region(self, scenario: Age2ScenarioData, unit: Unit) -> ScenarioUnitRegion:
+        region = ScenarioUnitRegion(self.world.player, self.world.multiworld, scenario, unit)
         self.world.multiworld.regions.append(region)
         return region
 

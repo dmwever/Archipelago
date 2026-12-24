@@ -44,8 +44,8 @@ class UnitPool:
                                        *civs.civilization(scenario).town_center_units]}
 
 
-    def is_villager(self, unit: Age2UnitData) -> bool:
-        return unit.line in VILLAGER_LINES
+    def is_villager(self, unit: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> bool:
+        return isinstance(unit, Age2UnitData) and unit.line in VILLAGER_LINES
 
 
     def is_unit_type_included(self, unit: Age2UnitData) -> bool:
@@ -234,6 +234,28 @@ class UnitPool:
 
     def town_center_grants(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
         return target in self._civs.civilization(scenario).town_center_units
+
+    def grants_in(self, scenario: Age2ScenarioData, target: UnitLocation) -> bool:
+        return (self.startup_grants(scenario, target) or self.trigger_grants(scenario, target)
+                or self.town_center_grants(scenario, target))
+
+    def trainers_in(self, scenario: Age2ScenarioData,
+                    unit: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> list[Age2BuildingData]:
+        if not isinstance(unit, Age2UnitData):
+            return []
+        trained = Age2UnitData.VILLAGER_MALE if self.is_villager(unit) else unit
+        if (not self.is_trainable_unit(trained) or trained in scenario.excluded_units
+                or trained.age > scenario.max_age):
+            return []
+        civ = self._civs.civilization(scenario)
+        if not self.civ_trains(civ, trained):
+            return []
+        return [building for building in trained.logic_buildings if civ.builds(building)]
+
+    @cached_property
+    def jobs(self) -> list[Age2VillagerJobData]:
+        return [location for locations in self.shuffled_line_locations.values() for location in locations
+                if isinstance(location, Age2VillagerJobData)]
 
 
     def items(self) -> list[Age2ItemData]:

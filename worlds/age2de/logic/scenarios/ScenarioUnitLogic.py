@@ -6,7 +6,7 @@ from rule_builder.options import OptionFilter
 from rule_builder.rules import False_, Has, Or, Rule, True_
 
 from ...Options import MonksCanCounter, SiegeCanCounter
-from ...items.Items import Resource
+from ...items.Items import Age2ItemData, Resource
 
 from ...locations.Ages import Age2AgeData
 from ...locations.EscortUnits import Age2EscortUnitData
@@ -59,10 +59,18 @@ class ScenarioUnitLogic:
         return ScenarioCanTrain(scenario=self.scenario.scenario, unit=unit)
 
     def can_train(self, unit: Age2UnitData) -> Rule:
+        return self.can_train_where_it_stands(unit) & self.can_pay_for_training_building(unit)
+
+    def can_train_where_it_stands(self, unit: Age2UnitData) -> Rule:
         return (self.can_train_unpaid(unit) & self.scenario.economy.can_pay_some(unit.cost)
                 & self.scenario.economy.has_housing(Strength.SOME)
-                & self.scenario.ages.can_advance(unit.age)
-                & self.can_pay_for_training_building(unit))
+                & self.scenario.ages.can_advance(unit.age))
+
+    def can_train_villager_where_it_stands(self) -> Rule:
+        food = Age2ItemData.STARTING_VILLAGER_FOOD.type
+        return (self.can_train_unpaid(Age2UnitData.VILLAGER_MALE)
+                & self.scenario.economy.can_pay_some(food.resources)
+                & self.scenario.economy.has_housing(Strength.SOME))
 
     def upgraded_away(self, unit: Age2UnitData) -> bool:
         for successor in unit.line.units:
@@ -230,6 +238,12 @@ class ScenarioUnitLogic:
         if not rules:
             return False_()
         return Or(*rules) & self.survives_caveman(target)
+
+    def is_handed_over(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
+        return self.scenario.obtains_unit(target) & self.survives_caveman(target)
+
+    def comes_with_first_town_center(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
+        return self.scenario.builds_first_tc() & self.survives_caveman(target)
 
     def survives_caveman(self, target: Age2UnitData | Age2HeroData | Age2EscortUnitData) -> Rule:
         if not isinstance(target, Age2UnitData):

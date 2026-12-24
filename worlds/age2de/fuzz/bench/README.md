@@ -78,11 +78,6 @@ more: per location the smallest item set found by dropping items until the locat
 questions, every rule that carries a label today (`Named`, the scenario questions, the economy and
 its routes), answered on every set.
 
-**The key map.** `reach_keys.json` names, for a world whose rules moved, what answers a recorded
-label now: `{"<label>": {"region": "<name>"}}`, `{"location": "<name>"}` or `{"named": "<label>"}`.
-A label it leaves out is answered by the rule that still carries that label; a label nothing
-answers fails the comparison. It exists for the region rework and is deleted by its units step.
-
 **The YAMLs** live in Home, `ageipelago/.scratch/region-logic/recording/yamls/`, with the list of
 the 100 beside them as `the-100.txt`. They were rolled once, and roll again identically, with
 `_valid_10k.yaml`, `PYTHONHASHSEED=0` and `seeding_hook.py`, which seeds the roll and saves each
@@ -121,6 +116,15 @@ or `removed` list, and a generation whose starting items differ goes in the "sta
 a Local Start finding; neither fails. `--no-fill` skips the fill check for a quick look at part of
 a recording. The comparer prints, per differing location and label, how many sets opened and
 closed it, which is where tracing a difference starts.
+
+**A label is answered only by the rule that carries it.** There is no key map (deleted with the
+units step, DavidWever/home#351). A change that stops every rule carrying a label leaves it
+unanswered, and the comparison fails. Check that the region now standing in for it answers the same
+on every recorded set, write that down on the ticket, and record the change as the new baseline.
+Compare later changes against that baseline. A recording from before #351 has ten of these:
+`<Scenario> has a Market / Monastery / Stable, standing or paid for`, which only unit training
+asked. They match `<Scenario>: <Building>` on all 209,475 recorded answers. Do not compare against
+a recording from before #351.
 
 **Cost**, on the desktop at `-j 18`: about 75 minutes and 145 MB for the 10,000, measured on
 `d3b650057`; the 100 deep add 11 minutes and 16 MB. Plan about 2 hours for the fill replay.

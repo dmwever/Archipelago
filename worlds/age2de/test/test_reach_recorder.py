@@ -34,7 +34,7 @@ class TestReachRecorder(Age2RuleTestBase):
     def test_two_recordings_of_one_commit_compare_equal(self):
         before = self.recorder().record(self.seed, [], self.rounds)
         rolled_again = self.recorder().record(self.seed, [], self.rounds)
-        answered_again = self.recorder().answer(before, [], {})
+        answered_again = self.recorder().answer(before, [])
         self.assertEqual(before, rolled_again)
         for after in (rolled_again, answered_again):
             comparison = before.compare(after)
@@ -49,7 +49,7 @@ class TestReachRecorder(Age2RuleTestBase):
         )
         recorder = self.recorder()
         self.multiworld.get_location(changed, self.world.player).access_rule = lambda _: True
-        comparison = before.compare(recorder.answer(before, [], {}))
+        comparison = before.compare(recorder.answer(before, []))
         self.assertTrue(comparison.failed)
         self.assertEqual([changed], list(comparison.different))
         self.assertGreater(comparison.different[changed].opened, 0)
@@ -76,16 +76,18 @@ class TestReachRecorder(Age2RuleTestBase):
         self.assertEqual(len(before.sets), len(before.label_answers))
         self.assertNotIn("?", "".join(before.label_answers))
 
-    def test_the_key_map_names_what_answers_a_label(self):
+    def test_a_label_is_answered_by_the_rule_that_carries_it(self):
         before = self.recorder(**self.few_locations).record_deep(self.seed, [], 3)
-        recorder = self.recorder(**self.few_locations)
-        keys = {HUNT: {"region": self.world.origin_region_name}}
-        after = recorder.answer(before, [], keys)
+        after = self.recorder(**self.few_locations).answer(before, [])
         column = before.labels.index(HUNT)
-        self.assertEqual({"1"}, {answer[column] for answer in after.label_answers})
-        missing = self.recorder(**self.few_locations).answer(before, [], {HUNT: {"named": "nothing asks this"}})
-        comparison = before.compare(missing)
-        self.assertEqual([HUNT], comparison.unanswered)
+        self.assertEqual([answer[column] for answer in before.label_answers],
+                         [answer[column] for answer in after.label_answers])
+
+    def test_a_label_nothing_carries_fails(self):
+        before = self.recorder(**self.few_locations).record_deep(self.seed, [], 3)
+        before.labels = [label if label != HUNT else "nothing asks this" for label in before.labels]
+        comparison = before.compare(self.recorder(**self.few_locations).answer(before, []))
+        self.assertEqual(["nothing asks this"], comparison.unanswered)
         self.assertTrue(comparison.failed)
 
     def test_a_shallow_side_leaves_every_label_unanswered(self):

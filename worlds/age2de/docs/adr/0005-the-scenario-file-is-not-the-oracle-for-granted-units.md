@@ -7,8 +7,9 @@ status: accepted
 Playtest #53 audited every `AP Give` trigger against `AUTHORED_TRIGGER_UNITS` and found a real gap,
 which suggests the obvious guardrail: a test that reads the `AP_*.aoe2scenario` files and compares
 what each trigger transfers with what the scenario's authored list declares. That test is not
-written, and will not be. The pin stays `set(obtains_unit) == set(trigger_units)`: logic against the
-authored list, never against the map.
+written, and will not be. ~~The pin stays `set(obtains_unit) == set(trigger_units)`~~ The pin is
+that the `granted` entrances equal the authored trigger units (DavidWever/home#351): logic against
+the authored list, never against the map.
 
 The reason is re-tiering. A player's starting age grants the techs of the ages *before* it, so a
 hand-over arrives at the source player's tier rather than the tier the object was placed at. Joan
@@ -35,6 +36,6 @@ in four rows, and a file-versus-list test reports four failures against correct 
 - A new hand-over reaching the game without reaching `AUTHORED_TRIGGER_UNITS` is caught by review and
   by playtesting, not by the suite. Connecting a campaign, or editing a scenario's `AP Give`
   triggers, includes re-running the audit.
-- `set(obtains_unit) == set(trigger_units)` still carries its own weight: it catches a rule that
-  names a unit the scenario does not grant, and a granted unit no rule authors, which is the
-  direction that strands a seed.
+- The pin still carries its own weight: each `granted` entrance needs an authored hand-over, so it
+  catches a rule that names a unit the scenario does not grant, and a granted unit no rule authors,
+  which is the direction that strands a seed.

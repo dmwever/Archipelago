@@ -7,7 +7,7 @@ from ..locations.Buildings import Age2BuildingData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Scenarios import Age2ScenarioData
 from ..Options import Techsanity
-from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind, ScenarioBuildingRegion
 
 
 class TestTheOldHubsAreGone(bases.Age2RuleTestBase):
@@ -132,6 +132,5 @@ class TestABuildingThatCannotStandHasNoRegion(bases.Age2RuleTestBase):
     def test_a_fixed_force_scenario_has_no_building_regions(self):
         self.build()
         messiah = Age2ScenarioData.AP_JOAN_1
-        prefix = f"{messiah.scenario_name}: "
         self.assertEqual([], [region.name for region in self.multiworld.get_regions(self.world.player)
-                              if region.name.startswith(prefix)])
+                              if isinstance(region, ScenarioBuildingRegion) and region.scenario is messiah])

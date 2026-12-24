@@ -6,6 +6,7 @@ from .. import Age2World
 from ..Options import IncludeUniqueUnits, ShuffleVillager, Unitsanity, UnitsanityItems
 from ..items.Items import (Age2ItemData, UnitBuilding, UnitLine, UnitUpgrade,
                            NAME_TO_ITEM)
+from ..locations.Ages import Age2AgeData
 from ..locations.Buildings import Age2BuildingData
 from ..locations.connections.UnitBuildings import BUILDING_TO_UNITS_ITEM
 from ..locations.connections.VillagerJobResources import JOB_TO_SCENARIOS
@@ -16,7 +17,7 @@ from ..locations.Heroes import Age2HeroData
 from ..locations.Units import Age2UnitData, UnitType
 from ..locations.VillagerJobs import Age2VillagerJobData
 from ..locations.connections.CivilizationUnits import CIV_TO_UNITS
-from ..regions.UnitRegions import UnitEntranceKind, UnitRegion
+from ..regions.scenarios.ScenarioUnitRegions import ScenarioUnitEntranceKind
 
 
 class UnitPoolTestBase(unittest.TestCase):
@@ -218,80 +219,126 @@ class TestUnitItems(UnitPoolTestBase):
 
 
 class TestUnitRegions(UnitPoolTestBase):
-    """A unit line is a region and each way of coming by one is an entrance."""
+    """A unit is a region per scenario, and each way of coming by one there is an entrance."""
 
-    def entrances(self, world: Age2World, kind: str) -> list[tuple]:
-        """(via, target) for every entrance of one kind, across the unit regions."""
-        return [(entrance.via, region.target)
-                for region in world.regions.units.unit_regions.values()
-                for entrance in region.entrances if entrance.kind == kind]
+    def ways_in(self, world: Age2World, unit) -> set[tuple]:
+        """(kind, via) for every entrance into the unit's per-scenario regions."""
+        return {(entrance.kind, entrance.via)
+                for (_scenario, target), region in world.regions.scenarios.units.unit_regions.items()
+                if target is unit
+                for entrance in region.entrances}
 
-    def test_a_unit_lives_in_its_line_region_not_its_buildings(self):
+    def test_an_own_unit_location_lives_in_its_global_unit_region(self):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
         for unit in world.pool.units.shuffled_units:
-            region = world.multiworld.get_region(unit.line.line_name, 1)
-            self.assertIn(unit.location_name,
-                          [location.name for location in region.locations], unit.name)
-        barracks = world.multiworld.get_region(
-            Age2BuildingData.BARRACKS.item.item_name, 1)
+            region = world.multiworld.get_region(unit.unit_name, 1)
+            self.assertEqual([location.name for location in region.locations], [unit.location_name],
+                             unit.name)
+        barracks = world.multiworld.get_region(Age2BuildingData.BARRACKS.item.item_name, 1)
         self.assertFalse([location for location in barracks.locations
                           if location.name.startswith("Own ")])
 
-    def test_every_line_region_with_a_check_has_a_way_in(self):
+    def test_an_own_line_location_lives_in_its_line_entered_by_its_tiers(self):
+        world = self.build(unitsanity=Unitsanity.option_unit_line)
+        militia = world.multiworld.get_region(Age2UnitLineData.MILITIA_LINE.line_name, 1)
+        self.assertEqual([location.name for location in militia.locations],
+                         [Age2UnitLineData.MILITIA_LINE.location_name])
+        tiers = {entrance.parent_region.name for entrance in militia.entrances}
+        self.assertEqual(tiers, {unit.unit_name for unit in Age2UnitLineData.MILITIA_LINE.units
+                                 if world.pool.units.includes(unit)})
+
+    def test_a_unit_is_reached_from_each_scenario_it_can_be_had_in(self):
+        world = self.build(unitsanity=Unitsanity.option_all)
+        tarkan = world.multiworld.get_region(Age2UnitData.TARKAN.unit_name, 1)
+        scenarios = {entrance.parent_region.scenario for entrance in tarkan.entrances}
+        self.assertIn(Age2ScenarioData.AP_ATTILA_2, scenarios)
+        self.assertEqual({entrance.name for entrance in tarkan.entrances},
+                         {f"Tarkan in {scenario.scenario_name}" for scenario in scenarios})
+
+    def test_every_unit_region_with_a_check_has_a_way_in(self):
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both,
                            shuffle_villager=ShuffleVillager.option_include_professions)
-        entered = {region.target for region in world.regions.units.unit_regions.values() if region.entrances}
-        for line in world.pool.units.line_locations:
-            if not world.multiworld.get_region(line.line_name, 1).locations:
-                continue
-            self.assertIn(line, entered, line.name)
+        for unit, region in world.regions.units.unit_regions.items():
+            with self.subTest(unit.name):
+                self.assertTrue(region.entrances)
 
-    def test_no_unit_region_has_an_always_shut_entrance(self):
-        world = self.build_with_rules(unitsanity=Unitsanity.option_all)
-        state = world.multiworld.get_all_state(False)
-        shut = [entrance.name for region in world.regions.units.unit_regions.values()
-                for entrance in region.entrances
-                if not state.can_reach_entrance(entrance.name, 1)]
-        self.assertEqual([], shut)
+    def test_no_unit_is_trained_past_its_scenarios_age_cap(self):
+        world = self.build(unitsanity=Unitsanity.option_all)
+        for (scenario, unit), region in world.regions.scenarios.units.unit_regions.items():
+            for entrance in region.entrances:
+                if entrance.kind == ScenarioUnitEntranceKind.trained:
+                    self.assertLessEqual(unit.age, scenario.max_age, entrance.name)
 
-    def test_a_handed_over_line_needs_no_building_to_train_it(self):
-        """Attila 2 opens with twelve Tarkans, so the line is reachable without a Stable."""
+    def test_a_single_way_unit_is_still_a_region(self):
+        world = self.build(unitsanity=Unitsanity.option_all)
+        self.assertEqual(self.ways_in(world, Age2EscortUnitData.CART),
+                         {(ScenarioUnitEntranceKind.at_the_start, Age2ScenarioData.AP_JOAN_6)})
+        cart = world.regions.scenarios.units.unit_regions[Age2ScenarioData.AP_JOAN_6, Age2EscortUnitData.CART]
+        self.assertEqual([entrance.name for entrance in cart.exits],
+                         [f"Cart in {Age2ScenarioData.AP_JOAN_6.scenario_name}"])
+
+    def test_a_handed_over_unit_needs_no_building_to_train_it(self):
+        """Attila 2 opens with twelve Tarkans, so the Tarkan is had without a Stable."""
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
-        startup = set(self.entrances(world, UnitEntranceKind.startup))
-        self.assertIn((Age2ScenarioData.AP_ATTILA_2, Age2UnitLineData.TARKAN_LINE), startup)
-        self.assertIn((Age2ScenarioData.AP_ATTILA_2, Age2UnitLineData.CAVALRY_ARCHER_LINE),
-                      startup)
+        self.assertIn((ScenarioUnitEntranceKind.at_the_start, Age2ScenarioData.AP_ATTILA_2),
+                      self.ways_in(world, Age2UnitData.TARKAN))
+        self.assertIn((ScenarioUnitEntranceKind.at_the_start, Age2ScenarioData.AP_ATTILA_2),
+                      self.ways_in(world, Age2UnitData.CAVALRY_ARCHER))
 
-    def test_a_handed_over_line_gets_no_training_entrance(self):
+    def test_a_handed_over_unit_gets_no_training_entrance(self):
         """No Hun trains a Mangudai, however many a mercenary muster spawns."""
         world = self.build(unitsanity=Unitsanity.option_all,
                            include_unique_units=IncludeUniqueUnits.option_both)
-        trained = {target for _via, target in self.entrances(world, UnitEntranceKind.train)}
-        self.assertNotIn(Age2UnitLineData.MANGUDAI_LINE, trained)
-        self.assertIn(Age2UnitLineData.TARKAN_LINE, trained)
+        kinds = {kind for kind, _via in self.ways_in(world, Age2UnitData.MANGUDAI)}
+        self.assertNotIn(ScenarioUnitEntranceKind.trained, kinds)
+        self.assertIn(ScenarioUnitEntranceKind.trained,
+                      {kind for kind, _via in self.ways_in(world, Age2UnitData.TARKAN)})
 
-    def test_villager_locations_live_in_the_villager_line_region(self):
-        """The female villager lists no producing building, so every villager location has to
-        take its placement from the male - otherwise half of them would be dropped."""
+    def test_a_trained_unit_comes_out_of_its_buildings_region(self):
+        world = self.build(unitsanity=Unitsanity.option_all,
+                           include_unique_units=IncludeUniqueUnits.option_both)
+        region = world.multiworld.get_region("The Scourge of God: Tarkan", 1)
+        trained = {(entrance.name, entrance.parent_region.name) for entrance in region.entrances
+                   if entrance.kind == ScenarioUnitEntranceKind.trained}
+        self.assertEqual(trained, {("The Scourge of God: Tarkan trained at Castle",
+                                    "The Scourge of God: Castle")})
+
+    def test_villager_locations_live_in_the_villager_regions(self):
+        """The female villager lists no producing building, so she is trained where the male is -
+        otherwise she would have no way in."""
         world = self.build(shuffle_villager=ShuffleVillager.option_include_professions)
         self.assertEqual(Age2UnitData.VILLAGER_FEMALE.buildings, [])
-        placed = [location.name
-                  for line in (Age2UnitLineData.VILLAGER_MALE_LINE,
-                               Age2UnitLineData.VILLAGER_FEMALE_LINE)
-                  for location in world.multiworld.get_region(line.line_name, 1).locations]
+        for villager in (Age2UnitData.VILLAGER_MALE, Age2UnitData.VILLAGER_FEMALE):
+            region = world.multiworld.get_region(villager.unit_name, 1)
+            self.assertEqual([location.name for location in region.locations], [villager.location_name])
+            self.assertIn(ScenarioUnitEntranceKind.trained, {kind for kind, _via in self.ways_in(world, villager)})
         # the Herder needs a Pasture neither civ builds; the Oyster Gatherer needs an oyster
         # and no map has one
-        self.assertEqual(len(placed), 22)
+        jobs = [job.location_name for job in world.pool.units.jobs]
+        self.assertLessEqual(set(jobs), {location.name for location in world.regions.origin.locations})
+        self.assertEqual(len(jobs), 20)
         for job in Age2VillagerJobData:
             if job.job_name in ("Herder", "Oyster Gatherer"):
                 continue
-            self.assertIn(job.location_name, placed, job.name)
-        self.assertIn(Age2UnitData.VILLAGER_FEMALE.location_name, placed)
-        trained = {target for _via, target in self.entrances(world, UnitEntranceKind.train)}
-        self.assertIn(Age2UnitLineData.VILLAGER_MALE_LINE, trained)
+            self.assertIn(job.location_name, jobs, job.name)
+
+
+class TestFieldingReadsNoUnitRegion(UnitPoolTestBase):
+
+    def test_no_fielding_or_counter_rule_reaches_a_unit_region(self):
+        world = self.build_with_rules(unitsanity=Unitsanity.option_all,
+                                      include_unique_units=IncludeUniqueUnits.option_both)
+        unit_regions = {region.name for region in world.regions.units.unit_regions.values()}
+        unit_regions |= {region.name for region in world.regions.scenarios.units.unit_regions.values()}
+        for scenario in world.rules.logic.scenarios:
+            for line in Age2UnitLineData:
+                for age in Age2AgeData:
+                    for rule in (scenario.units.can_field(line, age), scenario.units.can_counter(line, age)):
+                        with self.subTest(scenario=scenario.scenario.scenario_name, line=line.name, age=age.name):
+                            self.assertFalse(unit_regions & set(rule.resolve(world).region_dependencies()))
 
 
 class TestEscorts(UnitPoolTestBase):
@@ -302,10 +349,10 @@ class TestEscorts(UnitPoolTestBase):
         world = self.build(unitsanity=Unitsanity.option_all)
         self.assertIn(Age2EscortUnitData.CART.location_name, self.own_locations(world))
         ways_in = {(entrance.kind, entrance.via)
-                   for region in world.regions.units.unit_regions.values()
-                   if region.target is Age2EscortUnitData.CART
+                   for (_scenario, unit), region in world.regions.scenarios.units.unit_regions.items()
+                   if unit is Age2EscortUnitData.CART
                    for entrance in region.entrances}
-        self.assertEqual(ways_in, {(UnitEntranceKind.startup, Age2ScenarioData.AP_JOAN_6)})
+        self.assertEqual(ways_in, {(ScenarioUnitEntranceKind.at_the_start, Age2ScenarioData.AP_JOAN_6)})
 
     def test_an_escort_is_a_check_under_all_only(self):
         self.assertFalse(self.build(unitsanity=Unitsanity.option_unit_line).pool.units.escorts)
@@ -367,7 +414,7 @@ class TestHeroes(UnitPoolTestBase):
         self.assert_every_granted_hero_is_a_check("Attila the Hun", "Joan of Arc", "Genghis Khan")
         self.assertEqual(set(Age2HeroData), set(self.world.pool.units.heroes))
 
-    def test_a_hero_has_one_region_and_an_entrance_per_granting_scenario(self):
+    def test_a_hero_has_one_region_entered_from_each_granting_scenario(self):
         world = self.build(unitsanity=Unitsanity.option_all)
         for hero in world.pool.units.heroes:
             region = world.multiworld.get_region(hero.hero_name, 1)
@@ -375,17 +422,18 @@ class TestHeroes(UnitPoolTestBase):
                              [hero.location_name])
             granting = {scenario for scenario in world.pool.scenarios.included
                         if hero in scenario.startup_units + scenario.trigger_units}
-            ways_in = {entrance.via for entrance in
+            ways_in = {entrance.parent_region.scenario for entrance in
                        world.multiworld.get_region(hero.hero_name, 1).entrances}
             self.assertEqual(ways_in, granting, hero.name)
 
     def test_attila_arrives_by_trigger_in_one_scenario_and_on_the_map_in_another(self):
         world = self.build(unitsanity=Unitsanity.option_all)
-        kinds = {(entrance.kind, entrance.via) for region in world.regions.units.unit_regions.values()
-                 if region.target is Age2HeroData.ATTILA_THE_HUN
+        kinds = {(entrance.kind, entrance.via)
+                 for (_scenario, unit), region in world.regions.scenarios.units.unit_regions.items()
+                 if unit is Age2HeroData.ATTILA_THE_HUN
                  for entrance in region.entrances}
-        self.assertIn((UnitEntranceKind.trigger, Age2ScenarioData.AP_ATTILA_1), kinds)
-        self.assertIn((UnitEntranceKind.startup, Age2ScenarioData.AP_ATTILA_6), kinds)
+        self.assertIn((ScenarioUnitEntranceKind.granted, Age2ScenarioData.AP_ATTILA_1), kinds)
+        self.assertIn((ScenarioUnitEntranceKind.at_the_start, Age2ScenarioData.AP_ATTILA_6), kinds)
 
     def test_no_hero_is_an_item(self):
         world = self.build(unitsanity=Unitsanity.option_all,

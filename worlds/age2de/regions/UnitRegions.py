@@ -4,41 +4,38 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Entrance, MultiWorld, Region
 
-from ..locations.Buildings import Age2BuildingData
-from ..locations.Scenarios import Age2ScenarioData
+from ..locations.EscortUnits import Age2EscortUnitData
+from ..locations.Heroes import Age2HeroData
 from ..locations.UnitLines import Age2UnitLineData
-from ..locations.UnitLocations import UnitLocation
+from ..locations.Units import Age2UnitData
+from ..locations.VillagerJobs import Age2VillagerJobData
 
 if TYPE_CHECKING:
-    from .BuildingRegions import BuildingRegion
     from .Regions import Regions
-    from .ScenarioRegions import ScenarioRegion
+
+type Unit = Age2UnitData | Age2HeroData | Age2EscortUnitData
 
 
 class UnitRegion(Region):
-    def __init__(self, player: int, multiworld: MultiWorld, target: UnitLocation,
-                 unit_locations: list[UnitLocation]) -> None:
-        super().__init__(self.region_name(target), player, multiworld)
-        self.target = target
-        self.unit_locations = unit_locations
+    def __init__(self, player: int, multiworld: MultiWorld, unit: Unit) -> None:
+        super().__init__(unit.unit_name, player, multiworld)
+        self.unit = unit
 
-    @staticmethod
-    def region_name(target: UnitLocation) -> str:
-        if isinstance(target, Age2UnitLineData):
-            return target.line_name
-        return getattr(target, "hero_name", None) or target.escort_name
+
+class LineRegion(Region):
+    def __init__(self, player: int, multiworld: MultiWorld, line: Age2UnitLineData) -> None:
+        super().__init__(line.line_name, player, multiworld)
+        self.line = line
 
 
 class UnitEntranceKind:
-    train = "train"
-    startup = "startup"
-    trigger = "trigger"
-    town_center = "town_center"
+    caveman = "caveman"
+    tier = "tier"
 
 
 class UnitEntrance(Entrance):
-    def __init__(self, player: int, name: str, parent: Region, target: UnitLocation,
-                 via: Age2BuildingData | Age2ScenarioData, kind: str) -> None:
+    def __init__(self, player: int, name: str, parent: Region, target: Unit | Age2UnitLineData,
+                 via: Unit, kind: str) -> None:
         super().__init__(player, name, parent)
         self.target = target
         self.via = via
@@ -49,57 +46,50 @@ class UnitRegions:
     def __init__(self, regions: Regions) -> None:
         self.regions = regions
         self.world = regions.world
-        self.unit_regions: dict[UnitLocation, UnitRegion] = {}
+        self.unit_regions: dict[Unit, UnitRegion] = {}
+        self.line_regions: dict[Age2UnitLineData, LineRegion] = {}
 
     def create(self) -> None:
-        for line, locations in self.world.pool.units.shuffled_line_locations.items():
-            self.create_line_region(line, locations)
-        for special in self.world.pool.units.special_units:
-            self.create_special_region(special)
+        units = self.world.pool.units
+        for locations in units.shuffled_line_locations.values():
+            for location in locations:
+                if isinstance(location, Age2VillagerJobData):
+                    self.regions.add_location(self.regions.origin, location.location_name, location.id)
+                elif isinstance(location, Age2UnitLineData):
+                    self.create_line_region(location)
+                else:
+                    self.regions.add_location(self.unit_region(location), location.location_name, location.id)
+        for special in units.special_units:
+            self.regions.add_location(self.unit_region(special), special.location_name, special.id)
+        if self.world.options.caveman and Age2UnitData.MILITIA in self.unit_regions:
+            self.add_caveman_entrance(self.unit_regions[Age2UnitData.MILITIA])
 
-    def create_line_region(self, line: Age2UnitLineData, locations: list[UnitLocation]) -> None:
-        region = self.regions.add_unit_region(line, locations)
-        self.unit_regions[line] = region
-        for location in locations:
-            self.regions.add_location(region, location.location_name, location.id)
-        for building in self.world.pool.units.trainers(line):
-            self.add_train_entrance(self.regions.buildings.building_regions[building], region)
-        for source in self.regions.scenarios.scenario_regions.values():
-            self.add_startup_entrance(source, region)
-            self.add_trigger_entrance(source, region)
+    def unit_region(self, unit: Unit) -> UnitRegion:
+        if unit not in self.unit_regions:
+            self.unit_regions[unit] = self.regions.add_unit_region(unit)
+        return self.unit_regions[unit]
 
-    def create_special_region(self, special: UnitLocation) -> None:
-        region = self.regions.add_unit_region(special, [special])
-        self.unit_regions[special] = region
-        self.regions.add_location(region, special.location_name, special.id)
-        for source in self.regions.scenarios.scenario_regions.values():
-            self.add_startup_entrance(source, region)
-            self.add_trigger_entrance(source, region)
-            self.add_town_center_entrance(source, region)
+    def create_line_region(self, line: Age2UnitLineData) -> None:
+        region = self.regions.add_line_region(line)
+        self.line_regions[line] = region
+        self.regions.add_location(region, line.location_name, line.id)
+        for tier in self.tiers(line):
+            self.add_tier_entrance(self.unit_region(tier), region)
 
-    def add_train_entrance(self, source: BuildingRegion, target: UnitRegion) -> None:
-        name = f"Train {target.name} at {source.name}"
-        entrance = UnitEntrance(self.world.player, name, source, target.target, source.building,
-                                UnitEntranceKind.train)
+    def tiers(self, line: Age2UnitLineData) -> list[Age2UnitData]:
+        units = self.world.pool.units
+        if units.is_villager_location(line):
+            return list(line.units)
+        return [unit for unit in line.units if units.includes(unit)]
+
+    def add_tier_entrance(self, source: UnitRegion, target: LineRegion) -> None:
+        name = f"{target.name} from {source.name}"
+        entrance = UnitEntrance(self.world.player, name, source, target.line, source.unit,
+                                UnitEntranceKind.tier)
         self.regions.add_entrance(entrance, target)
 
-    def add_startup_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
-        if self.world.pool.units.startup_grants(source.scenario, target.target):
-            name = f"{target.name} at {source.name} Start"
-            entrance = UnitEntrance(self.world.player, name, source, target.target, source.scenario,
-                                    UnitEntranceKind.startup)
-            self.regions.add_entrance(entrance, target)
-
-    def add_trigger_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
-        if self.world.pool.units.trigger_grants(source.scenario, target.target):
-            name = f"{target.name} by {source.name} Trigger"
-            entrance = UnitEntrance(self.world.player, name, source, target.target, source.scenario,
-                                    UnitEntranceKind.trigger)
-            self.regions.add_entrance(entrance, target)
-
-    def add_town_center_entrance(self, source: ScenarioRegion, target: UnitRegion) -> None:
-        if self.world.pool.units.town_center_grants(source.scenario, target.target):
-            name = f"{target.name} by {source.name} Town Center"
-            entrance = UnitEntrance(self.world.player, name, source, target.target, source.scenario,
-                                    UnitEntranceKind.town_center)
-            self.regions.add_entrance(entrance, target)
+    def add_caveman_entrance(self, target: UnitRegion) -> None:
+        name = f"{target.name} with caveman"
+        entrance = UnitEntrance(self.world.player, name, self.regions.origin, target.unit, target.unit,
+                                UnitEntranceKind.caveman)
+        self.regions.add_entrance(entrance, target)

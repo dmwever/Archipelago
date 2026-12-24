@@ -149,15 +149,7 @@ class BareAsks:
         if isinstance(rule, Or.Resolved):
             return frozenset.intersection(*[self.pays_for(child) for child in rule.children])
         if isinstance(rule, CanReachRegion.Resolved):
-            region = self.world.get_region(rule.region_name)
-            if isinstance(region, ScenarioResourceRegion):
-                return frozenset({region.made}) & frozenset(Resource)
-            ways = self.world.regions.explain_entrance_rules(rule.region_name)
-            if not ways.children:
-                return frozenset()
-            paid = frozenset.intersection(*[self.pays_for(way) for way in ways.children])
-            buildable = self.buildable_in(ways)
-            return paid | own_cost(self.asks(buildable)[1]) if buildable is not None else paid
+            return self.pays_for_region(rule.region_name)
         if isinstance(rule, (And.Resolved, AgeUpRequirement.Resolved)):
             return frozenset().union(*[self.pays_for(child) for child in rule.children])
         unasked_question = isinstance(rule, ScenarioQuestion.Resolved) and not question
@@ -167,6 +159,22 @@ class BareAsks:
                 if buildable is not None:
                     return self.pays_for(rule.answer) | own_cost(self.asks(buildable)[1])
             return self.pays_for(rule.answer)
+        return frozenset()
+
+    def pays_for_region(self, region_name: str) -> frozenset[Resource]:
+        region = self.world.get_region(region_name)
+        if isinstance(region, ScenarioResourceRegion):
+            return frozenset({region.made}) & frozenset(Resource)
+        ways = self.world.regions.explain_entrance_rules(region_name)
+        if not ways.children:
+            return frozenset()
+        paid = frozenset.intersection(*[self.pays_for(way) for way in ways.children])
+        buildable = self.buildable_in(ways)
+        return paid | own_cost(self.asks(buildable)[1]) if buildable is not None else paid
+
+    def paid_on_the_way_to(self, spot: Spot) -> frozenset[Resource]:
+        if isinstance(spot, Entrance):
+            return self.pays_for_region(spot.parent_region.name)
         return frozenset()
 
     def paid_by_seed_items(self, item_names: Iterable[str]) -> frozenset[Resource]:
@@ -219,7 +227,7 @@ def bare_asks(world: Age2World) -> set[str]:
     for spot in spots_with_rules(world):
         found.update(
             f"{spot.name}: {description}"
-            for description in walk.bare_asks_under(spot.access_rule, frozenset())
+            for description in walk.bare_asks_under(spot.access_rule, walk.paid_on_the_way_to(spot))
         )
     return found
 
@@ -467,6 +475,23 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
         wood = scourge.economy.region(Resource.WOOD, Strength.AT_SCALE, Economy.WHOLE).resolve(world)
         self.assertEqual(frozenset({Resource.WOOD}), walk.pays_for(wood))
+
+
+    def test_an_unpaid_entrance_into_a_unit_region_is_named(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        entrance = world.multiworld.get_entrance(
+            "The Scourge of God: Militia trained at Barracks", world.player)
+        scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
+        bare = scourge.units.can_train_unpaid(Age2UnitData.MILITIA).resolve(world)
+        with entrance_rule_replaced(entrance, bare, world):
+            found = findings()
+        self.assertIn(f"{entrance.name}: The Scourge of God can train a Militia (unpaid: food, gold)", found)
+
+    def test_a_unit_entrance_is_paid_its_building_by_the_region_it_leaves(self):
+        world = maximal_world(ExistingTechs.option_vanilla)
+        entrance = world.multiworld.get_entrance(
+            "The Scourge of God: Monk trained at Monastery", world.player)
+        self.assertLessEqual(own_cost(Age2BuildingData.MONASTERY), BareAsks(world).paid_on_the_way_to(entrance))
 
 
 class TestTheWalkCountsTheAdvance(unittest.TestCase):

@@ -1,6 +1,6 @@
 import dataclasses
 
-from rule_builder.rules import False_, HasAny, Or
+from rule_builder.rules import False_, HasAny
 
 from ..Options import Unitsanity
 from ..client.handlers.install.UnitData import UnitData
@@ -11,7 +11,7 @@ from ..locations.Civilizations import Age2CivData
 from ..locations.EscortUnits import Age2EscortUnitData
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.connections.GameStrings import ESCORT_NAME_STRINGS
-from ..regions.UnitRegions import UnitEntranceKind
+from ..regions.scenarios.ScenarioUnitRegions import ScenarioUnitEntranceKind
 from .bases import Age2RuleTestBase
 
 HUNNIC_HORSE = "Own Hunnic Horse"
@@ -43,16 +43,13 @@ class HunnicHorseTestBase(Age2RuleTestBase):
 
     def ways_into(self, target):
         return {(entrance.kind, entrance.via)
-                for region in self.world.regions.units.unit_regions.values()
-                if region.target is target
+                for (_scenario, unit), region in self.world.regions.scenarios.units.unit_regions.items()
+                if unit is target
                 for entrance in region.entrances}
 
-    def expected_town_center_rule(self):
-        logic = self.world.rules.logic
-        return Or(*[scenario.is_unlocked() & self.expected_first_town_center(scenario)
-                    for scenario in logic.scenarios
-                    if scenario.scenario.civ is Age2CivData.HUNS
-                    and scenario.scenario not in STANDING_TOWN_CENTER])
+    def first_town_center_entrance(self, scenario):
+        name = f"{scenario.scenario_name}: Hunnic Horse from the first Town Center"
+        return self.multiworld.get_entrance(name, self.world.player)
 
     @staticmethod
     def expected_first_town_center(scenario):
@@ -71,14 +68,24 @@ class TestTheHunsGetAHorseLocation(HunnicHorseTestBase):
         self.build()
         self.assertIn(HUNNIC_HORSE, self.location_names())
 
-    def test_its_rule_is_build_town_center_over_the_huns_scenarios(self):
+    def test_each_huns_scenario_asks_it_build_its_first_town_center(self):
         self.build()
-        expected = self.expected_town_center_rule().resolve(self.world)
-        self.assertEqual(canonical(expected), canonical(self.access_rule(HUNNIC_HORSE)))
+        for sl in self.world.rules.logic.scenarios:
+            if sl.scenario.civ is not Age2CivData.HUNS or sl.scenario in STANDING_TOWN_CENTER:
+                continue
+            with self.subTest(sl.scenario.scenario_name):
+                expected = (self.expected_first_town_center(sl)
+                            & sl.units.survives_caveman(Age2EscortUnitData.HUNNIC_HORSE)).resolve(self.world)
+                self.assertEqual(canonical(expected),
+                                 canonical(self.first_town_center_entrance(sl.scenario).access_rule))
+
+    def test_the_location_itself_asks_nothing(self):
+        self.build()
+        self.assertTrue(self.access_rule(HUNNIC_HORSE)(self.state_with()))
 
     def test_each_huns_scenario_is_a_way_in(self):
         self.build()
-        expected = {(UnitEntranceKind.town_center, scenario) for scenario in HUNS_SCENARIOS}
+        expected = {(ScenarioUnitEntranceKind.first_town_center, scenario) for scenario in HUNS_SCENARIOS}
         self.assertEqual(self.ways_into(Age2EscortUnitData.HUNNIC_HORSE), expected)
 
     def test_it_is_reached_once_every_item_is_in(self):
@@ -162,7 +169,8 @@ class TestOwnHorseIsUnchanged(HunnicHorseTestBase):
 
     def test_own_horse_still_comes_from_the_attila_1_trigger_alone(self):
         self.build()
-        self.assertEqual(self.ways_into(Age2EscortUnitData.HORSE), {(UnitEntranceKind.trigger, Age2ScenarioData.AP_ATTILA_1)})
+        self.assertEqual(self.ways_into(Age2EscortUnitData.HORSE),
+                         {(ScenarioUnitEntranceKind.granted, Age2ScenarioData.AP_ATTILA_1)})
 
 
 class TestExplainNamesTheTownCenter(HunnicHorseTestBase):

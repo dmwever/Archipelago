@@ -18,14 +18,12 @@ if __name__ == "__main__":
     parser.add_argument("jobs", type=int, nargs="?", default=6)
     parser.add_argument("--deep-list")
     parser.add_argument("--sets-from")
-    parser.add_argument("--keys", default=str(reach_one.BENCH / "reach_keys.json"))
     arguments = parser.parse_args()
 
     checkout, yamls, out = (pathlib.Path(arg).resolve() for arg in (arguments.checkout, arguments.yamls, arguments.out))
     out.mkdir(parents=True, exist_ok=True)
     folder = reach.RecordingFolder(out)
     baseline = reach.RecordingFolder(pathlib.Path(arguments.sets_from).resolve()) if arguments.sets_from else None
-    keys = str(pathlib.Path(arguments.keys).resolve())
     deep = set()
     if arguments.deep_list:
         deep = {int(line) for line in pathlib.Path(arguments.deep_list).read_text(encoding="utf-8").split()}
@@ -41,7 +39,7 @@ if __name__ == "__main__":
     os.environ["PYTHONHASHSEED"] = "0"
     jobs = [
         (str(yamls / str(seed)), seed, str(folder.file_for(seed)), baseline is None and seed in deep,
-         str(baseline.file_for(seed)) if baseline is not None else None, keys)
+         str(baseline.file_for(seed)) if baseline is not None else None)
         for seed in seeds
     ]
     context = multiprocessing.get_context("spawn")

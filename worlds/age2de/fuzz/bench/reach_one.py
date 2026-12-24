@@ -68,7 +68,7 @@ def local_start(multiworld, player: int) -> list[str]:
 
 
 def record_seed(yaml_dir: str, seed: int, out: str, deep: bool = False, sets_from: str | None = None,
-                keys: str | None = None, rounds: int = 300) -> dict:
+                rounds: int = 300) -> dict:
     import reach
 
     started = time.perf_counter()
@@ -78,8 +78,7 @@ def record_seed(yaml_dir: str, seed: int, out: str, deep: bool = False, sets_fro
         recorder = reach.Recorder(multiworld)
         starting = local_start(multiworld, recorder.player)
         if sets_from is not None:
-            key_map = json.loads(pathlib.Path(keys).read_text(encoding="utf-8")) if keys is not None else {}
-            recording = recorder.answer(reach.Recording.load(pathlib.Path(sets_from)), starting, key_map)
+            recording = recorder.answer(reach.Recording.load(pathlib.Path(sets_from)), starting)
         elif deep:
             recording = recorder.record_deep(seed, starting, rounds)
         else:
@@ -103,10 +102,9 @@ if __name__ == "__main__":
     parser.add_argument("out")
     parser.add_argument("--deep", action="store_true")
     parser.add_argument("--sets-from")
-    parser.add_argument("--keys")
     parser.add_argument("--rounds", type=int, default=300)
     arguments = parser.parse_args()
     yaml_dir, out = str(pathlib.Path(arguments.yaml_dir).resolve()), str(pathlib.Path(arguments.out).resolve())
     start_worker(os.getcwd())
     print("ROW " + json.dumps(record_seed(yaml_dir, arguments.seed, out, arguments.deep, arguments.sets_from,
-                                          arguments.keys, arguments.rounds)), flush=True)
+                                          arguments.rounds)), flush=True)
