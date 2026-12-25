@@ -25,8 +25,9 @@ past it, and otherwise by `Attila 1: Advance to Castle Age`, paying the advance;
 advanced region, which only an advance leads to.
 
 The economy follows (DavidWever/home#350). A scenario has a region per resource and strength,
-`Attila 1: Some Wood` and `Attila 1: Wood at Scale`, and until one economy (DavidWever/home#353) a
-second set for the routes that need no defence, `Attila 1: Wood at Scale, needing no defence`. A
+`Attila 1: Some Wood` and `Attila 1: Wood at Scale`. ~~Until one economy a second set for the
+routes that need no defence, `Attila 1: Wood at Scale, needing no defence`.~~ Gone with one economy
+(DavidWever/home#353): a defence, every *some* price and housing read the one set. A
 route is an entrance from the scenario into each region it yields, `Attila 1: Wood at Scale from
 Lumberjacks with a Base`, asking its leaf and the regions of its needs; `Attila 1: Some Wood from
 Wood at Scale` leads down a strength. A route reads the building it works at and the age it needs
@@ -78,9 +79,10 @@ global regions.
 - A route's advance is its age region, which pays for the age-up buildings and asks no other wood: a
   scenario whose age-up buildings stand advances with no wood at all (DavidWever/home#336, ruling of
   2026-12-23).
-- A route that needs no defence and reads `<Scenario>: Castle Age` pays that advance as the region
+- ~~A route that needs no defence and reads `<Scenario>: Castle Age` pays that advance as the region
   does, out of the whole economy's easy food: a small part of one economy arrives before
-  DavidWever/home#353.
+  DavidWever/home#353.~~ Superseded by DavidWever/home#353: there is one economy, and a defence,
+  every *some* price and housing read it, so a defence can pay a defence.
 - A guard is a rule, not an event (DavidWever/home#350, R5). The loop it closes, guard to navy to
   economy to trade, settles in the sweep: an economy question asked while it is still being
   answered answers with its region.

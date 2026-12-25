@@ -20,7 +20,6 @@ from ..locations.UnitLines import Age2UnitLineData as Line
 from ..locations.Units import Age2UnitData as U
 from ..locations.VillagerJobs import Age2VillagerJobData as Job
 from ..logic.scenarios.ScenarioResourceLogic import ScenarioResourceLogic
-from ..regions.scenarios.ScenarioResourceRegions import Economy
 from .test_economy_catalog import (
     BASE,
     BASE_SWITCHES,
@@ -119,8 +118,6 @@ class TestAStandingDefenceOpensNoGate(DefenceToyBase):
 
 
 class TestTheCastleNeedsEasyStone(DefenceToyBase):
-    """#42: a Castle as a defence asks easy stone out of the ungated routes, not *some*. The base's
-    Town Center stands here, so no second one can be built to hold the ground instead."""
 
     MAP = {Tier.OPEN: tier(gold_count=2000), Tier.BASE: tier(stone_count=100)}
     MINERS = (
@@ -138,7 +135,7 @@ class TestTheCastleNeedsEasyStone(DefenceToyBase):
         self.toy(self.MAP)
         self.assertFalse(self.easy(Resource.GOLD, self.state(*self.MINERS)))
 
-    def test_ungated_easy_stone_does(self):
+    def test_easy_stone_does(self):
         self.toy(self.MAP, market_trade=MarketTrade.option_true)
         market = (SCENARIO_WOOD, building(B.MARKET), MARKET_SEED, building(B.MILL))
         self.assertTrue(self.easy(Resource.GOLD, self.state(*self.MINERS, *market)))
@@ -191,15 +188,12 @@ CASTLE_ADVANCE_WORKERS = (
 )
 
 
-class TestASecondTownCenterDefendsOnUngatedFarmers(DefenceToyBase):
-    """#32 item 4: as a defence, a second Town Center pays the Castle price out of the ungated
-    routes, so the Castle's food at scale comes from Farmers, whose wood at scale comes from the
-    base's lumberjacks. No trade and no market on this map."""
+class TestASecondTownCenterDefendsOnFarmers(DefenceToyBase):
 
     def toy_started_in_dark_age(self) -> None:
         self.toy(OPEN_GOLD_MAP, existing_techs=ExistingTechs.option_start_in_dark_age)
 
-    def test_ungated_farmers_hold_open_gold_with_a_second_town_center(self):
+    def test_farmers_hold_open_gold_with_a_second_town_center(self):
         self.toy_started_in_dark_age()
         self.assertTrue(self.easy(Resource.GOLD, self.state(*CASTLE_ADVANCE_WORKERS, *FARMERS)))
 
@@ -210,7 +204,7 @@ class TestASecondTownCenterDefendsOnUngatedFarmers(DefenceToyBase):
     def test_the_farmers_wood_is_the_lumberjacks_with_a_base(self):
         self.toy_started_in_dark_age()
         state = self.state(*CASTLE_ADVANCE_WORKERS, *FARMERS)
-        running = bases.running_routes(self.world, self.SCENARIO, state, Economy.NEEDING_NO_DEFENCE)
+        running = bases.running_routes(self.world, self.SCENARIO, state)
         self.assertLessEqual({"Farmers", "Lumberjacks with a Base"}, running)
 
 
@@ -339,11 +333,7 @@ class TestTheGatesTakeNoGuard(unittest.TestCase):
         self.assertEqual(["self"], list(inspect.signature(gates).parameters))
 
 
-class TestTheUngatedRoutesReachNoGate(bases.Age2RuleTestBase):
-    """A gate asks the ungated routes to price a defence, so no route in that group may read a
-    gate. One filed in the wrong group is reached while its own question is still open, and
-    `ScenarioQuestion` raises. Nothing else catches it: the group is hand-listed, which ADR-0003
-    allows in this one place."""
+class TestEveryEconomyQuestionAnswers(bases.Age2RuleTestBase):
 
     campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
     starting_campaigns = ["Attila the Hun"]
@@ -358,24 +348,6 @@ class TestTheUngatedRoutesReachNoGate(bases.Age2RuleTestBase):
                     scenario.economy.has_some_source(resource).resolve(self.world)(state)
                     scenario.economy.has_easy_source(resource).resolve(self.world)(state)
         self.assertEqual(set(), logic.scenario_answers_open)
-
-    def test_the_bases_lumberjacks_are_ungated(self):
-        self.build()
-        for scenario in self.world.rules.logic.scenarios:
-            with self.subTest(scenario.scenario.name):
-                ungated = [route.name for route in scenario.routes.ungated_routes()]
-                self.assertIn("Lumberjacks with a Base", ungated)
-
-    def test_the_two_groups_partition_the_catalog(self):
-        self.build()
-        for scenario in self.world.rules.logic.scenarios:
-            routes = scenario.routes
-            ungated = [route.name for route in routes.ungated_routes()]
-            gated = [route.name for route in routes.gated_routes()]
-            with self.subTest(scenario.scenario.name):
-                self.assertEqual([route.name for route in routes.every_route()],
-                                 ungated + gated)
-                self.assertEqual(set(), set(ungated) & set(gated))
 
 
 if __name__ == "__main__":

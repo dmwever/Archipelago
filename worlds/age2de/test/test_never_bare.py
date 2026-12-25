@@ -41,7 +41,7 @@ from ..Options import (
 )
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntranceKind
 from ..logic.custom_logic.EconomyRoute import Strength
-from ..regions.scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
+from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from . import bases
 
 ALLOWLIST = pathlib.Path(__file__).with_name("never_bare_allowlist.txt")
@@ -473,7 +473,7 @@ class TestTheWalkFollowsRegions(unittest.TestCase):
         world = maximal_world(ExistingTechs.option_vanilla)
         walk = BareAsks(world)
         scourge = world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_1)
-        wood = scourge.economy.region(Resource.WOOD, Strength.AT_SCALE, Economy.WHOLE).resolve(world)
+        wood = scourge.economy.region(Resource.WOOD, Strength.AT_SCALE).resolve(world)
         self.assertEqual(frozenset({Resource.WOOD}), walk.pays_for(wood))
 
 

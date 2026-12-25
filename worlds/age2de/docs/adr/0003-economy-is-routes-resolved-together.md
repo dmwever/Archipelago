@@ -51,14 +51,15 @@ an entrance into the resource regions it yields, and the region sweep settles th
   no Houses, for nothing. No item, bank or Market yields housing. The alternative was asking for a
   House and *some* wood inline on each route that trains, which is the same payment written once
   per route. It also left the House out of logic wherever a Town Center stood, because it only
-  rode on building the base's Town Center. The Houses route reads no gate, so it is an ungated
-  route: Farmers and the lumberjacks at scale stay ungated only if their housing does.
+  rode on building the base's Town Center. ~~The Houses route reads no gate, so it is an ungated
+  route: Farmers and the lumberjacks at scale stay ungated only if their housing does.~~ Superseded
+  by #353: there is one economy, and housing is paid from it.
 - **The base keeps the first villagers' cost, where housing left** (#44). The Villager Line and the
   villagers' food are a one-time opening cost, paid from outside the economy by a seed item, so they
   stay the base's; housing left because it recurs with every unit trained. What is left of the base
   is a Town Center standing or paid for, that cost, and the scenario's ground.
 - Local start still aims for a base.
-- **A tier gate is the one place the rejected "authored layers" option is used** (#23). A gate
+- ~~**A tier gate is the one place the rejected "authored layers" option is used** (#23). A gate
   cannot ask the economy it sits inside: `_fortified` asking `has_some_source` resolves back into
   `ScenarioHasEconomyRoutes`, which fails loudly, exactly as this ADR describes. So a defence pays
   out of the **ungated routes** — every route whose leaf reads no gate: the routes of *some*,
@@ -70,7 +71,14 @@ an entrance into the resource regions it yields, and the region sweep settles th
   only because its camp could be a second Town Center, read through the defence rule. A second
   Town Center now has a camp rule paid through the route's needs and a defence rule paid from the
   ungated routes, so the lumberjacks read no gate. Ungated Farmers then have wood at scale wherever
-  there is a base, which is what lets a second Town Center pay the Castle Age's food as a defence.
+  there is a base, which is what lets a second Town Center pay the Castle Age's food as a defence.~~
+  Superseded by #353: there is one economy. A defence, the Castle's stone, the Castle Age's easy
+  food, every *some* price and housing pay from the whole economy, the routes that read a gate
+  included. The loop a gate asking its own economy makes is settled by the resource regions'
+  sweep (ADR-0008), not by a hand-listed layer, so the ungated routes and their `, needing no
+  defence` regions are gone. A defence can now pay a defence: food from Fishing Ships guarded by a
+  navy pays *some* food, and food gathered at scale behind a held shoreline pays a second Town
+  Center that holds stone.
 - **Route needs stay for economy seeds, not for defences** (#23). `EconomyRoute.needs` is how a
   route says what must already be yielding before it starts - Farmers and Fish Traps want wood at
   scale, Trade Cogs want some wood and some gold. #19 and #21 also used it to price the naval

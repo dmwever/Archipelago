@@ -161,7 +161,7 @@ class TestAScenarioRuleIsBuiltOnce(Age2RuleTestBase):
         self.assertIs(scenario.military.has_siege(), scenario.military.has_siege())
         self.assertIs(scenario.military.counters(Age2UnitLineData.MILITIA_LINE, Age2AgeData.CASTLE),
                       scenario.military.counters(Age2UnitLineData.MILITIA_LINE, Age2AgeData.CASTLE))
-        self.assertIs(scenario.routes.ungated_routes(), scenario.routes.ungated_routes())
+        self.assertIs(scenario.routes.every_route(), scenario.routes.every_route())
 
     def test_each_scenario_builds_its_own(self):
         world = self.build(**EVERYTHING)

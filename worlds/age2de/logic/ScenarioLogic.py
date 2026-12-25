@@ -7,6 +7,7 @@ from ..locations.Heroes import Age2HeroData
 from ..locations.Techs import Age2TechData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
+from ..locations.connections.ScenarioResources import COUNT_FIELDS
 
 from rule_builder.rules import CanReachRegion, False_, Has, Or, Rule, True_
 
@@ -35,6 +36,8 @@ class ScenarioStartingState:
     job_site_provided: dict[Age2VillagerJobData, Rule] = field(
         default_factory=lambda: {job: False_() for job in Age2VillagerJobData})
     must_steal_base: Rule = field(default_factory=lambda: False_())
+    resource_reachable: dict[str, Rule] = field(
+        default_factory=lambda: {name: True_() for name in COUNT_FIELDS})
     easy_resource_sources: dict[Resource, Rule] = field(
         default_factory=lambda: {resource: False_() for resource in Resource})
     some_resource_sources: dict[Resource, Rule] = field(
@@ -213,7 +216,7 @@ class ScenarioLogic:
 
     def can_pay_some_for(self, building: Age2BuildingData) -> Rule:
         if building is Age2BuildingData.CASTLE:
-            return self.economy.has_ungated_easy_source(Resource.STONE)
+            return self.economy.has_easy_source(Resource.STONE)
         return self.can_buy(building)
 
     def can_buy(self, building: Age2BuildingData) -> Rule:

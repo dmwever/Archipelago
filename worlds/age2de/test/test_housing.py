@@ -193,16 +193,7 @@ class TestTheBaseAsksNoHouse(HousingBase):
         self.assertNotIn(HOUSE, self.asked(LocalStart.base_target(self.world, Age2ScenarioData.AP_ATTILA_1)))
 
 
-class TestTheHousingProducersAreUngated(HousingBase):
-
-    PRODUCERS = ("Houses", "Builds no Houses", "its own housing", "a little of its own housing")
-
-    def test_every_producer_is_in_the_ungated_layer(self):
-        self.build_shuffled()
-        for scenario in self.world.rules.logic.scenarios:
-            with self.subTest(scenario.scenario.name):
-                ungated = [route.name for route in scenario.routes.ungated_routes()]
-                self.assertEqual([], [name for name in self.PRODUCERS if name not in ungated])
+class TestEveryScenarioAnswersHousing(HousingBase):
 
     def test_every_scenario_answers_housing_at_both_strengths(self):
         self.build_shuffled()

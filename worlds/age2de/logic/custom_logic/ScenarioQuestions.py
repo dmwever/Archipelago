@@ -16,7 +16,6 @@ from ...locations.Buildings import Age2BuildingData
 from ...locations.Scenarios import Age2ScenarioData
 from ...locations.Techs import Age2TechData
 from ...locations.Units import Age2UnitData
-from ...regions.scenarios.ScenarioResourceRegions import Economy
 
 _SOUNDS_LIKE_YOU = ("Uni", "Use", "Usu", "Eu")
 
@@ -260,11 +259,11 @@ class ScenarioHasEasyResource(ScenarioQuestion, game="Age Of Empires II: Definit
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.yields(self.resource, Strength.AT_SCALE, Economy.WHOLE)
+        return scenario.economy.yields(self.resource, Strength.AT_SCALE)
 
     @override
     def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.region(self.resource, Strength.AT_SCALE, Economy.WHOLE)
+        return scenario.economy.region(self.resource, Strength.AT_SCALE)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
@@ -282,11 +281,11 @@ class ScenarioHasSomeResource(ScenarioQuestion, game="Age Of Empires II: Definit
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.yields(self.resource, Strength.SOME, Economy.NEEDING_NO_DEFENCE)
+        return scenario.economy.yields(self.resource, Strength.SOME)
 
     @override
     def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.region(self.resource, Strength.SOME, Economy.NEEDING_NO_DEFENCE)
+        return scenario.economy.region(self.resource, Strength.SOME)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:
@@ -304,11 +303,11 @@ class ScenarioHasHousing(ScenarioQuestion, game="Age Of Empires II: Definitive E
 
     @override
     def answer(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.yields(RouteResource.HOUSING, self.strength, Economy.NEEDING_NO_DEFENCE)
+        return scenario.economy.yields(RouteResource.HOUSING, self.strength)
 
     @override
     def answer_while_open(self, scenario: 'ScenarioLogic') -> Rule:
-        return scenario.economy.region(RouteResource.HOUSING, self.strength, Economy.NEEDING_NO_DEFENCE)
+        return scenario.economy.region(RouteResource.HOUSING, self.strength)
 
     @override
     def describe(self, scenario: Age2ScenarioData) -> str:

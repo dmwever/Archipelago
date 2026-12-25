@@ -16,20 +16,15 @@ from ..items.Items import Resource
 from ..logic.custom_logic.EconomyRoute import Strength
 from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance, ScenarioAgeEntranceKind
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
-from ..regions.scenarios.ScenarioResourceRegions import (
-    Economy,
-    ScenarioResourceEntrance,
-    ScenarioResourceRegion,
-)
+from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceEntrance, ScenarioResourceRegion
 
 
-def route_entrances(world: Age2World, scenario,
-                    economy: Economy = Economy.WHOLE) -> list[ScenarioResourceEntrance]:
+def route_entrances(world: Age2World, scenario) -> list[ScenarioResourceEntrance]:
     by_route = world.rules.scenario_resource_rules.route_entrances
     return [
         entrance
-        for (owner, route_economy, _), entrances in by_route.items()
-        if owner is scenario and route_economy is economy
+        for (owner, _), entrances in by_route.items()
+        if owner is scenario
         for entrance in entrances
     ]
 
@@ -78,15 +73,14 @@ def shut_advances(world: Age2World, scenario) -> None:
     world.regions._entrance_rules.clear()
 
 
-def running_routes(world: Age2World, scenario, state: CollectionState,
-                   economy: Economy = Economy.WHOLE) -> set[str]:
-    return {entrance.route.name for entrance in route_entrances(world, scenario, economy) if entrance.can_reach(state)}
+def running_routes(world: Age2World, scenario, state: CollectionState) -> set[str]:
+    return {entrance.route.name for entrance in route_entrances(world, scenario) if entrance.can_reach(state)}
 
 
 def own_easy_source(scenario_logic, resource: Resource) -> Rule:
     resources = scenario_logic.logic.world.rules.scenario_resource_rules
     running = [
-        resources.running(scenario_logic.scenario, route, Economy.WHOLE)
+        resources.running(scenario_logic.scenario, route)
         for route in scenario_logic.routes.scenario_specific_routes()
             if route.is_yielding_resource_at_strength(resource, Strength.AT_SCALE)
     ]

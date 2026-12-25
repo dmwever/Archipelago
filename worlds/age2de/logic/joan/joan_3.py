@@ -28,9 +28,12 @@ class Joan3StartingState(ScenarioStartingState):
         self.obtains_unit[Age2UnitData.DEMOLITION_SHIP] = self.has_boats
         self.restorable_boats = self.has_boats & logic.units.survives_caveman(
             Age2UnitData.TRANSPORT_SHIP)
-        self.meets_additional_base_requirements = self.restorable_boats | (
+        self.crossing = self.restorable_boats | (
             logic.buildings.has_building_items(Age2BuildingData.DOCK)
             & logic.units.has_unit_items(Age2UnitData.TRANSPORT_SHIP))
+        self.meets_additional_base_requirements = self.crossing
+        for far_shore in ("gold_count", "stone_count", "hunt_count", "herd_count", "bush_count"):
+            self.resource_reachable[far_shore] = self.crossing
 
     def defeat_rules(self, scenario_logic: 'ScenarioLogic') -> dict[Age2PlayerData, Rule]:
         military = scenario_logic.military

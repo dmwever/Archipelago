@@ -11,7 +11,7 @@ from ...locations.connections.ScenarioResources import Tier
 from ...locations.Ages import Age2AgeData
 from ...locations.Units import Age2UnitData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
-from ...regions.scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
+from ...regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from ..built_once import built_once
 from ..custom_logic.EconomyRoute import Strength, Yield
 from ..custom_logic.ScenarioQuestions import (
@@ -89,7 +89,8 @@ class ScenarioResourceLogic:
                gates: Mapping[Tier, Rule]) -> tuple[Term, ...]:
         """Each map area holding some of the source: gathering it there, how much, the area, and
         which count it is - the last two for the explanation only."""
-        return tuple((gathers & gates[tier], getattr(counts, field), tier.value, field)
+        reachable = self.scenario.starting_state.resource_reachable[field]
+        return tuple((gathers & reachable & gates[tier], getattr(counts, field), tier.value, field)
                      for tier, counts in self.scenario.scenario.resources.items()
                      if getattr(counts, field))
 
@@ -467,33 +468,26 @@ class ScenarioResourceLogic:
     def has_housing(self, strength: Strength) -> Rule:
         return ScenarioHasHousing(scenario=self.scenario.scenario, strength=strength)
 
-    def has_ungated_easy_source(self, resource: Resource) -> Rule:
-        return self.scenario.named(
-            f"can easily gather {resource.name.lower()}, needing no defence",
-            self.yields(resource, Strength.AT_SCALE, Economy.NEEDING_NO_DEFENCE),
-        )
+    def region(self, made: Yield, strength: Strength) -> Rule:
+        return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength))
 
-    def region(self, made: Yield, strength: Strength, economy: Economy) -> Rule:
-        return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength, economy))
-
-    def yields(self, made: Yield, strength: Strength, economy: Economy) -> Rule:
-        if (made, strength) in self.certain_yields(economy):
+    def yields(self, made: Yield, strength: Strength) -> Rule:
+        if (made, strength) in self.certain_yields():
             return True_()
-        if (made, strength) not in self.possible_yields(economy):
+        if (made, strength) not in self.possible_yields():
             return False_()
-        return self.region(made, strength, economy)
+        return self.region(made, strength)
 
     @built_once
-    def possible_yields(self, economy: Economy) -> frozenset[tuple[Yield, Strength]]:
-        return self._settled_yields(economy, lambda leaf: not leaf.always_false)
+    def possible_yields(self) -> frozenset[tuple[Yield, Strength]]:
+        return self._settled_yields(lambda leaf: not leaf.always_false)
 
     @built_once
-    def certain_yields(self, economy: Economy) -> frozenset[tuple[Yield, Strength]]:
-        return self._settled_yields(economy, lambda leaf: leaf.always_true)
+    def certain_yields(self) -> frozenset[tuple[Yield, Strength]]:
+        return self._settled_yields(lambda leaf: leaf.always_true)
 
-    def _settled_yields(self, economy: Economy,
-                        holds: Callable[[Rule.Resolved], bool]) -> frozenset[tuple[Yield, Strength]]:
-        waiting = economy.routes(self.scenario.routes)
+    def _settled_yields(self, holds: Callable[[Rule.Resolved], bool]) -> frozenset[tuple[Yield, Strength]]:
+        waiting = list(self.scenario.routes.every_route())
         supplied: set[tuple[Yield, Strength]] = set()
         changed = True
         while changed:

@@ -57,10 +57,11 @@ would have to be unpicked one rule at a time.
   bank. A Mill holding a shoreline beside a defence is built the same way, free where it stands.
   A second Town Center has two rules (#40), and neither asks the Town Center items, which paid
   for the base's own: as a defence (the strongpoint and the shoreline) it pays *some* of its
-  cost and the Castle price out of the ungated routes; as a camp it is its own route version,
-  paid through that route's needs. A Castle-age strongpoint pays the Castle price out of the
-  ungated routes too. The base's own Town Center is no strongpoint. The Castle is the
-  exception (#42): as a defence it asks easy stone, read from the ungated routes, so it no longer
+  cost and the Castle price out of the whole economy (the ungated routes until #353); as a camp it
+  is its own route version, paid through that route's needs. A Castle-age strongpoint pays the
+  Castle price out of the whole economy too. The base's own Town Center is no strongpoint. The
+  Castle is the exception (#42): as a defence it asks easy stone, read from the whole economy
+  (the ungated routes until #353), so it no longer
   opens wood, gold or food at scale off *some* stone. The stone routes at scale alone also take a
   Castle paid for by *some* stone, so stone still buys the Castle that holds it. The gate keeps
   no parameter: the exception sits on the stone routes, not in the defence.

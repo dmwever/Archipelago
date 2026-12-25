@@ -141,11 +141,8 @@ class ScenarioRoutesLogic:
         self.logic = scenario.logic
         self.economy = scenario.economy
 
-    def every_route(self) -> tuple[EconomyRoute, ...]:
-        return (*self.ungated_routes(), *self.gated_routes())
-
     @built_once
-    def ungated_routes(self) -> tuple[EconomyRoute, ...]:
+    def every_route(self) -> tuple[EconomyRoute, ...]:
         return (
             *self.villager_routes_of_some(),
             *self.lumberjack_routes_at_scale(),
@@ -155,6 +152,7 @@ class ScenarioRoutesLogic:
             *self.market_routes(),
             *self.scenario_routes(),
             *self.housing_routes(),
+            *self.gated_routes(),
         )
 
     def gated_routes(self) -> list[EconomyRoute]:

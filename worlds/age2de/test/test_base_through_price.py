@@ -115,19 +115,35 @@ class TestEasyFoodNeedsABase(BaseThroughPriceTestBase):
         self.assertTrue(self.holds(food, self.with_every_scenario_open(self.state_without(VILLAGER_LINE))))
 
 
-class TestJoan3ClimbsOnlyAcrossTheWater(BaseThroughPriceTestBase):
-    def test_no_feudal_climb_without_boats(self):
+class TestJoan3ClimbsOnTheNearShore(BaseThroughPriceTestBase):
+    CROSSING = (
+        Age2ItemData.AP_JOAN_3_TRANSPORT.item_name,
+        Age2ItemData.UNIT_LINE_TRANSPORT_SHIP.item_name,
+    )
+
+    def setUp(self):
         self.build(
             existing_techs=ExistingTechs.option_start_in_dark_age,
             unitsanity=Unitsanity.option_all,
+            shuffle_villager=ShuffleVillager.option_include_professions,
         )
-        state = self.state_without(
-            Age2ItemData.AP_JOAN_3_TRANSPORT.item_name,
-            Age2ItemData.UNIT_LINE_TRANSPORT_SHIP.item_name,
-        )
-        joan_3 = Age2ScenarioData.AP_JOAN_3
-        self.assertFalse(self.advances(joan_3, Age2AgeData.FEUDAL, self.with_every_scenario_open(state)))
-        self.assertTrue(self.advances(joan_3, Age2AgeData.FEUDAL, self.with_every_scenario_open(self.state_without())))
+
+    def joan_3_advances(self, *withheld: str) -> bool:
+        state = self.with_every_scenario_open(self.state_without(*withheld))
+        return self.advances(Age2ScenarioData.AP_JOAN_3, Age2AgeData.FEUDAL, state)
+
+    def test_feudal_on_wood_and_fish_without_the_crossing(self):
+        self.assertTrue(self.joan_3_advances(*self.CROSSING))
+
+    def test_no_feudal_without_the_crossing_or_fishing(self):
+        self.assertFalse(self.joan_3_advances(
+            *self.CROSSING,
+            Age2ItemData.PROFESSION_FISHERMAN.item_name,
+            Age2ItemData.FEUDAL_AGE_FOOD.item_name,
+        ))
+
+    def test_feudal_across_the_water_without_fishing(self):
+        self.assertTrue(self.joan_3_advances(Age2ItemData.PROFESSION_FISHERMAN.item_name))
 
 
 class TestAttila2RaisesATownCenterWithItsItems(BaseThroughPriceTestBase):

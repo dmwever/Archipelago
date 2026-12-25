@@ -194,7 +194,8 @@ needs and comes home, so open ground costs it nothing. A defence pays for itself
 asked, out of _some_ of what it costs, so the stone on open ground can buy the wall that then
 holds it. The Castle is the exception: it always needs easy stone, except where it holds stone,
 which _some_ stone still buys. A defence of an age the scenario starts below also pays the advance
-into it (see **Age price**), out of the economy that runs without a defence. An army pays _some_ of
+into it (see **Age price**). Every defence pays out of the whole economy, so one defence can pay
+for another: food from Fishing Ships guarded by a navy pays _some_ food. An army pays _some_ of
 a building to train it in, unless one stands. One standing at the start is no defence: what it guards is already the base's ground.
 Nor is an army P1 starts with or is granted: that is the scenario's plan, not a garrison.
 _Avoid_: fortification (when the paid build is meant), the base's Town Center as a strongpoint,

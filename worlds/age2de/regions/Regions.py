@@ -12,7 +12,7 @@ from .TechRegions import TechRegion, TechRegions
 from .UnitRegions import LineRegion, Unit, UnitRegion, UnitRegions
 from .scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from .scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
-from .scenarios.ScenarioResourceRegions import Economy, ScenarioResourceRegion
+from .scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from .scenarios.ScenarioUnitRegions import ScenarioUnitRegion
 
 if TYPE_CHECKING:
@@ -103,10 +103,9 @@ class Regions:
         self.world.multiworld.regions.append(region)
         return region
 
-    def add_scenario_resource_region(self, scenario: Age2ScenarioData, made: Yield, strength: Strength,
-                                     economy: Economy) -> ScenarioResourceRegion:
-        region = ScenarioResourceRegion(self.world.player, self.world.multiworld, scenario, made, strength,
-                                        economy)
+    def add_scenario_resource_region(self, scenario: Age2ScenarioData, made: Yield,
+                                     strength: Strength) -> ScenarioResourceRegion:
+        region = ScenarioResourceRegion(self.world.player, self.world.multiworld, scenario, made, strength)
         self.world.multiworld.regions.append(region)
         return region
 

@@ -63,12 +63,11 @@ def _signature(routes) -> tuple:
 
 
 def _routes(world, scenario) -> list:
-    from worlds.age2de.regions.scenarios.ScenarioResourceRegions import Economy
     entrances = world.rules.scenario_resource_rules.route_entrances
     return [
         (entrance.route, not entrance.route.leaf.resolve(world).always_false)
-        for (owner, economy, _), (entrance, *_) in entrances.items()
-        if owner is scenario and economy is Economy.WHOLE
+        for (owner, _), (entrance, *_) in entrances.items()
+        if owner is scenario
     ]
 
 
