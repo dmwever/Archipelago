@@ -126,10 +126,17 @@ _Avoid_: camp
 
 **Villager job**:
 The form a villager takes while working: Shepherd, Hunter, Lumberjack, Repairer and so on. P1
-owns one by having a villager start that work in a scenario, which needs the villagers and the
-thing worked in that same scenario. Sheep count only in the base or the open; every other
-resource counts wherever it is. The item that permits a job is its **profession**.
+owns one by having a villager of that sex start that work in a scenario, which needs the
+villagers, the job's work site and the thing worked in that same scenario. A villager counts
+whether handed over or trained. Sheep count only in the base or the open; every other resource
+counts wherever it is. The item that permits a job is its **profession**.
 _Avoid_: profession (when the job or its location is meant), gatherer type
+
+**Work site**:
+The building a villager job works at: the Farm for a Farmer, the Pasture for a Herder, and a
+dropsite of its resource for every gatherer. A scenario can provide one outright. Builder and
+Repairer have none; they need something to put up or to mend.
+_Avoid_: job building, job site
 
 **Resource scan**:
 The count of each resource a scenario's map holds, by area: gold, stone, hunt, sheep, berry
