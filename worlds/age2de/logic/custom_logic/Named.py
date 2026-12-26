@@ -2,9 +2,8 @@
 It holds exactly when the rule it wraps does, so naming a rule never changes logic - only how it
 reads in /explain, where it is one line with the rule behind its marker.
 
-Use it for rules cheap enough to build each time they are asked; a rule worth building once per
-scenario is a ScenarioQuestion instead. Equal named rules still resolve to one shared object, and
-CachedRuleBuilderWorld caches its result per state like any other rule."""
+Equal named rules still resolve to one shared object, and CachedRuleBuilderWorld caches its
+result per state like any other rule."""
 from __future__ import annotations
 
 import dataclasses
@@ -20,6 +19,14 @@ from ..built_once import ResolvedOnce
 
 if TYPE_CHECKING:
     from ... import Age2World
+
+_SOUNDS_LIKE_YOU = ("Uni", "Use", "Usu", "Eu")
+
+
+def a_or_an(name: str) -> str:
+    """"an Archery Range", "a University": by the sound, not just the letter."""
+    vowel = name[:1] in "AEIOU" and not name.startswith(_SOUNDS_LIKE_YOU)
+    return "an" if vowel else "a"
 
 
 @dataclass

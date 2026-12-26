@@ -15,7 +15,7 @@ from ..locations.connections.ScenarioPlayers import SCENARIO_TO_PLAYERS
 from ..logic.attila.attila_1 import Attila1StartingState
 from ..logic.attila.attila_2 import Attila2StartingState
 from ..logic.custom_logic.Named import Named
-from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioHasSomeResource
+from ..items.Items import Resource
 
 PARTNER_TRADES = (
     PartnerTrade.option_none,
@@ -222,7 +222,7 @@ class TestDefeatAndTradeTerminate(bases.Age2RuleTestBase):
                     scenario_logic.player_logic.defeats(player).resolve(self.world)
                 scenario_logic.economy.can_earn_gold_by_partner_trade().resolve(self.world)
                 scenario_logic.economy.can_earn_wood_by_partner_trade().resolve(self.world)
-        self.assertEqual(set(), self.world.rules.logic.scenario_answers_open)
+        self.assertEqual(set(), self.world.rules.logic.yields_open)
 
 
 class TestACityBehindAnotherWaitsForIt(bases.Age2RuleTestBase):
@@ -321,8 +321,7 @@ class TestACastleArmyPaysTheTownCenterItAdvancesAt(bases.Age2RuleTestBase):
         }
         self.addCleanup(logic.forget_answers)
         with (
-            mock.patch.object(ScenarioHasEasyResource, "answer", lambda asked, scenario: True_()),
-            mock.patch.object(ScenarioHasSomeResource, "answer", lambda asked, scenario: True_()),
+            bases.answering_resources(easy=tuple(Resource), some=tuple(Resource), rule=True_),
             mock.patch.dict(attila_4.starting_state.starts_with_building, standing),
         ):
             logic.forget_answers()

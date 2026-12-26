@@ -35,13 +35,13 @@ class TestStandingBuildingsCount(bases.Age2RuleTestBase):
                                      for building in DARK_AGE_BUILDINGS])
         for building in DARK_AGE_BUILDINGS:
             with self.subTest(building.name):
-                self.assertFalse(scenario.buildings.can_build_unpaid(building)
+                self.assertFalse(scenario.buildings._can_put_up(building)
                                  .resolve(self.world)(state),
                                  "the building item was not actually withheld")
         standing = [building for building in DARK_AGE_BUILDINGS
-                    if scenario.has_building_unpaid(building).resolve(self.world)(state)]
+                    if scenario.has_building(building).resolve(self.world)(state)]
         self.assertGreaterEqual(len(standing), 2, "Bleda's Camp should leave buildings standing")
-        feudal = scenario.ages.can_reach_unpaid(Age2AgeData.FEUDAL)
+        feudal = scenario.ages.can_advance(Age2AgeData.FEUDAL)
         self.assertTrue(feudal.resolve(self.world)(state))
 
     def test_a_standing_town_centre_is_not_bought_again(self):
@@ -49,9 +49,9 @@ class TestStandingBuildingsCount(bases.Age2RuleTestBase):
         and 100 stone that putting one up would cost."""
         self.build(techsanity=3, unitsanity=2, shuffle_ages=1)
         scenario = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_3)
-        wanted = self.deps(scenario.ages.can_reach_unpaid(Age2AgeData.CASTLE))
-        self.assertNotIn(Age2BuildingData.TOWN_CENTER.item.item_name, wanted)
-        self.assertFalse([name for name in wanted if "Stone" in name])
+        state = self.state_without(Age2BuildingData.TOWN_CENTER.item.item_name,
+                                   *[item.name for item in self.multiworld.itempool if "Stone" in item.name])
+        self.assertTrue(scenario.ages.can_advance(Age2AgeData.CASTLE).resolve(self.world)(state))
 
     def test_a_tech_researched_at_a_standing_building_does_not_want_the_item(self):
         """Attila 3's Blacksmith stands, so Iron Casting never asks for the Blacksmith item."""

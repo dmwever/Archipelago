@@ -54,7 +54,7 @@ class ScenarioAge:
         self.region = self.regions.add_scenario_age_region(self.scenario, self.age)
         if self.is_started_in():
             self.add_started_in_entrance()
-        else:
+        elif self.age <= self.scenario.max_age:
             self.add_advance_entrance()
         ages = self.regions.ages
         if self.age in ages.age_regions:

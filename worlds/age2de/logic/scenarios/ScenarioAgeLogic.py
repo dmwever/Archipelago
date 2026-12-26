@@ -8,11 +8,9 @@ from rule_builder.rules import CanReachRegion, False_, Has, Rule, True_
 from ...items.Items import Resource
 from ...locations.Ages import Age2AgeData
 from ...locations.Buildings import Age2BuildingData
-from ...generation.pools.AgePool import DARK_START, VANILLA_AGE_START
 from ...regions.scenarios.ScenarioAgeRegions import ScenarioAgeRegion
 from ..built_once import built_once
 from ..custom_logic.Named import Named
-from ..custom_logic.ScenarioQuestions import ScenarioHasReached
 from ..custom_logic.AgeUpRequirement import AGE_UP_BUILDINGS, AgeUpRequirement
 
 if TYPE_CHECKING:
@@ -35,11 +33,6 @@ class ScenarioAgeLogic:
         if age < ages.starts_in(self.scenario.scenario) and not ages.dark_start:
             return self.scenario.named(label, False_())
         return self.scenario.named(label, self.can_advance(age))
-
-    @built_once
-    def can_reach_unpaid(self, age: Age2AgeData) -> Rule:
-        """Advance to it here, less paying for it."""
-        return self._can_reach_unpaid(age)
 
     @functools.cached_property
     def start_age(self) -> Age2AgeData:
@@ -66,7 +59,7 @@ class ScenarioAgeLogic:
 
     @built_once
     def can_advance(self, age: Age2AgeData) -> Rule:
-        if self.scenario.scenario.fixed_force:
+        if self.scenario.scenario.fixed_force or age > self.scenario.scenario.max_age:
             return False_()
         if age <= self.start_age:
             return True_()
@@ -99,56 +92,8 @@ class ScenarioAgeLogic:
             return economy.can_sustain([Resource.FOOD]) & economy.can_pay_some([Resource.GOLD])
         return economy.can_pay(age.cost)
 
-    def has_reached(self, age: Age2AgeData) -> Rule:
-        return ScenarioHasReached(scenario=self.scenario.scenario, age=age)
-
-    def start_past(self, age: Age2AgeData) -> Rule:
-        if self.scenario.scenario.fixed_force:
-            return False_()
-        if self.world.pool.ages.starts_in(self.scenario.scenario) > age:
-            return True_() & VANILLA_AGE_START
-        return False_()
-
     def can_research(self, age: Age2AgeData) -> Rule:
-        if self.scenario.scenario.fixed_force or age > self.scenario.scenario.max_age:
-            return False_()
         ages = self.world.pool.ages
         if age <= ages.starts_in(self.scenario.scenario) and not ages.dark_start:
             return False_()
         return self.can_advance(age)
-
-    # -- what the scenario questions resolve to, and the memo behind can_reach_unpaid
-
-    def _can_reach_unpaid(self, age: Age2AgeData) -> Rule:
-        if self.scenario.scenario.fixed_force or age > self.scenario.scenario.max_age:
-            return False_()
-        opens_at = self.world.pool.ages.starts_in(self.scenario.scenario)
-        advance = self._advance_rule_unpaid(age)
-        if age < opens_at:
-            # Below the age it opens in, so it is only advanced into when the start is pulled back.
-            return advance & DARK_START
-        if age == opens_at:
-            # Standing in it already, unless the start is pulled back - and this is your "the two
-            # buildings can be ignored if the age is started past".
-            return advance | VANILLA_AGE_START
-        return advance
-
-    def _advance_rule_unpaid(self, age: Age2AgeData) -> Rule:
-        if age is Age2AgeData.DARK:
-            return True_()   # nowhere to advance from
-        rule = (self.logic.ages.has_age(age)
-                & self.scenario.has_building_unpaid(Age2BuildingData.TOWN_CENTER)
-                & self._age_up_requirement_unpaid(age))
-        before = Age2AgeData(age.value - 1)
-        if before is not Age2AgeData.DARK:
-            rule = rule & self.has_reached(before)
-        return rule
-
-    def _age_up_requirement_unpaid(self, age: Age2AgeData) -> AgeUpRequirement:
-        single = Age2BuildingData.CASTLE if age is Age2AgeData.IMPERIAL else None
-        return AgeUpRequirement.from_buildings(
-            self.scenario.has_building_unpaid,
-            age,
-            list(AGE_UP_BUILDINGS[age]),
-            single,
-        )

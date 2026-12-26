@@ -53,7 +53,7 @@ class TestABaseStoodByAScenarioItemIsItsOwnDropsite(bases.Age2RuleTestBase):
         self.assertLessEqual({"Farmers", "Lumberjacks with a Base"}, running)
 
 class TestOwnFarmerPaysSomeOfItsFarm(ToyScenarioBase):
-    FARMER = (UNLOCKED, building(Age2BuildingData.FARM))
+    FARMER = (UNLOCKED, building(Age2BuildingData.MILL), building(Age2BuildingData.FARM))
 
     def is_own_farmer_in_logic(self, *switches: str) -> bool:
         self.toy({})

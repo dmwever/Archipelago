@@ -17,7 +17,7 @@ from ..locations.connections.ScenarioResources import Tier, total
 from ..locations.Scenarios import Age2ScenarioData
 from ..logic.scenarios import ScenarioResourceLogic as economy_module
 from ..logic.custom_logic.EconomyRoute import Strength
-from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource
+from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 from ..generation.LocalStart import items_behind
 
 
@@ -194,7 +194,7 @@ class TestDropsites(EconomyTestBase):
         logic = self.world.rules.logic.for_scenario(scenario)
         def has_building(building):
             return True_() if building is Age2BuildingData.MULE_CART else False_()
-        return mock.patch.object(logic, "has_building_unpaid", side_effect=has_building), logic.buildings
+        return mock.patch.object(logic, "has_building", side_effect=has_building), logic.buildings
 
     def test_a_mule_cart_takes_wood_gold_stone_and_meat(self):
         self.build()
@@ -214,13 +214,13 @@ class TestDropsites(EconomyTestBase):
 
     def test_no_shipped_civilisation_can_build_one(self):
         """Why the two tests above have to force it: the Huns and the Franks have no mule cart,
-        so can_build_unpaid answers False before any of this is reached."""
+        so _can_put_up answers False before any of this is reached."""
         self.build()
         for scenario in Age2ScenarioData:
             with self.subTest(scenario.name):
                 logic = self.world.rules.logic.for_scenario(scenario)
                 self.assertTrue(self.is_false(
-                    logic.buildings.can_build_unpaid(Age2BuildingData.MULE_CART)))
+                    logic.buildings._can_put_up(Age2BuildingData.MULE_CART)))
 
 
 class TestEndlessFood(EconomyTestBase):
@@ -302,7 +302,7 @@ class TestMarketTrade(EconomyTestBase):
         attila_1 = self.economy(Age2ScenarioData.AP_ATTILA_1)
         for resource in Resource:
             self.resolved(attila_1.has_easy_source(resource))
-        self.assertEqual(set(), self.world.rules.logic.scenario_answers_open)
+        self.assertEqual(set(), self.world.rules.logic.yields_open)
 
 
 class TestPartnerTrade(EconomyTestBase):
@@ -345,8 +345,9 @@ class TestPartnerTrade(EconomyTestBase):
     def test_a_cart_wants_a_market(self):
         self.build()
         attila_5 = self.economy(Age2ScenarioData.AP_ATTILA_5)
-        gold = set(self.resolved(attila_5.can_earn_gold_by_partner_trade()).item_dependencies())
-        self.assertIn(Age2BuildingData.MARKET.item.item_name, gold)
+        gold = set(self.resolved(attila_5.can_earn_gold_by_partner_trade()).region_dependencies())
+        market = ScenarioBuildingRegion.region_name(Age2ScenarioData.AP_ATTILA_5, Age2BuildingData.MARKET)
+        self.assertIn(market, gold)
         # The Ostrogoths keep no dock, so no cog route is offered.
         self.assertTrue(self.is_false(attila_5.can_earn_wood_by_partner_trade()))
 
@@ -364,7 +365,7 @@ class TestPartnerTrade(EconomyTestBase):
                 for scenario in self.world.rules.logic.scenarios:
                     for resource in Resource:
                         self.resolved(scenario.economy.has_easy_source(resource))
-                self.assertEqual(set(), self.world.rules.logic.scenario_answers_open)
+                self.assertEqual(set(), self.world.rules.logic.yields_open)
 
 
 class TestPartnerTradeWithEnemies(EconomyTestBase):
@@ -468,22 +469,13 @@ class TestAffordability(EconomyTestBase):
         self.assertTrue(self.resolved(economy.can_sustain(()))(state))
 
 
-class TestTheQuestionIsShared(EconomyTestBase):
+class TestTheEasySourceIsShared(EconomyTestBase):
     def test_asking_twice_gives_the_same_answer_object(self):
         self.build()
-        scenario = Age2ScenarioData.AP_ATTILA_1
-        first = self.resolved(ScenarioHasEasyResource(scenario=scenario, resource=Resource.FOOD))
-        second = self.resolved(ScenarioHasEasyResource(scenario=scenario, resource=Resource.FOOD))
+        economy = self.economy(Age2ScenarioData.AP_ATTILA_1)
+        first = self.resolved(economy.has_easy_source(Resource.FOOD))
+        second = self.resolved(economy.has_easy_source(Resource.FOOD))
         self.assertIs(first, second)
-
-    def test_the_question_answers_what_the_economy_would_have_built(self):
-        self.build()
-        for scenario in Age2ScenarioData:
-            for resource in Resource:
-                with self.subTest(f"{scenario.name}.{resource.name}"):
-                    question = ScenarioHasEasyResource(scenario=scenario, resource=resource)
-                    answer = question.answer(self.world.rules.logic.for_scenario(scenario))
-                    self.assertIs(self.resolved(question).answer, self.resolved(answer))
 
 
 if __name__ == "__main__":
@@ -534,8 +526,7 @@ class TestEveryScenarioCanLive(EconomyTestBase):
 
     def easy_answer(self, scenario: Age2ScenarioData, resource: Resource):
         """The whole easy question - gathering, the scenario's declared sources, and trade."""
-        question = ScenarioHasEasyResource(scenario=scenario, resource=resource)
-        return question.answer(self.world.rules.logic.for_scenario(scenario))
+        return self.world.rules.logic.for_scenario(scenario).economy.yields(resource, Strength.AT_SCALE)
 
     def test_every_scenario_can_qualify_for_every_resource(self):
         self.build()

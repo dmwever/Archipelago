@@ -34,7 +34,8 @@ would have to be unpicked one rule at a time.
   scale. An age the scenario starts in or past is free. Inside the economy the price is paid
   through a route's needs or a bank, never through an easy source, so the economy still never asks
   itself. A test walks every rule of two maximal worlds and fails on an unpaid form with no
-  payment beside it.
+  payment beside it. Since DavidWever/home#368 there is no unpaid form: `has_reached` and the
+  other unpaid questions are deleted, and that test with them.
 - ~~Buildings have the same paid and unpaid pair as ages, techs and units (#17):
   `has_building_unpaid` (standing or buildable) never pays, and `has_building` (standing or
   paid for) does. A paid form pays for every building it leans on. An unpaid form, and every
@@ -108,8 +109,8 @@ would have to be unpicked one rule at a time.
   base arrives through the age's food cost.~~ Reversed by #42: since #38 Feudal costs *some* food,
   which reaches no base. Reaching an age pays for the advance into it: a Town Center and the age-up
   requirement of the age before, each standing or paid for, and the advance into the age before.
-  Every rule that asks an age asks this paid advance (`can_advance`); the unpaid advance is
-  left only as the scenario questions' answer. Inside the economy the advance is capital, funded from outside it: a
+  Every rule that asks an age asks this paid advance (`can_advance`); ~~the unpaid advance is
+  left only as the scenario questions' answer~~ (deleted by DavidWever/home#368). Inside the economy the advance is capital, funded from outside it: a
   standing building is free, a Town Center is paid for by the Town Center items, an age-up building
   by its seed item where one is pooled or else by a `wood: some` need, and a Castle by easy stone.
   The never-bare walk counts the advance as part of what an age, and a question standing on one,

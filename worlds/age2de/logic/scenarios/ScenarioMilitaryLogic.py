@@ -63,7 +63,7 @@ class ScenarioMilitaryLogic:
     def _can_field_some(self, role: str) -> Rule:
         rules = []
         for line in ROLE_TO_LINES[role]:
-            rule = self.scenario.units.can_field_unpaid(line)
+            rule = self.scenario.units.can_raise(line)
             if isinstance(rule, False_):
                 continue
             first_tier = self.scenario.units.starting_unit(line)[0]

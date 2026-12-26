@@ -189,8 +189,11 @@ class TestTheBaseAsksNoHouse(HousingBase):
 
     def test_local_start_still_asks_the_house_where_the_civilisation_builds_one(self):
         self.build_shuffled()
-        self.assertIn(HOUSE, self.asked(LocalStart.base_target(self.world, Age2ScenarioData.AP_JOAN_3)))
-        self.assertNotIn(HOUSE, self.asked(LocalStart.base_target(self.world, Age2ScenarioData.AP_ATTILA_1)))
+        self.assertIn(HOUSE, self.behind(LocalStart.base_target(self.world, Age2ScenarioData.AP_JOAN_3)))
+        self.assertNotIn(HOUSE, self.behind(LocalStart.base_target(self.world, Age2ScenarioData.AP_ATTILA_1)))
+
+    def behind(self, rule: Rule) -> set[str]:
+        return LocalStart.items_behind(self.world, rule.resolve(self.world))
 
 
 class TestEveryScenarioAnswersHousing(HousingBase):
@@ -203,7 +206,7 @@ class TestEveryScenarioAnswersHousing(HousingBase):
             for strength in Strength:
                 with self.subTest(scenario=scenario.scenario.name, strength=strength.name):
                     scenario.economy.has_housing(strength).resolve(self.world)(state)
-        self.assertEqual(set(), logic.scenario_answers_open)
+        self.assertEqual(set(), logic.yields_open)
 
 
 if __name__ == "__main__":

@@ -13,12 +13,9 @@ from ...locations.Units import Age2UnitData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
 from ...regions.scenarios.ScenarioResourceRegions import ScenarioResourceRegion
 from ..built_once import built_once
-from ..custom_logic.EconomyRoute import Strength, Yield
-from ..custom_logic.ScenarioQuestions import (
-    ScenarioHasEasyResource,
-    ScenarioHasHousing,
-    ScenarioHasSomeResource,
-)
+from ..custom_logic.EconomyRoute import RouteResource, Strength, Yield
+from ..custom_logic.Named import Named
+from ..custom_logic.YieldRead import YieldRead
 from .ScenarioBuildingLogic import (
     FISHERMAN_DROPSITES,
     FOOD_DROPSITES,
@@ -224,13 +221,13 @@ class ScenarioResourceLogic:
         if not self.counts.relic_count:
             return False_()
         if monastery is None:
-            monastery = self.scenario.has_building_unpaid(Age2BuildingData.MONASTERY)
+            monastery = self.scenario.has_building(Age2BuildingData.MONASTERY)
         if monk is None:
             monk = self.trained_monk() | self.standing_monk()
         return (
             monastery
             & monk
-            & self.scenario.ages.has_reached(Age2UnitData.MONK.age)
+            & self.scenario.ages.can_advance(Age2UnitData.MONK.age)
             & self._in_any_tier(
                 self.tiered(True_(), "relic_count", self.open_resource_gates()),
             )
@@ -252,7 +249,7 @@ class ScenarioResourceLogic:
     def _farm(self) -> Rule:
         return (
             self.scenario.has_base()
-            & Or(*[self.scenario.has_building_unpaid(building) & self.has_job(job)
+            & Or(*[self.scenario.has_building(building) & self.has_job(job)
                    for building, job in RENEWABLE_FOOD])
         )
 
@@ -264,7 +261,7 @@ class ScenarioResourceLogic:
         return (
             self.has_fishing_ships()
             & self.scenario.buildings.has_fishing_boat_dropsite()
-            & self.scenario.has_building_unpaid(Age2BuildingData.FISH_TRAP)
+            & self.scenario.has_building(Age2BuildingData.FISH_TRAP)
         )
 
     # -- trade --------------------------------------------------------------------------------
@@ -289,8 +286,8 @@ class ScenarioResourceLogic:
             return False_()
         return (
             partner_market
-            & self.scenario.ages.has_reached(Age2AgeData.FEUDAL)
-            & self.scenario.has_building_unpaid(Age2BuildingData.MARKET)
+            & self.scenario.ages.can_advance(Age2AgeData.FEUDAL)
+            & self.scenario.has_building(Age2BuildingData.MARKET)
             & self.logic.units.has_unit_items(Age2UnitData.TRADE_CART)
         )
 
@@ -300,7 +297,7 @@ class ScenarioResourceLogic:
             return False_()
         return (
             partner_dock
-            & self.scenario.ages.has_reached(Age2AgeData.FEUDAL)
+            & self.scenario.ages.can_advance(Age2AgeData.FEUDAL)
             & dock
             & self.logic.units.has_unit_items(Age2UnitData.TRADE_COG)
         )
@@ -459,14 +456,23 @@ class ScenarioResourceLogic:
         }
 
     # -- aggregates ---------------------------------------------------------------------------
+    @built_once
     def has_easy_source(self, resource: Resource) -> Rule:
-        return ScenarioHasEasyResource(scenario=self.scenario.scenario, resource=resource)
+        return self._read(resource, Strength.AT_SCALE, f"can easily gather {resource.name.lower()}")
 
+    @built_once
     def has_some_source(self, resource: Resource) -> Rule:
-        return ScenarioHasSomeResource(scenario=self.scenario.scenario, resource=resource)
+        return self._read(resource, Strength.SOME, f"can gather some {resource.name.lower()}")
 
+    @built_once
     def has_housing(self, strength: Strength) -> Rule:
-        return ScenarioHasHousing(scenario=self.scenario.scenario, strength=strength)
+        asks = "has some housing" if strength is Strength.SOME else "has housing at scale"
+        return self._read(RouteResource.HOUSING, strength, asks)
+
+    def _read(self, made: Yield, strength: Strength, asks: str) -> Rule:
+        scenario = self.scenario.scenario
+        return Named(YieldRead(scenario=scenario, made=made, strength=strength),
+                     label=f"{scenario.scenario_name} {asks}")
 
     def region(self, made: Yield, strength: Strength) -> Rule:
         return CanReachRegion(ScenarioResourceRegion.region_name(self.scenario.scenario, made, strength))

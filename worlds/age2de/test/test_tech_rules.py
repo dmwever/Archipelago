@@ -149,6 +149,26 @@ class TestUpgradesWaitOnTheirItem(Age2RuleTestBase):
                     self.assertTrue(rule.always_true)
 
 
+class TestAnUpgradeIsPaidFor(Age2RuleTestBase):
+    def build_with_upgrades(self):
+        return self.build(techsanity=Techsanity.option_units, unitsanity=Unitsanity.option_all,
+                          existing_techs=ExistingTechs.option_start_in_dark_age)
+
+    def trains(self, world, unit: Age2UnitData, state: CollectionState) -> list[str]:
+        return [scenario.scenario.name for scenario in world.rules.logic.scenarios
+                if scenario.units.can_train(unit).resolve(world)(state)]
+
+    def test_man_at_arms_is_trained_somewhere_with_easy_gold(self):
+        world = self.build_with_upgrades()
+        self.assertTrue(self.trains(world, Age2UnitData.MAN_AT_ARMS, self.state_without()))
+
+    def test_without_easy_gold_no_man_at_arms_is_trained(self):
+        world = self.build_with_upgrades()
+        self.assertTrue(world.pool.techs.includes(Age2TechData.MAN_AT_ARMS))
+        bases.starve(world, easy=(Items.Resource.GOLD,))
+        self.assertEqual([], self.trains(world, Age2UnitData.MAN_AT_ARMS, self.state_without()))
+
+
 class TestTechnologyClassification(Age2RuleTestBase):
 
     UNITSANITY = (Unitsanity.option_none, Unitsanity.option_unit_line, Unitsanity.option_all)

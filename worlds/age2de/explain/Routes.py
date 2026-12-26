@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Callable
 
 from rule_builder.rules import Has, Or, Rule, True_
 
-from ..items.Items import Age2ItemData
 from ..locations.Ages import Age2AgeData
 from ..locations.Buildings import BUILDING_PREREQUISITE, Age2BuildingData
 from ..locations.EscortUnits import Age2EscortUnitData
@@ -16,7 +15,6 @@ from ..locations.Techs import Age2TechData
 from ..locations.UnitLines import Age2UnitLineData
 from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
-from ..logic.custom_logic.EconomyRoute import Strength
 from .Lookup import Explained
 
 if TYPE_CHECKING:
@@ -26,10 +24,8 @@ if TYPE_CHECKING:
 
 @dataclasses.dataclass(frozen=True)
 class Way:
-    """One way a scenario offers a route: what it asks of the scenario, less paying, and what it
-    costs. None asks or costs nothing."""
-    unpaid: Rule | None = None
-    payment: Rule | None = None
+    """One way a scenario offers a route: what it asks of the scenario. None asks nothing."""
+    rule: Rule | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -109,8 +105,7 @@ def _building(world: Age2World, building: Age2BuildingData) -> Route:
     prerequisite = BUILDING_PREREQUISITE.get(building)
     return Route(
         "Builds it", "can't build",
-        lambda sl: [Way(sl.buildings.can_build_unpaid(building),
-                        sl.buildings.can_pay_for(building))],
+        lambda sl: [Way(sl.buildings.can_build(building))],
         requires=(
             logic.buildings.has_building_item(building),
             logic.buildings.has_building_item(prerequisite) if prerequisite else True_(),
@@ -126,7 +121,7 @@ def _tech(world: Age2World, tech: Age2TechData) -> Route:
     logic = world.rules.logic
     return Route(
         "Researches it", "can't research",
-        lambda sl: [Way(sl.techs.can_research_unpaid(tech), sl.techs.can_pay_for(tech))],
+        lambda sl: [Way(sl.techs.researches(tech))],
         requires=(any_building_item(world, tech.buildings), logic.ages.has_age(tech.age)),
         at=tuple(tech.buildings),
         age=tech.age,
@@ -158,13 +153,11 @@ def _job(world: Age2World, job: Age2VillagerJobData) -> Route:
 # -- units ----------------------------------------------------------------------------------------
 
 def _villager(world: Age2World) -> Route:
-    food = Age2ItemData.STARTING_VILLAGER_FOOD.type
     villager = Age2UnitData.VILLAGER_MALE
     buildings = villager.logic_buildings
     return Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_unpaid(villager),
-                        sl.economy.can_pay_some(food.resources) & sl.economy.has_housing(Strength.SOME))],
+        lambda sl: [Way(sl.units.can_train_villager_where_it_stands())],
         requires=(world.rules.logic.units.has_villager_item(), any_building_item(world, buildings)),
         at=tuple(buildings),
         age=villager.age,
@@ -182,9 +175,7 @@ def _trained(world: Age2World, tiers: list[Age2UnitData]) -> list[Route]:
     tech = first.upgrade_tech
     return [Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_unpaid(unit),
-                        sl.economy.can_pay_some(unit.cost) & sl.economy.has_housing(Strength.SOME))
-                    for unit in trainable],
+        lambda sl: [Way(sl.units.can_train(unit)) for unit in trainable],
         requires=(
             logic.units.has_unit_items(first),
             any_building_item(world, buildings),
@@ -223,7 +214,7 @@ def _granted(world: Age2World, target, grants: list) -> list[Route]:
     def town_center_built(sl: ScenarioLogic) -> list[Way]:
         if not units.town_center_grants(sl.scenario, target):
             return []
-        return [Way(unpaid=sl.builds_first_tc())]
+        return [Way(sl.builds_first_tc())]
 
     return [
         Route("Starts with it", "needs restoring", started, requires=requires),

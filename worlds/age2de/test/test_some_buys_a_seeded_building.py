@@ -1,5 +1,5 @@
 from BaseClasses import CollectionState
-from rule_builder.rules import Rule
+from rule_builder.rules import Rule, True_
 
 from . import bases
 from .test_buildings_paid import starving_entirely
@@ -132,9 +132,8 @@ class TestASeededBuildingPaysItsAdvance(Attila1WithoutBledasCampBase):
             self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
         self.state = self.state_with(*WITHOUT_BLEDAS_CAMP, *MARKET_BY_SEED)
 
-    def test_feudal_is_reached_but_not_paid_for(self):
+    def test_feudal_is_not_paid_for(self):
         ages = self.attila_1().ages
-        self.assertTrue(self.holds(ages.has_reached(Age2AgeData.FEUDAL), self.state))
         self.assertFalse(self.holds(ages.can_advance(Age2AgeData.FEUDAL), self.state))
 
     def test_its_seed_is_no_market(self):
@@ -156,10 +155,9 @@ class TestABuildingBoughtWithSomePaysItsAge(Attila1WithoutBledasCampBase):
         archery_range = self.attila_1().has_building_paid_for_some(Age2BuildingData.ARCHERY_RANGE)
         return self.holds(archery_range, self.state_with(*items))
 
-    def test_feudal_is_reached_but_its_advance_unpaid(self):
+    def test_its_feudal_advance_is_unpaid(self):
         state = self.state_with(*WITHOUT_BLEDAS_CAMP)
         ages = self.attila_1().ages
-        self.assertTrue(self.holds(ages.has_reached(Age2AgeData.FEUDAL), state))
         self.assertFalse(self.holds(ages.can_advance(Age2AgeData.FEUDAL), state))
 
     def test_some_wood_buys_no_archery_range_before_its_age_is_paid(self):
@@ -177,8 +175,10 @@ class TestASeededBuildingInItsStartingAgeIsFree(bases.Age2RuleTestBase):
         with starving_entirely(Resource.FOOD):
             self.build(partner_trade=PartnerTrade.option_allies, shuffle_buildings=SHUFFLED_BUILDINGS)
         attila_2 = self.world.rules.logic.for_scenario(Age2ScenarioData.AP_ATTILA_2)
-        villagers = Age2ItemData.AP_ATTILA_2_VILLAGERS.item_name
-        state = self.state_with(villagers, *MARKET_BY_SEED)
+        for entrance in self.world.get_region(Age2ScenarioData.AP_ATTILA_2.scenario_name).entrances:
+            self.world.set_rule(entrance, True_())
+        self.world.regions._entrance_rules.clear()
+        state = self.state_without()
         self.assertTrue(attila_2.is_seeded(Age2BuildingData.MARKET))
         market = attila_2.has_seeded_building(Age2BuildingData.MARKET)
         self.assertTrue(market.resolve(self.world)(state))

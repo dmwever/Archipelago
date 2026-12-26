@@ -14,8 +14,7 @@ from rule_builder.rules import CanReachRegion, False_, Has, Or, Rule, True_
 from ..items.Items import Age2ItemData, Resource
 from .built_once import built_once
 from .custom_logic.EconomyRoute import Strength
-from .custom_logic.Named import Named
-from .custom_logic.ScenarioQuestions import a_or_an
+from .custom_logic.Named import Named, a_or_an
 from ..locations.Players import Age2PlayerData
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 
@@ -155,16 +154,6 @@ class ScenarioLogic:
             return authored
         return False_()
 
-    @built_once
-    def has_building_unpaid(self, building: Age2BuildingData) -> Rule:
-        return self.named(f"has {a_or_an(building.building_name)} {building.building_name}, "
-                          "standing or buildable",
-                          self._has_building_unpaid(building))
-
-    def _has_building_unpaid(self, building: Age2BuildingData) -> Rule:
-        return (self.starting_state.starts_with_building[building]
-                | self.buildings.can_build_unpaid(building))
-
     def is_seeded(self, building: Age2BuildingData) -> bool:
         return building.seed_item in self.logic.world.pool.resources.seeds
 
@@ -177,9 +166,7 @@ class ScenarioLogic:
     def _has_seeded_building(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_unpaid(building)
-               & self.can_pay_with_seed(building)
-               & self.ages.can_advance(building.age))
+            | self.buildings.can_build_with(building, self.can_pay_with_seed(building))
         )
 
     def can_pay_with_seed(self, building: Age2BuildingData) -> Rule:
@@ -209,9 +196,7 @@ class ScenarioLogic:
     def _has_building_paid_for_some(self, building: Age2BuildingData) -> Rule:
         return (
             self.starting_state.starts_with_building[building]
-            | (self.buildings.can_build_unpaid(building)
-               & self.can_pay_some_for(building)
-               & self.ages.can_advance(building.age))
+            | self.buildings.can_build_with(building, self.can_pay_some_for(building))
         )
 
     def can_pay_some_for(self, building: Age2BuildingData) -> Rule:

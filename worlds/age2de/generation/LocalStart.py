@@ -178,7 +178,7 @@ def base_target(world: 'Age2World', scenario: Age2ScenarioData) -> Rule:
               & Has(Age2ItemData.STARTING_VILLAGER_FOOD.item_name))
     if scenario_logic(world, scenario).civilization.can_build(Age2BuildingData.HOUSE):
         target = target & Or(*[
-            other.is_unlocked() & other.buildings.can_build_unpaid(Age2BuildingData.HOUSE)
+            other.is_unlocked() & other.has_building(Age2BuildingData.HOUSE)
             for other in logic.scenarios
         ])
     return target & scenario_base_rule(world, scenario)

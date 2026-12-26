@@ -35,10 +35,7 @@ class Logic:
         self.world = world
         self.scenarios = []
 
-        self.scenario_answers: dict[tuple, Rule.Resolved] = {}
-        """Resolved answers to the scenario questions, one per seed. See logic/custom_logic."""
-        self.scenario_answers_open: set[tuple] = set()
-        """Questions still being answered, so a cycle fails loudly rather than hanging."""
+        self.yields_open: set[tuple] = set()
 
         self.built_rules: dict[tuple, Any] = {}
 
@@ -59,7 +56,6 @@ class Logic:
         self.goal = GoalLogic(self, world)
 
     def forget_answers(self) -> None:
-        self.scenario_answers.clear()
         self.built_rules.clear()
 
     def is_impossible(self, rule: Rule) -> bool:

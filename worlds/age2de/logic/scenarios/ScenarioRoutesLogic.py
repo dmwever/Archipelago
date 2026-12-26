@@ -11,7 +11,7 @@ from ...locations.Buildings import Age2BuildingData
 from ...locations.VillagerJobs import Age2VillagerJobData as Job
 from ..built_once import built_once
 from ..custom_logic.EconomyRoute import EconomyRoute, RouteResource, Strength
-from ..custom_logic.ScenarioQuestions import a_or_an
+from ..custom_logic.Named import a_or_an
 from ..custom_logic.SufficientRawResources import SufficientRawResources
 
 if TYPE_CHECKING:

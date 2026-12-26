@@ -17,12 +17,7 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
 from ..locations.UnitLines import Age2UnitLineData
 from ..logic.ScenarioLogic import ScenarioLogic
-from ..locations.Units import Age2UnitData
-from ..logic.custom_logic.ScenarioQuestions import (
-    ScenarioHasEasyResource,
-    ScenarioHasSomeResource,
-    ScenarioQuestion,
-)
+from ..logic.custom_logic.Named import Named
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingRegion
 from ..rules.attila_rules.attila_4 import Attila4Rules
 
@@ -38,36 +33,19 @@ AGE_UP_SEED_ITEMS = (
 ADVANCED_AGES = (Age2AgeData.FEUDAL, Age2AgeData.CASTLE, Age2AgeData.IMPERIAL)
 
 
-def starving(*resources: Resource) -> mock._patch:
-    answer = ScenarioHasEasyResource.answer
-
-    def starved_answer(question: ScenarioHasEasyResource, scenario: ScenarioLogic) -> Rule:
-        if question.resource in resources:
-            return False_()
-        return answer(question, scenario)
-
-    return mock.patch.object(ScenarioHasEasyResource, "answer", starved_answer)
+def starving(*resources: Resource) -> contextlib.AbstractContextManager[None]:
+    return bases.answering_resources(easy=resources, rule=False_)
 
 
-def starving_entirely(*resources: Resource) -> contextlib.ExitStack:
-    answer = ScenarioHasSomeResource.answer
-
-    def starved_answer(question: ScenarioHasSomeResource, scenario: ScenarioLogic) -> Rule:
-        if question.resource in resources:
-            return False_()
-        return answer(question, scenario)
-
-    stack = contextlib.ExitStack()
-    stack.enter_context(starving(*resources))
-    stack.enter_context(mock.patch.object(ScenarioHasSomeResource, "answer", starved_answer))
-    return stack
+def starving_entirely(*resources: Resource) -> contextlib.AbstractContextManager[None]:
+    return bases.answering_resources(easy=resources, some=resources, rule=False_)
 
 
 def asks_easy_stone(rule: Rule.Resolved, seen: dict[int, bool]) -> bool:
     if id(rule) in seen:
         return seen[id(rule)]
     seen[id(rule)] = False
-    if isinstance(rule, ScenarioQuestion.Resolved) and rule.description.endswith("can easily gather stone"):
+    if isinstance(rule, Named.Resolved) and rule.label.endswith("can easily gather stone"):
         seen[id(rule)] = True
         return True
     parts = [*getattr(rule, "children", ())]
@@ -119,10 +97,6 @@ class TestAttila1PaysForItsAgeUpBuildings(BuildingsPaidTestBase):
         forging = self.attila_1.techs.can_research(Age2TechData.FORGING)
         self.assertFalse(self.holds(forging, self.state))
 
-    def test_the_unpaid_advance_is_unchanged(self):
-        self.assertTrue(self.holds(self.attila_1.ages.can_reach_unpaid(Age2AgeData.FEUDAL),
-                                   self.state))
-
 
 class TestBledasCampAdvancesWithoutATownCenter(BuildingsPaidTestBase):
     def test_the_paid_advance_needs_no_town_center_items_and_no_easy_stone(self):
@@ -161,8 +135,6 @@ class TestAMilitiaNeedsAPaidBarracks(BuildingsPaidTestBase):
         barracks = ScenarioBuildingRegion.region_name(Age2ScenarioData.AP_ATTILA_1, Age2BuildingData.BARRACKS)
         self.assertFalse(self.can_reach_region(barracks, state))
         self.assertFalse(self.holds(attila_1.units.can_field(militia, Age2AgeData.DARK), state))
-        self.assertTrue(self.holds(attila_1.units.can_field_unpaid(militia, Age2AgeData.DARK),
-                                   state))
 
 
 class TestAttila4AlliesWithBurgundyAtAPaidCastle(BuildingsPaidTestBase):
@@ -256,16 +228,14 @@ class TestATownCenterIsPaidByItsItems(BuildingsPaidTestBase):
         for scenario in self.world.rules.logic.scenarios:
             rules = {
                 "has_building": scenario.has_building(town_center),
-                "has_building_unpaid": scenario.has_building_unpaid(town_center),
                 "can_build": scenario.buildings.can_build(town_center),
-                "can_build_unpaid": scenario.buildings.can_build_unpaid(town_center),
             }
             for name, rule in rules.items():
                 with self.subTest(scenario=scenario.scenario.name, rule=name):
                     self.assertFalse(self.asks_easy_stone(rule, seen))
 
 
-class TestNothingUnpaidAsksEasyStone(BuildingsPaidTestBase):
+class TestNothingUnpricedAsksEasyStone(BuildingsPaidTestBase):
     campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
     starting_campaigns = ["Attila the Hun", "Joan of Arc", "Genghis Khan"]
 
@@ -273,23 +243,11 @@ class TestNothingUnpaidAsksEasyStone(BuildingsPaidTestBase):
         rules: dict[str, Rule] = {
             "has_base": scenario.has_base(),
         }
-        for age in Age2AgeData:
-            rules[f"can_reach_unpaid {age.name}"] = scenario.ages.can_reach_unpaid(age)
         for building in Age2BuildingData:
-            rules[f"can_build_unpaid {building.name}"] = scenario.buildings.can_build_unpaid(building)
-            rules[f"has_building_unpaid {building.name}"] = scenario.has_building_unpaid(building)
-        for tech in Age2TechData:
-            rules[f"can_research_unpaid {tech.name}"] = scenario.techs.can_research_unpaid(tech)
-        for unit in Age2UnitData:
-            rules[f"can_train_unpaid {unit.name}"] = scenario.units.can_train_unpaid(unit)
-        for line in Age2UnitLineData:
-            rules[f"can_field_unpaid {line.name}"] = scenario.units.can_field_unpaid(line)
-            for age in Age2AgeData:
-                rules[f"can_field_unpaid {line.name} {age.name}"] = (
-                    scenario.units.can_field_unpaid(line, age))
+            rules[f"_can_put_up {building.name}"] = scenario.buildings._can_put_up(building)
         return rules
 
-    def test_no_base_or_unpaid_form_asks_easy_stone(self):
+    def test_no_base_or_put_up_asks_easy_stone(self):
         self.build()
         seen: dict[int, bool] = {}
         stone = self.scenario_logic(Age2ScenarioData.AP_ATTILA_1).economy.has_easy_source(Resource.STONE)

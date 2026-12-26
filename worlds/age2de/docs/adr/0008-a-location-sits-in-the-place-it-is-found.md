@@ -69,13 +69,17 @@ global regions.
   event locations (DavidWever/home#332).
 - On a region reach the rule graph clears every cached False above that region.
 - An age counts for its location only where P1 advanced to it: a scenario that starts in or past
-  the age, or whose cap is below it, has no `Advanced to <Age> in <Scenario>` entrance. The cap is
-  not asked of the scenario's own age region, because the advance it stands in for never asked it.
+  the age, or whose cap is below it, has no `Advanced to <Age> in <Scenario>` entrance. ~~The cap is
+  not asked of the scenario's own age region, because the advance it stands in for never asked it.~~
+  Reversed by DavidWever/home#368: the unpaid `has_reached` asked the cap beside every paid age, so
+  with it gone the scenario's age region has no advance past the cap, and `can_advance` above it is
+  false.
 - Only the paid age is a region. ~~The unpaid one the economy asks (`has_reached`) stays a rule while
   the economy does, since a paid age asks the economy (DavidWever/home#350).~~ Every price now asks
-  the paid age, a building bought with *some* and a defence as well as a seeded building; the
+  the paid age, a building bought with *some* and a defence as well as a seeded building; ~~the
   unpaid `has_reached` stays a rule only for what can be built or trained at all
-  (DavidWever/home#350).
+  (DavidWever/home#350).~~ Struck by DavidWever/home#368: nothing is asked unpaid, and
+  `has_reached` is deleted.
 - A route's advance is its age region, which pays for the age-up buildings and asks no other wood: a
   scenario whose age-up buildings stand advances with no wood at all (DavidWever/home#336, ruling of
   2026-12-23).

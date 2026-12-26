@@ -170,7 +170,7 @@ class TestTheSecondTownCenterPays(DefenceToyBase):
 
 
 OPEN_GOLD_MAP = {Tier.OPEN: tier(gold_count=2000), Tier.BASE: tier(stone_count=100)}
-FARMERS = (building(B.FARM), job(Job.FARMER_MALE))
+FARMERS = (building(B.MILL), building(B.FARM), job(Job.FARMER_MALE))
 CASTLE_AGE_UP_BUILDINGS = (
     building(B.BLACKSMITH),
     building(B.STABLE),
@@ -347,7 +347,7 @@ class TestEveryEconomyQuestionAnswers(bases.Age2RuleTestBase):
                 with self.subTest(scenario=scenario.scenario.name, resource=resource.name):
                     scenario.economy.has_some_source(resource).resolve(self.world)(state)
                     scenario.economy.has_easy_source(resource).resolve(self.world)(state)
-        self.assertEqual(set(), logic.scenario_answers_open)
+        self.assertEqual(set(), logic.yields_open)
 
 
 if __name__ == "__main__":

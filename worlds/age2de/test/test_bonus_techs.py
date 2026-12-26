@@ -6,7 +6,6 @@ from ..locations.Ages import Age2AgeData
 from ..locations.Campaigns import Age2CampaignData
 from ..locations.Scenarios import Age2ScenarioData
 from ..locations.Techs import Age2TechData
-from ..logic.custom_logic.ScenarioQuestions import ScenarioCanResearch
 from .bases import Age2RuleTestBase, Age2TestBase
 
 JOAN = Age2CampaignData.JOAN.campaign_name
@@ -32,16 +31,14 @@ class BonusTechTestBase(Age2RuleTestBase):
         techs = logic.for_scenario(scenario).techs
         self.assertFalse(self.world.pool.techs.researched_at_start(scenario, tech))
         self.assertTrue(logic.is_impossible(techs.can_research(tech)))
-        self.assertTrue(logic.is_impossible(techs.can_research_unpaid(tech)))
         self.assertTrue(logic.is_impossible(techs.has_researched(tech)))
-        self.assertTrue(logic.is_impossible(techs.has_researched_unpaid(tech)))
 
     def assert_obtained_by_advancing(self, scenario: Age2ScenarioData, tech: Age2TechData):
         scenario_logic = self.world.rules.logic.for_scenario(scenario)
         self.assertFalse(self.world.pool.techs.researched_at_start(scenario, tech))
         self.assertEqual(
-            scenario_logic.ages.can_reach_unpaid(tech.age),
-            scenario_logic.techs.can_research_unpaid(tech),
+            scenario_logic.techs.can_pay_for(tech),
+            scenario_logic.techs.researches(tech),
         )
         self.assertEqual(
             scenario_logic.ages.can_research(tech.age),
@@ -136,11 +133,8 @@ class TestHunsResearchHorseCollarAtAMill(BonusTechTestBase):
                     Age2TechData.HORSE_COLLAR,
                 ))
                 self.assertEqual(
-                    ScenarioCanResearch(
-                        scenario=Age2ScenarioData.AP_ATTILA_1,
-                        tech=Age2TechData.HORSE_COLLAR,
-                    ),
-                    attila_1.techs.can_research_unpaid(Age2TechData.HORSE_COLLAR),
+                    attila_1.techs.can_pay_for(Age2TechData.HORSE_COLLAR),
+                    attila_1.techs.researches(Age2TechData.HORSE_COLLAR),
                 )
                 self.assertNotEqual(
                     attila_1.ages.can_research(Age2AgeData.FEUDAL),

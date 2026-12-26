@@ -84,9 +84,6 @@ class TestAFoodUnitBringsTheBase(MilitaryThroughPriceTestBase):
                 self.assertFalse(self.holds(attila_3.has_base(), state))
                 self.assertFalse(self.holds(attila_3.economy.has_easy_source(Resource.FOOD), state))
                 scouts = Age2UnitLineData.SCOUT_CAVALRY_LINE
-                tiers = attila_3.units.fieldable_tiers(scouts, Age2AgeData.CASTLE)
-                self.assertTrue(any(self.holds(attila_3.units.can_train_unpaid(tier), state)
-                                    for tier in tiers))
                 self.assertFalse(self.holds(attila_3.units.can_field(scouts, Age2AgeData.CASTLE), state))
 
 
@@ -94,7 +91,7 @@ def no_base(scenario: ScenarioLogic) -> Rule:
     return False_()
 
 
-def no_fielding(units: ScenarioUnitLogic, line: Age2UnitLineData, age: Age2AgeData | None, paid: bool) -> Rule:
+def no_fielding(units: ScenarioUnitLogic, line: Age2UnitLineData, age: Age2AgeData | None) -> Rule:
     return False_()
 
 

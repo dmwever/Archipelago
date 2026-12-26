@@ -16,7 +16,6 @@ from ..locations.Scenarios import Age2ScenarioData
 from ..logic.custom_logic.AgeUpRequirement import AgeUpRequirement
 from ..logic.custom_logic.Named import Named
 from ..logic.custom_logic.ScenarioCompleted import ScenarioCompleted
-from ..logic.custom_logic.ScenarioQuestions import ScenarioQuestion
 from ..logic.custom_logic.SufficientRawResources import SufficientRawResources
 from .Layout import INDENT, SAYS, WIDTH, Lines, _ranges, colored, text, truth
 from .Lookup import find, find_objective
@@ -42,7 +41,7 @@ _SOURCE_NAMES = {
 }
 """What a source that is more than one question is called, by the map count it gathers."""
 
-_NAMED = (ScenarioQuestion.Resolved, Named.Resolved)
+_NAMED = (Named.Resolved,)
 """What /explain shows by name, one line with its rule behind a marker: questions, named rules, and
 economy routes."""
 
@@ -102,11 +101,10 @@ class Item(NamedTuple):
 class Status(enum.IntEnum):
     """Where a chapter stands on a route, best first; the first part that fails decides it."""
     AVAILABLE = 0
-    CANT_AFFORD = 1
-    SHORT = 2
+    SHORT = 1
     """Missing items: something still to come would open it."""
-    LOCKED = 3
-    NEVER = 4
+    LOCKED = 2
+    NEVER = 3
     """Not even every item in the pool opens it: "can't build" for good."""
 
 
@@ -289,7 +287,7 @@ class Explainer:
                 lines.add(2, colored(f"{one.chapter}. {one.scenario_name}", has), *_says(has), *marker)
         return lines
 
-    def _question_body(self, question: ScenarioQuestion.Resolved, sl: ScenarioLogic,
+    def _question_body(self, question: Named.Resolved, sl: ScenarioLogic,
                        state: CollectionState, depth: int = 1) -> Lines:
         lines = Lines()
         self._opened = {question.description}
@@ -381,19 +379,17 @@ class Explainer:
         return lines
 
     def _body(self, route: Route, sl: ScenarioLogic, state: CollectionState) -> Lines:
-        """What a chapter asks on the route, past its unlock: the route's rule, then paying for it -
-        an easy source of each resource - drawn like any other rule. With several ways, the ways
-        side by side, each its rule and its payment."""
+        """What a chapter asks on the route, past its unlock: the route's rule, drawn like any other
+        rule. With several ways, the ways side by side."""
         lines = Lines()
         self._opened = set()
         ways = route.ways(sl)
         for gate in route.gates:
             self._breakdown(lines, gate, 2, sl, state, OPENED - 1)
         if len(ways) == 1:
-            parts = [ways[0].unpaid, ways[0].payment]
+            parts = [ways[0].rule]
         else:
-            parts = [Or(*[rule for rule in (And(*[part for part in (way.unpaid, way.payment) if part is not None])
-                                            for way in ways)])] if ways else []
+            parts = [Or(*[way.rule for way in ways if way.rule is not None])] if ways else []
         for rule in parts:
             if rule is None:
                 continue
@@ -716,12 +712,12 @@ class Explainer:
             return True, [item(name, count) for name, count in rule.item_counts]
         return None
 
-    def _question_entry(self, question: ScenarioQuestion.Resolved, sl: ScenarioLogic) -> JSONMessagePart:
+    def _question_entry(self, question: Named.Resolved, sl: ScenarioLogic) -> JSONMessagePart:
         """The marker that opens a scenario question not opened in place."""
         return self._entry(f"{sl.scenario.scenario_name}: {self._asks(question, sl)}",
                            lambda st: self._question_drill(question, sl, st))
 
-    def _question_drill(self, question: ScenarioQuestion.Resolved, sl: ScenarioLogic,
+    def _question_drill(self, question: Named.Resolved, sl: ScenarioLogic,
                         state: CollectionState) -> Lines:
         """One scenario question broken down, as it is in place."""
         lines = Lines()
@@ -742,7 +738,7 @@ class Explainer:
         return lines
 
     @staticmethod
-    def _asks(question: ScenarioQuestion.Resolved, sl: ScenarioLogic) -> str:
+    def _asks(question: Named.Resolved, sl: ScenarioLogic) -> str:
         """"Can build a Castle": the question without its scenario, which the chapter line names."""
         asks = question.description.removeprefix(f"{sl.scenario.scenario_name} ")
         return asks[:1].upper() + asks[1:]
@@ -817,7 +813,7 @@ class Explainer:
         """Where the scenario stands on the route, or None if it doesn't offer it."""
         sl = self.world.rules.logic.for_scenario(scenario)
         ways = [way for way in route.ways(sl)
-                if way.unpaid is None or not self._resolved(way.unpaid).always_false]
+                if way.rule is None or not self._resolved(way.rule).always_false]
         if not ways:
             return None
         if not self._ever(route, ways):
@@ -826,15 +822,9 @@ class Explainer:
             return Status.LOCKED
         if not all(self._holds(rule, state) for rule in route.gates):
             return Status.SHORT   # item rules outside the scenario's own check
-        best = Status.SHORT
-        for way in ways:
-            if way.unpaid is not None and not self._holds(way.unpaid, state):
-                continue
-            if way.payment is not None and not self._holds(way.payment, state):
-                best = min(best, Status.CANT_AFFORD)
-                continue
+        if any(way.rule is None or self._holds(way.rule, state) for way in ways):
             return Status.AVAILABLE
-        return best
+        return Status.SHORT
 
     # -- general requirements --------------------------------------------------------------------
 
@@ -849,7 +839,7 @@ class Explainer:
         """Whether every item in the pool would open one of the ways."""
         everything = self._everything
         return (all(self._holds(rule, everything) for rule in route.gates)
-                and any(way.unpaid is None or self._holds(way.unpaid, everything)
+                and any(way.rule is None or self._holds(way.rule, everything)
                         for way in ways))
 
     def _resolved(self, rule: Rule | Rule.Resolved) -> Rule.Resolved:

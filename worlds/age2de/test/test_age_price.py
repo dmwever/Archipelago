@@ -1,7 +1,6 @@
 import contextlib
 import unittest
-from typing import Callable, Iterator
-from unittest import mock
+from typing import Callable
 
 from BaseClasses import CollectionState
 from rule_builder.rules import False_, Rule
@@ -19,7 +18,6 @@ from ..locations.Units import Age2UnitData
 from ..locations.VillagerJobs import Age2VillagerJobData
 from ..logic.ScenarioLogic import ScenarioLogic
 from ..logic.scenarios.ScenarioAgeLogic import ScenarioAgeLogic
-from ..logic.custom_logic.ScenarioQuestions import ScenarioHasEasyResource, ScenarioHasSomeResource
 
 ALL_RESOURCES = (Resource.FOOD, Resource.WOOD, Resource.GOLD, Resource.STONE)
 BLEDAS_CAMP = Age2ItemData.AP_ATTILA_1_BLEDAS_CAMP.item_name
@@ -37,21 +35,8 @@ CASTLES = (
 )
 
 
-def starved(question: type, resources: tuple[Resource, ...]) -> mock._patch:
-    answer = question.answer
-
-    def starved_answer(asked, scenario: ScenarioLogic) -> Rule:
-        if asked.resource in resources:
-            return False_()
-        return answer(asked, scenario)
-
-    return mock.patch.object(question, "answer", starved_answer)
-
-
-@contextlib.contextmanager
-def starving(easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = ()) -> Iterator[None]:
-    with starved(ScenarioHasEasyResource, easy), starved(ScenarioHasSomeResource, some):
-        yield
+def starving(easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = ()) -> contextlib.AbstractContextManager[None]:
+    return bases.answering_resources(easy, some, False_)
 
 
 class AgePriceTestBase(bases.Age2RuleTestBase):
@@ -244,7 +229,9 @@ class TestBuildersAndRepairersPaySomeOfABuilding(AgePriceTestBase):
     def test_a_repairer_with_no_building_and_nothing_to_pay_with_mends_nothing(self):
         self.build_starving(some=ALL_RESOURCES,
                             shuffle_villager=ShuffleVillager.option_include_professions)
-        state = self.state_without(BLEDAS_CAMP, ATTILAS_CAMP, *BUILDING_SEED_ITEMS)
+        state = self.state_without(BLEDAS_CAMP, ATTILAS_CAMP, *BUILDING_SEED_ITEMS,
+                                   Age2ItemData.TOWN_CENTER_WOOD.item_name,
+                                   Age2ItemData.TOWN_CENTER_STONE.item_name)
         self.assertFalse(self.job(Age2VillagerJobData.REPAIRER_MALE, state))
 
     def test_a_repairer_with_a_standing_building_needs_nothing_paid(self):

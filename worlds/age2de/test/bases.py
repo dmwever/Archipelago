@@ -1,10 +1,13 @@
+import contextlib
 import unittest
 import logging
 import sys
+from typing import Callable, Iterator
+from unittest import mock
 
 from BaseClasses import CollectionState, Entrance
 from NetUtils import JSONMessagePart
-from rule_builder.rules import False_, Or, Rule
+from rule_builder.rules import False_, Or, Rule, True_
 
 from test.bases import WorldTestBase
 from test.general import setup_solo_multiworld
@@ -13,10 +16,31 @@ from .. import Age2World, AGE2_DE
 from ..explain.Layout import SAYS
 from ..generation import LocalStart
 from ..items.Items import Resource
-from ..logic.custom_logic.EconomyRoute import Strength
+from ..logic.custom_logic.EconomyRoute import Strength, Yield
+from ..logic.scenarios.ScenarioResourceLogic import ScenarioResourceLogic
 from ..regions.scenarios.ScenarioAgeRegions import ScenarioAgeEntrance, ScenarioAgeEntranceKind
 from ..regions.scenarios.ScenarioBuildingRegions import ScenarioBuildingEntrance
 from ..regions.scenarios.ScenarioResourceRegions import ScenarioResourceEntrance, ScenarioResourceRegion
+
+
+@contextlib.contextmanager
+def answering_yields(answer: Callable[[Yield, Strength], Rule | None]) -> Iterator[None]:
+    yields = ScenarioResourceLogic.yields
+
+    def answered(economy: ScenarioResourceLogic, made: Yield, strength: Strength) -> Rule:
+        rule = answer(made, strength)
+        return yields(economy, made, strength) if rule is None else rule
+
+    with mock.patch.object(ScenarioResourceLogic, "yields", answered):
+        yield
+
+
+def answering_resources(easy: tuple[Resource, ...] = (), some: tuple[Resource, ...] = (),
+                        rule: Callable[[], Rule] = True_) -> contextlib.AbstractContextManager[None]:
+    def answer(made: Yield, strength: Strength) -> Rule | None:
+        chosen = easy if strength is Strength.AT_SCALE else some
+        return rule() if made in chosen else None
+    return answering_yields(answer)
 
 
 def route_entrances(world: Age2World, scenario) -> list[ScenarioResourceEntrance]:

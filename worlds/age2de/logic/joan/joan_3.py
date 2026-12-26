@@ -40,10 +40,8 @@ class Joan3StartingState(ScenarioStartingState):
         transport = Age2UnitData.TRANSPORT_SHIP
         can_cross_ocean: Rule = (
             self.restorable_boats |
-            (
-                scenario_logic.units.can_train_unpaid(transport) &
-                scenario_logic.economy.can_pay(transport.cost)
-            )
+            scenario_logic.units.is_granted(transport) |
+            scenario_logic.units.can_train(transport)
         )
         can_cross_ocean = scenario_logic.named("can cross the sea", can_cross_ocean)
         return {

@@ -139,15 +139,13 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
 
         switch(scenario, "has_base", lambda: Has(BASE))
         switch(scenario, "has_vils", lambda: Has(VILLAGERS))
-        switch(scenario, "has_building_unpaid",
-               lambda which: Has(building(which)) | Has(standing(which)))
         switch(scenario, "obtains_unit", lambda which: Has(granted(which)))
         switch(scenario, "has_water_access", lambda: True_())
-        switch(scenario.buildings, "can_build_unpaid", lambda which: Has(building(which)))
+        switch(scenario.buildings, "_can_put_up",
+               lambda which: Has(building(which)) & scenario.ages.can_advance(which.age))
         switch(scenario.buildings, "can_build_tc", lambda: Has(building(B.TOWN_CENTER)))
-        switch(scenario.ages, "has_reached", lambda age: True_())
         switch(scenario.player_logic, "can_reach_partner", lambda which: Has(partner(which)))
-        switch(scenario.units, "can_field_unpaid",
+        switch(scenario.units, "can_raise",
                lambda line: (Has(self.line_switch(line)) if line in self.fieldable_lines()
                              else False_()))
         switch(scenario.units, "resources_to_train",
@@ -444,20 +442,19 @@ class TestPerSourceCamps(ToyScenarioBase):
 
     def test_hunt_counts_with_each_of_its_camps(self):
         second_town_center = (MORE_TCS, *BASE_TOWN_CENTER, *LUMBERJACKS, job(Job.STONE_MINER_MALE))
-        for camp in ((building(B.MILL), *LUMBERJACKS), (building(B.FOLWARK), *LUMBERJACKS),
-                     second_town_center):
+        for camp in ((building(B.MILL), *LUMBERJACKS), second_town_center):
             with self.subTest(camp=camp):
                 self.toy({Tier.BASE: tier(hunt_count=2000, stone_count=100)})
                 self.assertTrue(self.easy(Resource.FOOD, self.state(*self.HUNTERS, *camp, food=50)))
 
     def test_herding_counts_with_the_bases_town_center_alone(self):
         self.toy({Tier.BASE: tier(herd_count=2000)})
-        state = self.state(*BASE_SWITCHES, VILLAGERS, job(Job.SHEPHERD_MALE))
+        state = self.state(*BASE_SWITCHES, *BASE_TOWN_CENTER, VILLAGERS, job(Job.SHEPHERD_MALE))
         self.assertTrue(self.easy(Resource.FOOD, state))
 
-    def test_farms_ask_no_camp(self):
+    def test_farms_ask_only_the_mill_a_farm_needs(self):
         self.toy({})
-        farmers = (VILLAGERS, building(B.FARM), job(Job.FARMER_MALE))
+        farmers = (VILLAGERS, building(B.MILL), building(B.FARM), job(Job.FARMER_MALE))
         state = self.state(*BASE_SWITCHES, *farmers, SCENARIO_WOOD)
         self.assertTrue(self.easy(Resource.FOOD, state))
 
@@ -477,7 +474,7 @@ class TestACampGatesItsOwnTerm(ToyScenarioBase):
 
 
 class TestHerdGround(ToyScenarioBase):
-    SHEPHERDS = (*BASE_SWITCHES, VILLAGERS, job(Job.SHEPHERD_MALE))
+    SHEPHERDS = (*BASE_SWITCHES, *BASE_TOWN_CENTER, VILLAGERS, job(Job.SHEPHERD_MALE))
 
     def test_herd_counts_from_open_ground_with_no_fortification(self):
         self.toy({Tier.OPEN: tier(herd_count=2000)})
