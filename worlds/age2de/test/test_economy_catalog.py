@@ -145,7 +145,7 @@ class ToyScenarioBase(bases.Age2RuleTestBase):
                lambda which: Has(building(which)) & scenario.ages.can_advance(which.age))
         switch(scenario.buildings, "can_build_tc", lambda: Has(building(B.TOWN_CENTER)))
         switch(scenario.player_logic, "can_reach_partner", lambda which: Has(partner(which)))
-        switch(scenario.units, "can_raise",
+        switch(scenario.units, "can_field_line",
                lambda line: (Has(self.line_switch(line)) if line in self.fieldable_lines()
                              else False_()))
         switch(scenario.units, "resources_to_train",

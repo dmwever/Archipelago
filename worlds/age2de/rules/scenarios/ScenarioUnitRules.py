@@ -28,8 +28,8 @@ class ScenarioUnitRules:
         units = self.logic.for_scenario(entrance.scenario).units
         if entrance.kind == ScenarioUnitEntranceKind.trained:
             if self.world.pool.units.is_villager(entrance.unit):
-                return units.can_train_villager_where_it_stands()
-            return units.can_train_where_it_stands(entrance.unit)
+                return units.can_train_villager()
+            return units.can_train(entrance.unit)
         if entrance.kind == ScenarioUnitEntranceKind.at_the_start:
             return units.survives_caveman(entrance.unit)
         if entrance.kind == ScenarioUnitEntranceKind.granted:

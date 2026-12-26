@@ -157,7 +157,7 @@ def _villager(world: Age2World) -> Route:
     buildings = villager.logic_buildings
     return Route(
         "Trains it", "can't train",
-        lambda sl: [Way(sl.units.can_train_villager_where_it_stands())],
+        lambda sl: [Way(sl.units.can_train_villager())],
         requires=(world.rules.logic.units.has_villager_item(), any_building_item(world, buildings)),
         at=tuple(buildings),
         age=villager.age,

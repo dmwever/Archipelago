@@ -20,23 +20,17 @@ class ScenarioTechLogic:
         return self.scenario.obtains_tech(tech) | self.researches(tech)
 
     def researches(self, tech: Age2TechData) -> Rule:
-        if not self._researchable(tech):
-            return False_()
-        return self.can_pay_for(tech)
-
-    def _researchable(self, tech: Age2TechData) -> bool:
         if not self.scenario.civilization.researches(tech):
-            return False
+            return False_()
         if tech in self.scenario.scenario.excluded_techs:
-            return False
+            return False_()
         pool = self.world.pool
         if pool.techs.is_bonus_tech(self.scenario.scenario, tech):
-            return pool.ages.starts_before(self.scenario.scenario, tech.age)
-        return pool.techs.withheld_at_start(tech) or tech.age >= self.scenario.scenario.vanilla_age
-
-    def can_pay_for(self, tech: Age2TechData) -> Rule:
-        if self.world.pool.techs.is_bonus_tech(self.scenario.scenario, tech):
+            if not pool.ages.starts_before(self.scenario.scenario, tech.age):
+                return False_()
             return self.scenario.ages.can_research(tech.age)
+        if not pool.techs.withheld_at_start(tech) and tech.age < self.scenario.scenario.vanilla_age:
+            return False_()
         rule = self.scenario.economy.can_pay(tech.cost) & self.scenario.ages.can_advance(tech.age)
         if tech.buildings:
             rule = rule & Or(*[self.scenario.has_building(building)

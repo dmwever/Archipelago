@@ -37,12 +37,8 @@ class BonusTechTestBase(Age2RuleTestBase):
         scenario_logic = self.world.rules.logic.for_scenario(scenario)
         self.assertFalse(self.world.pool.techs.researched_at_start(scenario, tech))
         self.assertEqual(
-            scenario_logic.techs.can_pay_for(tech),
-            scenario_logic.techs.researches(tech),
-        )
-        self.assertEqual(
             scenario_logic.ages.can_research(tech.age),
-            scenario_logic.techs.can_pay_for(tech),
+            scenario_logic.techs.researches(tech),
         )
         self.assertFalse(
             self.world.rules.logic.is_impossible(scenario_logic.techs.can_research(tech)),
@@ -132,13 +128,9 @@ class TestHunsResearchHorseCollarAtAMill(BonusTechTestBase):
                     Age2ScenarioData.AP_ATTILA_1,
                     Age2TechData.HORSE_COLLAR,
                 ))
-                self.assertEqual(
-                    attila_1.techs.can_pay_for(Age2TechData.HORSE_COLLAR),
-                    attila_1.techs.researches(Age2TechData.HORSE_COLLAR),
-                )
                 self.assertNotEqual(
                     attila_1.ages.can_research(Age2AgeData.FEUDAL),
-                    attila_1.techs.can_pay_for(Age2TechData.HORSE_COLLAR),
+                    attila_1.techs.researches(Age2TechData.HORSE_COLLAR),
                 )
 
 

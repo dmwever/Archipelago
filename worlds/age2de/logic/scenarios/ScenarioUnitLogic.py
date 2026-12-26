@@ -60,13 +60,10 @@ class ScenarioUnitLogic:
                 & self.can_pay_for_training_building(unit))
 
     def can_train(self, unit: Age2UnitData) -> Rule:
-        return self.can_train_where_it_stands(unit)
-
-    def can_train_where_it_stands(self, unit: Age2UnitData) -> Rule:
         return (self._can_train(unit) & self.scenario.economy.can_pay_some(unit.cost)
                 & self.scenario.economy.has_housing(Strength.SOME))
 
-    def can_train_villager_where_it_stands(self) -> Rule:
+    def can_train_villager(self) -> Rule:
         food = Age2ItemData.STARTING_VILLAGER_FOOD.type
         return (self._can_train(Age2UnitData.VILLAGER_MALE)
                 & self.scenario.economy.can_pay_some(food.resources)
@@ -99,26 +96,20 @@ class ScenarioUnitLogic:
 
     @built_once
     def can_field(self, line: Age2UnitLineData, age: Age2AgeData | None = None) -> Rule:
-        rule = self._field(line, age)
-        if isinstance(rule, False_):
-            return rule   # kept bare: the roles drop a line no tier of which is trained here
+        tiers = self._fielded_tiers(line, age)
+        if not tiers:
+            return False_()   # kept bare: the roles drop a line no tier of which is trained here
+        trained = [self._can_train(unit) for unit in tiers]
+        rule = (Or(*trained) & self.scenario.economy.can_sustain(self.resources_to_train(line, age))
+                & self.scenario.economy.has_housing(Strength.AT_SCALE))
         when = f" in the {age.age_name}" if age not in (None, Age2AgeData.DARK) else ""
         return self.scenario.named(f"can field the {line.line_name}{when}", rule)
 
-    def can_raise(self, line: Age2UnitLineData) -> Rule:
+    def can_field_line(self, line: Age2UnitLineData) -> Rule:
         tiers = self.starting_unit(line)
         if not tiers:
             return False_()
         return Or(*[self._can_train(unit) for unit in tiers])
-
-    def _field(self, line: Age2UnitLineData, age: Age2AgeData | None) -> Rule:
-        tiers = self._fielded_tiers(line, age)
-        if not tiers:
-            return False_()
-        trained = [self._can_train(unit) for unit in tiers]
-        to_train = self.resources_to_train(line, age)
-        return (Or(*trained) & self.scenario.economy.can_sustain(to_train)
-                & self.scenario.economy.has_housing(Strength.AT_SCALE))
 
     def resources_to_train(
         self,

@@ -39,7 +39,7 @@ class MilitaryThroughPriceTestBase(bases.Age2RuleTestBase):
 
 class TestNoMilitaryQuestionAsksABaseDirectly(unittest.TestCase):
     def test_fielding_asks_no_base_in_either_form(self):
-        self.assertNotIn("has_base", inspect.getsource(ScenarioUnitLogic._field))
+        self.assertNotIn("has_base", inspect.getsource(ScenarioUnitLogic.can_field))
 
     def test_no_defeat_rules_asks_a_base(self):
         overrides = [state for state in starting_states(ScenarioStartingState)
@@ -91,7 +91,7 @@ def no_base(scenario: ScenarioLogic) -> Rule:
     return False_()
 
 
-def no_fielding(units: ScenarioUnitLogic, line: Age2UnitLineData, age: Age2AgeData | None) -> Rule:
+def no_fielding(units: ScenarioUnitLogic, line: Age2UnitLineData, age: Age2AgeData | None = None) -> Rule:
     return False_()
 
 
@@ -114,7 +114,7 @@ class TestNoMilitaryDefeatWithoutABase(MilitaryThroughPriceTestBase):
         for market_trade in (MarketTrade.option_false, MarketTrade.option_true):
             options = {"partner_trade": PartnerTrade.option_none, "market_trade": market_trade}
             with self.subTest(market_trade=market_trade):
-                with mock.patch.object(ScenarioUnitLogic, "_field", no_fielding):
+                with mock.patch.object(ScenarioUnitLogic, "can_field", no_fielding):
                     without_military = self.defeats(**options)
                 with mock.patch.object(ScenarioLogic, "has_base", no_base):
                     without_base = self.defeats(**options)

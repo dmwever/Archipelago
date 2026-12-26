@@ -130,11 +130,17 @@ class TestTrainingVillagers(Age2RuleTestBase):
         rule = world.rules.logic.units.has_unit_items(Age2UnitData.VILLAGER_MALE)
         self.assertTrue(rule.resolve(world).always_true)
 
-    def test_a_villager_location_is_out_of_logic_without_it(self):
-        self.build(shuffle_villager=ShuffleVillager.option_include_professions)
-        location = Age2UnitData.VILLAGER_MALE.location_name
-        self.assertTrue(self.can_reach(location))
-        self.assertFalse(self.can_reach(location, self.state_without(self.VILLAGER)))
+    def test_no_scenario_trains_a_villager_without_it(self):
+        world = self.build(shuffle_villager=ShuffleVillager.option_include_professions)
+        everything = self.state_without()
+        without = self.state_without(self.VILLAGER)
+        trained = []
+        for scenario in world.pool.scenarios.included:
+            rule = world.rules.logic.for_scenario(scenario).units.can_train_villager().resolve(world)
+            with self.subTest(scenario.name):
+                self.assertFalse(rule(without))
+            trained.append(rule(everything))
+        self.assertTrue(any(trained))
 
 
 class TestTheBuilderBuilds(Age2RuleTestBase):

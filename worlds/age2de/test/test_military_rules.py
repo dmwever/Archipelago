@@ -502,7 +502,7 @@ class TestAttila3HasRulesForGreenAndRed(Age2RuleTestBase):
         for objective in self.OBJECTIVES:
             with self.subTest(objective.name):
                 location = self.multiworld.get_location(objective.global_name(), world.player)
-                self.assertIn("can train", self.explained_through_names(location.access_rule))
+                self.assertIn("can field", self.explained_through_names(location.access_rule))
 
     def explained_through_names(self, rule) -> str:
         """Every line of the rule's tree. A named rule or scenario question explains as its
